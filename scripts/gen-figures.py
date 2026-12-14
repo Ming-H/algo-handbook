@@ -98,4 +98,81 @@ ax.set_xlabel("迭代轮数 t"); ax.set_ylabel("参数 w")
 ax.set_title("图 3-4  数值演算示例：梯度下降的迭代轨迹")
 fig.tight_layout(); fig.savefig(f"{OUT}/gd-trajectory.svg"); plt.close(fig)
 
-print("生成完成：sigmoid / decision-boundary / ce-vs-mse / gd-trajectory →", OUT)
+# ---------- 图1-1：分类损失关于 margin 的曲线族 ----------
+m = np.linspace(-4, 3, 400)
+loss01 = (m < 0).astype(float)
+hinge = np.maximum(0, 1 - m)
+logistic = np.log(1 + np.exp(-m))
+expo = np.exp(-m)
+fig, ax = plt.subplots(figsize=(7.5, 4.6))
+ax.plot(m, loss01, lw=2.4, label="0-1 损失（不可优化）", drawstyle="steps-post")
+ax.plot(m, hinge, lw=2.0, label=r"hinge：$\max(0, 1-z)$")
+ax.plot(m, logistic, lw=2.0, label=r"对数损失：$\ln(1+e^{-z})$")
+ax.plot(m, expo, lw=1.8, ls="--", label=r"指数损失：$e^{-z}$")
+ax.set_ylim(-0.3, 4.5)
+ax.axvline(0, color="gray", lw=0.8); ax.axvline(1, color="gray", lw=0.6, ls=":")
+ax.annotate("间隔带 $0<z<1$：\n分类对但置信不足，\nhinge 仍施惩罚", xy=(0.5, 0.55), xytext=(-3.6, 3.3),
+            fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
+ax.set_xlabel("margin $z = y\,f(x)$（分类得分×真实标签）")
+ax.set_ylabel("损失")
+ax.set_title("图 1-1  分类损失的代理族：0-1 损失及其凸上界")
+ax.legend(loc="upper right")
+fig.tight_layout(); fig.savefig(f"{OUT}/loss-family.svg"); plt.close(fig)
+
+# ---------- 图1-2：回归损失关于残差的曲线族 ----------
+r = np.linspace(-3, 3, 400)
+def huber(r, d):
+    a = np.abs(r)
+    return np.where(a <= d, 0.5 * r * r, d * (a - 0.5 * d))
+fig, ax = plt.subplots(figsize=(7.5, 4.6))
+ax.plot(r, np.abs(r), lw=2.0, label="MAE：$|r|$（梯度恒定）")
+ax.plot(r, r * r, lw=2.0, label="MSE：$r^2$（对离群值敏感）")
+for d, ls in [(0.5, ":"), (1.0, "--"), (2.0, "-.")]:
+    ax.plot(r, huber(r, d), lw=1.7, ls=ls, label=f"Huber（δ={d}）")
+ax.annotate("δ 控制二次段与线性段的切换点：\n小 δ 更接近 MAE（鲁棒），大 δ 更接近 MSE",
+            xy=(1.0, 0.5), xytext=(-2.9, 6.2), fontsize=10.5,
+            arrowprops=dict(arrowstyle="->", lw=1))
+ax.set_xlabel("残差 $r = y - \\hat{y}$")
+ax.set_ylabel("损失")
+ax.set_title("图 1-2  回归损失族：MAE、MSE 与 Huber 的插值")
+ax.legend(loc="upper center")
+fig.tight_layout(); fig.savefig(f"{OUT}/regression-losses.svg"); plt.close(fig)
+
+# ---------- 图2-1：最小二乘拟合与残差 ----------
+xs = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+ys = np.array([1.6, 2.2, 2.4, 3.1, 3.4, 4.1])
+A = np.vstack([xs, np.ones_like(xs)]).T
+w_ls, b_ls = np.linalg.lstsq(A, ys, rcond=None)[0]
+fig, ax = plt.subplots(figsize=(7, 4.6))
+ax.scatter(xs, ys, s=45, zorder=3, label="观测点 $(x_i, y_i)$")
+xx = np.linspace(0.5, 6.5, 50)
+ax.plot(xx, w_ls * xx + b_ls, lw=2.0, color="tab:red",
+        label=f"最小二乘解 $\\hat y = {w_ls:.3f}x + {b_ls:.3f}$")
+for x, y in zip(xs, ys):
+    yh = w_ls * x + b_ls
+    ax.plot([x, x], [y, yh], color="gray", lw=1.2, ls="--", zorder=2)
+ax.annotate("残差 $e_i = y_i - \\hat y_i$\n（竖直虚线，可正可负）", xy=(4.0, 3.45), xytext=(1.2, 3.9),
+            fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
+ax.set_xlabel("x"); ax.set_ylabel("y")
+ax.set_title("图 2-1  最小二乘：最小化残差平方和的直线")
+ax.legend(loc="lower right")
+fig.tight_layout(); fig.savefig(f"{OUT}/ols-fit.svg"); plt.close(fig)
+
+# ---------- 图2-2：高斯噪声下的似然视角 ----------
+fig, ax = plt.subplots(figsize=(7.5, 4.4))
+res = ys - (w_ls * xs + b_ls)
+xx2 = np.linspace(0.6, 6.4, 300)
+sigma = np.sqrt((res ** 2).mean())
+for x, y, e in zip(xs, ys, res):
+    pdf = 1 / (sigma * np.sqrt(2 * np.pi)) * np.exp(-0.5 * ((xx2 - x) / sigma) ** 2)
+    ax.plot(xx2, w_ls * xx2 + b_ls + 0.9 * pdf, color="tab:blue", lw=1.0, alpha=0.75)
+    ax.scatter([x], [y], s=35, color="tab:red", zorder=3)
+ax.plot(xx2, w_ls * xx2 + b_ls, lw=2, color="tab:gray", label="均值直线 $E[y|x]=w^Tx+b$")
+ax.scatter([], [], s=35, color="tab:red", label="观测值")
+ax.plot([], [], color="tab:blue", lw=1.0, label="各点噪声的高斯密度（同方差）")
+ax.set_xlabel("x"); ax.set_ylabel("y")
+ax.set_title("图 2-2  高斯噪声假设：$y = w^{T}x + b + \\varepsilon,\\ \\varepsilon\\sim\\mathcal{N}(0,\\sigma^2)$")
+ax.legend(loc="upper left")
+fig.tight_layout(); fig.savefig(f"{OUT}/gauss-likelihood.svg"); plt.close(fig)
+
+print("生成完成：8 张插图 →", OUT)
