@@ -21,21 +21,27 @@ description: 从线性模型做分类的困境出发，经对数几率与指数�
 
 上述困难指向同一个补救方向：在实值输出与概率之间插入一个变换 $g:\mathbb{R}\to(0,1)$，即令 $P(y=1\mid\boldsymbol{x}) = g(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b)$。理想的最优变换是单位阶跃函数（unit-step function），但阶跃不连续、不可微，无法用于梯度优化。于是退而求其次：寻找一个形状接近阶跃、又处处光滑可微的函数。sigmoid 函数（亦称对数几率函数）
 
-$$\sigma(z) = \frac{1}{1+e^{-z}} \tag{3.1}$$
+$$
+\sigma(z) = \frac{1}{1+e^{-z}} \tag{3.1}
+$$
 
 正是这样一个"阶跃的光滑替身"：它在 $z=0$ 处取值 $0.5$，两侧以指数速度饱和到 $1$ 与 $0$，且关于点 $(0, 0.5)$ 中心对称。图 3-1 同时画出了它与其导数——导数的钟形与两端的饱和区，是后文讨论梯度性质（§6）的关键。
 
 ![图 3-1 sigmoid 函数及其导数](./assets/sigmoid.svg)
 
 > **定义 3.1（逻辑回归模型）** 设 $\boldsymbol{x}\in\mathbb{R}^d$，$y\in\{0,1\}$。逻辑回归假设
-> $$P(y=1\mid\boldsymbol{x}) = \sigma(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b), \qquad P(y=0\mid\boldsymbol{x}) = 1-\sigma(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b),$$
+> $$
+> P(y=1\mid\boldsymbol{x}) = \sigma(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b), \qquad P(y=0\mid\boldsymbol{x}) = 1-\sigma(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b),
+> $$
 > 其中 $\boldsymbol{w}\in\mathbb{R}^d$ 与 $b\in\mathbb{R}$ 为待估参数。
 
 ### 3.1.3 对数几率视角
 
 对定义 3.1 做代数变形，能更本质地刻画模型的假设。定义样本作为正例的**几率**（odds）为 $\tfrac{p}{1-p}$——"发生与不发生的可能性之比"（流行病学中的 Odds Ratio 即基于它）。由式 (3.1) 反解 $z$：因 $\sigma(z)=p$ 等价于 $z=\ln\tfrac{p}{1-p}$，故模型假设可以等价写成
 
-$$\ln\frac{P(y=1\mid\boldsymbol{x})}{P(y=0\mid\boldsymbol{x})} \;=\; \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b. \tag{3.2}$$
+$$
+\ln\frac{P(y=1\mid\boldsymbol{x})}{P(y=0\mid\boldsymbol{x})} \;=\; \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b. \tag{3.2}
+$$
 
 即：**输出空间的对数几率（log odds，亦称 logit）是输入的线性函数**。这正是西瓜书将 logistic regression 译作"对数几率回归"的原因。这一视角有三重价值：其一，它说明 sigmoid 不是外挂的技巧，而是"对数几率线性"这一假设的自然结果——$\sigma$ 恰好是 logit 的反函数；其二，它给出参数的解释语言：$\boldsymbol{w}$ 的第 $j$ 个分量表示"其他特征不变时，$x_j$ 每增加一个单位，正例对数几率增加 $w_j$"，使模型具备良好的可解释性；其三，它直接解释了决策边界的线性（§7）。
 
@@ -48,12 +54,16 @@ $$\ln\frac{P(y=1\mid\boldsymbol{x})}{P(y=0\mid\boldsymbol{x})} \;=\; \boldsymbol
 §3.1 用"阶跃的光滑替身"为 sigmoid 提供了动机，但光滑的 S 形函数有无穷多（tanh 缩放平移后也是）。本节说明：在比"光滑"更强的合理假设下，sigmoid 是**唯一**被推导出来的选择。
 
 > **定义 3.2（指数分布族）** 若分布 $P(y;\boldsymbol{\theta})$ 可写成
-> $$P(y;\boldsymbol{\theta}) = b(y)\,\exp\big(\boldsymbol{\eta}^{\mathsf{T}}T(y) - a(\boldsymbol{\eta})\big),$$
+> $$
+> P(y;\boldsymbol{\theta}) = b(y)\,\exp\big(\boldsymbol{\eta}^{\mathsf{T}}T(y) - a(\boldsymbol{\eta})\big),
+> $$
 > 则称其属于指数分布族。其中 $\boldsymbol{\eta}$ 称自然参数（natural parameter），$T(y)$ 为充分统计量，$a(\cdot)$ 为配分函数（保证归一化），$b(y)$ 为基底测度。
 
 **例 3.1（伯努利分布属于指数分布族）** 设 $y\in\{0,1\}$，$P(y;\phi)=\phi^{y}(1-\phi)^{1-y}$。逐步改写：
 
-$$P(y;\phi) = \exp\big(y\ln\phi + (1-y)\ln(1-\phi)\big) = \exp\Big(y\ln\frac{\phi}{1-\phi} + \ln(1-\phi)\Big). \tag{3.3}$$
+$$
+P(y;\phi) = \exp\big(y\ln\phi + (1-y)\ln(1-\phi)\big) = \exp\Big(y\ln\frac{\phi}{1-\phi} + \ln(1-\phi)\Big). \tag{3.3}
+$$
 
 对照定义 3.2：$T(y)=y$，自然参数 $\eta=\ln\tfrac{\phi}{1-\phi}$，$a(\eta)=-\ln(1-\phi)=\ln(1+e^{\eta})$，$b(y)=1$。
 
@@ -65,7 +75,9 @@ $$P(y;\phi) = \exp\big(y\ln\phi + (1-y)\ln(1-\phi)\big) = \exp\Big(y\ln\frac{\ph
 
 对伯努利情形，$\mathbb{E}[y\mid\boldsymbol{x}]=\phi$，由假设 2 与例 3.1 的 $\eta$ 反解 $\phi$：
 
-$$\phi = \frac{e^{\eta}}{1+e^{\eta}} = \frac{1}{1+e^{-\eta}} = \frac{1}{1+e^{-(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b)}} = \sigma(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b). \tag{3.4}$$$
+$$
+\phi = \frac{e^{\eta}}{1+e^{\eta}} = \frac{1}{1+e^{-\eta}} = \frac{1}{1+e^{-(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b)}} = \sigma(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b). \tag{3.4}
+$$
 
 即：**"输出是伯努利均值 + 自然参数线性"两条假设联合推出 sigmoid**。这个函数不是被挑选的，是被推导的。作为对照，同一框架下：高斯分布 + 恒等链接给出线性回归；泊松分布 + 对数链接给出计数回归（如广告曝光量）；多项分布则给出 §9 的 softmax 回归。线性回归与逻辑回归因此是同一理论的两个特例，而非两套不相干的发明——这一统一视角在构造多任务与多分布损失的第三卷中还会反复出现。
 
@@ -73,15 +85,21 @@ $$\phi = \frac{e^{\eta}}{1+e^{\eta}} = \frac{1}{1+e^{-\eta}} = \frac{1}{1+e^{-(\
 
 设训练集 $D=\{(\boldsymbol{x}_i, y_i)\}_{i=1}^{N}$，记 $z_i = \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}_i + b$，$\hat p_i = \sigma(z_i)$。由样本独立同分布（GLM 假设 3），似然函数为
 
-$$L(\boldsymbol{w}, b) = \prod_{i=1}^{N} \hat p_i^{\,y_i}\,(1-\hat p_i)^{\,1-y_i}. \tag{3.5}$$
+$$
+L(\boldsymbol{w}, b) = \prod_{i=1}^{N} \hat p_i^{\,y_i}\,(1-\hat p_i)^{\,1-y_i}. \tag{3.5}
+$$
 
 连乘不利于求导与数值稳定，取对数得对数似然
 
-$$\ell(\boldsymbol{w}, b) = \sum_{i=1}^{N}\Big[ y_i \ln \hat p_i + (1-y_i)\ln(1-\hat p_i) \Big]. \tag{3.6}$$
+$$
+\ell(\boldsymbol{w}, b) = \sum_{i=1}^{N}\Big[ y_i \ln \hat p_i + (1-y_i)\ln(1-\hat p_i) \Big]. \tag{3.6}
+$$
 
 **与交叉熵的等价性。** 回忆两点分布交叉熵的定义 $H(y, \hat p) = -\big[y\ln\hat p + (1-y)\ln(1-\hat p)\big]$。对比式 (3.6) 立得
 
-$$-\ell(\boldsymbol{w}, b) \;=\; \sum_{i=1}^{N} H(y_i, \hat p_i), \tag{3.7}$$
+$$
+-\ell(\boldsymbol{w}, b) \;=\; \sum_{i=1}^{N} H(y_i, \hat p_i), \tag{3.7}
+$$
 
 即**极大化对数似然等价于极小化训练集上的交叉熵损失**。统计视角（似然）与优化视角（损失）在此汇合，这不是巧合而是通用规律：对指数分布族成员，极大似然总导出对应的交叉熵/散度型损失（习题 6）。
 
@@ -93,19 +111,27 @@ $$-\ell(\boldsymbol{w}, b) \;=\; \sum_{i=1}^{N} H(y_i, \hat p_i), \tag{3.7}$$
 
 关键的一步是 sigmoid 的导数。对式 (3.1) 求导：
 
-$$\sigma'(z) = \frac{e^{-z}}{(1+e^{-z})^2} = \frac{1}{1+e^{-z}}\cdot\frac{e^{-z}}{1+e^{-z}} = \sigma(z)\big(1-\sigma(z)\big). \tag{3.8}$$
+$$
+\sigma'(z) = \frac{e^{-z}}{(1+e^{-z})^2} = \frac{1}{1+e^{-z}}\cdot\frac{e^{-z}}{1+e^{-z}} = \sigma(z)\big(1-\sigma(z)\big). \tag{3.8}
+$$
 
 导数可以用函数自身表达——这是指数分布族"均值—方差联动"（伯努利方差 $\phi(1-\phi)$ 即 $\sigma'\,$）的体现。现在对式 (3.6) 的单个样本项关于 $z$ 求导，分子分母各用一次式 (3.8)：
 
-$$\frac{\partial}{\partial z}\Big[y\ln\sigma(z) + (1-y)\ln\big(1-\sigma(z)\big)\Big] = y\cdot\frac{\sigma'(z)}{\sigma(z)} + (1-y)\cdot\frac{-\sigma'(z)}{1-\sigma(z)}. \tag{3.9}$$
+$$
+\frac{\partial}{\partial z}\Big[y\ln\sigma(z) + (1-y)\ln\big(1-\sigma(z)\big)\Big] = y\cdot\frac{\sigma'(z)}{\sigma(z)} + (1-y)\cdot\frac{-\sigma'(z)}{1-\sigma(z)}. \tag{3.9}
+$$
 
 代入 $\sigma'(z)=\sigma(1-\sigma)$，两个分式中的 $\sigma$ 与 $(1-\sigma)$ 分别约去：
 
-$$= y\big(1-\sigma(z)\big) - (1-y)\,\sigma(z) = y - \sigma(z). \tag{3.10}$$
+$$
+= y\big(1-\sigma(z)\big) - (1-y)\,\sigma(z) = y - \sigma(z). \tag{3.10}
+$$
 
 **sigmoid 的导数在结果中完全消失**——这是式 (3.9) 到 (3.10) 那次约分的核心事件，也是交叉熵优于均方误差的根源（§6 将从反面论证）。由链式法则 $\partial z_i/\partial\boldsymbol{w}=\boldsymbol{x}_i$、$\partial z_i/\partial b=1$，得到最终梯度：
 
-$$\frac{\partial \ell}{\partial \boldsymbol{w}} = \sum_{i=1}^{N}\big(y_i-\hat p_i\big)\,\boldsymbol{x}_i, \qquad \frac{\partial \ell}{\partial b} = \sum_{i=1}^{N}\big(y_i-\hat p_i\big). \tag{3.11}$$
+$$
+\frac{\partial \ell}{\partial \boldsymbol{w}} = \sum_{i=1}^{N}\big(y_i-\hat p_i\big)\,\boldsymbol{x}_i, \qquad \frac{\partial \ell}{\partial b} = \sum_{i=1}^{N}\big(y_i-\hat p_i\big). \tag{3.11}
+$$
 
 写成矩阵形式（$\hat{\boldsymbol{p}}=(\hat p_1,\dots,\hat p_N)^{\mathsf{T}}$，$\boldsymbol{X}$ 的第 $i$ 行为 $\boldsymbol{x}_i^{\mathsf{T}}$）：$\nabla_{\boldsymbol{w}}\ell = \boldsymbol{X}^{\mathsf{T}}(\boldsymbol{y}-\hat{\boldsymbol{p}})$。梯度的形态极为简洁：**预测误差乘以特征**。误差为零的样本不产生更新，误差越大的样本驱动力越强。
 
@@ -122,7 +148,9 @@ $$\frac{\partial \ell}{\partial \boldsymbol{w}} = \sum_{i=1}^{N}\big(y_i-\hat p_
 > **命题 3.1** 交叉熵损失 $J(\boldsymbol{w},b) = -\ell(\boldsymbol{w},b)$ 关于 $(\boldsymbol{w},b)$ 是凸函数。
 >
 > **证明** 由式 (3.10)，单个样本损失关于 $z$ 的二阶导数为 $\tfrac{\partial^2}{\partial z^2}\big[-y\ln\sigma - (1-y)\ln(1-\sigma)\big] = \sigma'(z) = \sigma(z)(1-\sigma(z)) > 0$。而 $z = \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b$ 关于参数是线性的，故由复合函数二阶导法则，Jacobian 与 Hessian 分别为
-> $$\nabla J_i = (\hat p_i - y_i)\begin{pmatrix}\boldsymbol{x}_i\\ 1\end{pmatrix}, \qquad \boldsymbol{H} = \sum_{i=1}^{N} \hat p_i (1-\hat p_i)\begin{pmatrix}\boldsymbol{x}_i\\ 1\end{pmatrix}\begin{pmatrix}\boldsymbol{x}_i\\ 1\end{pmatrix}^{\!\mathsf{T}}.$$
+> $$
+> \nabla J_i = (\hat p_i - y_i)\begin{pmatrix}\boldsymbol{x}_i\\ 1\end{pmatrix}, \qquad \boldsymbol{H} = \sum_{i=1}^{N} \hat p_i (1-\hat p_i)\begin{pmatrix}\boldsymbol{x}_i\\ 1\end{pmatrix}\begin{pmatrix}\boldsymbol{x}_i\\ 1\end{pmatrix}^{\!\mathsf{T}}.
+> $$
 > $\boldsymbol{H}$ 是若干个秩一对称半正定矩阵的非负加权和，故半正定，$J$ 为凸。若样本充满秩（$\boldsymbol{X}$ 列满秩），则 $\boldsymbol{H}$ 正定，$J$ 严格凸、极小点唯一。$\blacksquare$
 
 凸性带来两个直接后果：梯度下降（以及任何一阶方法）收敛到的局部极小即全局极小；牛顿法等二阶方法可以放心使用。事实上，由于 Hessian 有显式表达，牛顿法在此特别高效——历史上称为**迭代重加权最小二乘**（IRLS，iteratively reweighted least squares）：牛顿步中的 $\boldsymbol{H}^{-1}\nabla J$ 恰好等价于解一个以 $\hat p_i(1-\hat p_i)$ 为权重的加权最小二乘问题。IRLS 在样本量中等、特征维数不高时是标准解法；而在工业高维稀疏场景（第三卷），由于牛顿步需要求逆，主流改为随机梯度的一族（含 FTRL 等稀疏化变体，见 §10.4）。
@@ -133,13 +161,19 @@ $$\frac{\partial \ell}{\partial \boldsymbol{w}} = \sum_{i=1}^{N}\big(y_i-\hat p_
 
 **第 1 轮。** $z_1 = z_2 = 0$，$\sigma(0)=0.5$。损失 $J = -\ln 0.5 - \ln 0.5 = 2\ln 2 \approx 1.386$。梯度（式 (3.11) 取负号）：
 
-$$\frac{\partial J}{\partial w} = (\hat p_1 - y_1)x_1 + (\hat p_2 - y_2)x_2 = (0.5-1)\cdot 1 + (0.5-0)\cdot 2 = 0.5,$$
+$$
+\frac{\partial J}{\partial w} = (\hat p_1 - y_1)x_1 + (\hat p_2 - y_2)x_2 = (0.5-1)\cdot 1 + (0.5-0)\cdot 2 = 0.5,
+$$
 
-$$w^{(1)} = 0 - 1 \times 0.5 = -0.5.$$
+$$
+w^{(1)} = 0 - 1 \times 0.5 = -0.5.
+$$
 
 **第 2 轮。** $z_1 = -0.5$，$\hat p_1 = \sigma(-0.5) \approx 0.3775$；$z_2 = -1.0$，$\hat p_2 \approx 0.2689$。
 
-$$\frac{\partial J}{\partial w} = (0.3775-1)\cdot 1 + 0.2689\cdot 2 = -0.6225 + 0.5378 = -0.0847, \qquad w^{(2)} = -0.5 + 0.0847 = -0.4153.$$
+$$
+\frac{\partial J}{\partial w} = (0.3775-1)\cdot 1 + 0.2689\cdot 2 = -0.6225 + 0.5378 = -0.0847, \qquad w^{(2)} = -0.5 + 0.0847 = -0.4153.
+$$
 
 前两轮汇总成表：
 
@@ -161,7 +195,9 @@ $$\frac{\partial J}{\partial w} = (0.3775-1)\cdot 1 + 0.2689\cdot 2 = -0.6225 + 
 
 **第二层（优化视角）：梯度被导数因子压制。** 对 $J_{\text{mse}}$ 关于参数求导，链式法则经过 $\sigma$ 时无法像式 (3.10) 那样约分：
 
-$$\frac{\partial J_{\text{mse}}}{\partial \boldsymbol{w}} = \sum_i (\hat p_i - y_i)\,\hat p_i (1-\hat p_i)\,\boldsymbol{x}_i. \tag{3.12}$$
+$$
+\frac{\partial J_{\text{mse}}}{\partial \boldsymbol{w}} = \sum_i (\hat p_i - y_i)\,\hat p_i (1-\hat p_i)\,\boldsymbol{x}_i. \tag{3.12}
+$$
 
 与式 (3.11) 相比多出的因子 $\hat p_i(1-\hat p_i) = \sigma'(z_i)$ 恰是图 3-1 中的钟形曲线：当预测接近 0 或 1（无论对错）时它趋于零。于是发生教科书式的病态——**预测以高置信度犯错（$\hat p\to 1$ 而 $y=0$）时，损失很大，梯度却趋于零**，参数几乎停止更新，训练陷入学习停滞。图 3-3(b) 直观展示了两个损失关于 $z$ 的梯度幅值：交叉熵的梯度随错误程度线性增大，均方误差的梯度在高置信区坍缩为零，橙色区域即被浪费的"纠错驱动力"。
 
@@ -175,7 +211,9 @@ $$\frac{\partial J_{\text{mse}}}{\partial \boldsymbol{w}} = \sum_i (\hat p_i - y
 
 模型的判断规则是 $\hat p \gtrless 0.5$，而 $\sigma(z)=0.5 \iff z=0$，故决策边界为超平面
 
-$$\{\boldsymbol{x} : \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b = 0\}. \tag{3.13}$$
+$$
+\{\boldsymbol{x} : \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b = 0\}. \tag{3.13}
+$$
 
 图 3-2 给出二维情形的完整图景：背景色为 $P(y=1\mid\boldsymbol{x})$ 的等高带，黑色直线是 $P=0.5$ 的决策边界。三个几何事实值得记下：**其一**，$\boldsymbol{w}$ 是决策超平面的法向量（边界方程的系数），样本沿 $\boldsymbol{w}$ 方向投影的距离即为 $|z|$，故"离边界越远、置信越高"；**其二**，全部等概率面 $\{z = c\}$ 是与边界平行的超平面族，概率从 0 到 1 沿法向单调过渡——sigmoid 把线性分值单调映射为概率，不改变等高面的几何；**其三**，边界只依赖 $\boldsymbol{w}$ 的方向与 $b$，而输出概率还依赖 $\|\boldsymbol{w}\|$（缩放 $\boldsymbol{w}$ 使同一超平面上的概率过渡变陡或变缓）——这是"同一决策边界、不同置信校准"的一个直观来源，与第三卷讨论的模型校准问题相关。
 
@@ -187,7 +225,9 @@ $$\{\boldsymbol{x} : \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b = 0\}. \tag{3
 
 当特征维数接近或超过样本量、或特征间存在强共线时，式 (3.11) 的无约束极小会过拟合或系数不稳定（Hessian 病态）。标准做法是在损失上附加参数范数惩罚：
 
-$$J_{\lambda}(\boldsymbol{w}, b) = -\ell(\boldsymbol{w}, b) + \lambda\, R(\boldsymbol{w}), \qquad R(\boldsymbol{w}) = \begin{cases} \|\boldsymbol{w}\|_1, & \text{L1（Lasso 型），}\\[2pt] \tfrac{1}{2}\|\boldsymbol{w}\|_2^2, & \text{L2（Ridge 型）.}\end{cases} \tag{3.14}$$
+$$
+J_{\lambda}(\boldsymbol{w}, b) = -\ell(\boldsymbol{w}, b) + \lambda\, R(\boldsymbol{w}), \qquad R(\boldsymbol{w}) = \begin{cases} \|\boldsymbol{w}\|_1, & \text{L1（Lasso 型），}\\[2pt] \tfrac{1}{2}\|\boldsymbol{w}\|_2^2, & \text{L2（Ridge 型）.}\end{cases} \tag{3.14}
+$$
 
 两者的行为差异——L1 的稀疏化与自动特征筛选、L2 的整体收缩与共线性稳定——本卷"正则化"一节将从解空间几何、次梯度与贝叶斯先验三个角度系统展开，此处仅指出与极大似然的衔接：**带正则的估计等价于极大后验（MAP）估计**。以 L2 为例，对参数施加独立高斯先验 $w_j \sim \mathcal{N}(0, 1/\lambda)$，则对数后验为 $\ln P(\boldsymbol{w}\mid D) = \ell(\boldsymbol{w}) - \tfrac{\lambda}{2}\|\boldsymbol{w}\|_2^2 + \text{const}$，极大化它正是极小化式 (3.14) 的 L2 形态；Laplace 先验同理给出 L1。至此，第 2 章损失函数一节"结构风险 = 经验风险 + 先验"的论断在具体模型上落了地。
 
@@ -197,7 +237,9 @@ $$J_{\lambda}(\boldsymbol{w}, b) = -\ell(\boldsymbol{w}, b) + \lambda\, R(\bolds
 
 $K$ 分类下，GLM 框架把伯努利换成多项分布，自然链接给出 softmax 模型：
 
-$$P(y = k \mid \boldsymbol{x}) = \frac{\exp(\boldsymbol{w}_k^{\mathsf{T}}\boldsymbol{x} + b_k)}{\sum_{j=1}^{K}\exp(\boldsymbol{w}_j^{\mathsf{T}}\boldsymbol{x} + b_j)}, \qquad k = 1, \dots, K. \tag{3.15}$$
+$$
+P(y = k \mid \boldsymbol{x}) = \frac{\exp(\boldsymbol{w}_k^{\mathsf{T}}\boldsymbol{x} + b_k)}{\sum_{j=1}^{K}\exp(\boldsymbol{w}_j^{\mathsf{T}}\boldsymbol{x} + b_j)}, \qquad k = 1, \dots, K. \tag{3.15}
+$$
 
 分子分母同除一项可验证两点：$K=2$ 时式 (3.15) 与逻辑回归等价（两参数向量之差扮演 $\boldsymbol{w}$，习题 5 要求完成该推导）；softmax 同样满足"对数几率线性"——任意两类的对数几率 $\ln\frac{P(y=k\mid\boldsymbol{x})}{P(y=j\mid\boldsymbol{x})} = (\boldsymbol{w}_k-\boldsymbol{w}_j)^{\mathsf{T}}\boldsymbol{x} + (b_k-b_j)$ 是线性的，边界仍是超平面。其极大似然同样导出交叉熵（多项版），梯度同样优雅：$\partial \ell/\partial\boldsymbol{w}_k = \sum_i (y_i^{(k)} - \hat p_i^{(k)})\boldsymbol{x}_i$，其中 $y^{(k)}$ 为 one-hot 指示——**"误差乘特征"的形态逐字保留**。softmax 输出经指数放大后归一化，兼具"拉大差距"与"处处可导"两性质，它将在神经网络的输出层（第三卷）与多目标融合打分中反复出场。
 

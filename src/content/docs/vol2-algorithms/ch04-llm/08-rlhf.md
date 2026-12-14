@@ -19,7 +19,9 @@ description: 三阶段驯兽——奖励模型学人类偏好，PPO把模型往�
 2. **奖励模型（RM）**：同一prompt采多个回答，人标排序（A>B>C），RM输入（prompt, 回答）输出标量分，损失用排序损失（Bradley-Terry，两两比较）。标注排序比写标准答案容易——RLHF能用起来，**排序标注的廉价性是根基**
 3. **PPO强化学习**：策略=当前LLM，动作=生成token，奖励=RM打分。约束目标是"奖励最大化 + 别离SFT初始策略太远"：
 
-$$\max_\pi \; \mathbb{E}[r(x,y)] - \beta\,\mathrm{KL}(\pi\,\|\,\pi_{SFT})$$
+$$
+\max_\pi \; \mathbb{E}[r(x,y)] - \beta\,\mathrm{KL}(\pi\,\|\,\pi_{SFT})
+$$
 
 那个KL惩罚是命门：没有它，模型会钻RM的空子（reward hacking——生成 RM 爱看但人看着是废话的输出），离原分布越远 hack 越狠。
 

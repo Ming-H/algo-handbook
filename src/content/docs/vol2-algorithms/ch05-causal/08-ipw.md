@@ -15,7 +15,9 @@ description: 不配对、改权重——用1/倾向分把观察组重造成"伪�
 
 **核心公式**：
 
-$$\hat\tau_{IPW} = \frac{1}{N}\sum_i \frac{W_iY_i}{e(x_i)} - \frac{1}{N}\sum_i\frac{(1-W_i)Y_i}{1-e(x_i)}$$
+$$
+\hat\tau_{IPW} = \frac{1}{N}\sum_i \frac{W_iY_i}{e(x_i)} - \frac{1}{N}\sum_i\frac{(1-W_i)Y_i}{1-e(x_i)}
+$$
 
 直觉读法：两组分别按"入组概率的倒数"加权后作差——** Horvitz-Thompson估计量**的血亲（抽样调查的古老智慧）。
 
@@ -28,7 +30,9 @@ $$\hat\tau_{IPW} = \frac{1}{N}\sum_i \frac{W_iY_i}{e(x_i)} - \frac{1}{N}\sum_i\f
 
 **Doubly Robust（DR，双稳健）——进阶标配**：
 
-$$\hat\mu_{DR} = \frac{1}{N}\sum_i\left[\hat m(x_i) + \frac{W_i(Y_i-\hat m(x_i))}{e(x_i)}\right]$$
+$$
+\hat\mu_{DR} = \frac{1}{N}\sum_i\left[\hat m(x_i) + \frac{W_i(Y_i-\hat m(x_i))}{e(x_i)}\right]
+$$
 
 同时建结果模型 m(x) 和倾向模型 e(x)，**两个只要有一个准，估计就无偏**——不把鸡蛋放一个篮子。代价：两个模型都得维护。DR learner（把DR伪结局当监督信号学CATE）在元学习卡再展开。
 

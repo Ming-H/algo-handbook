@@ -11,11 +11,15 @@ description: 从加法模型与前向分步出发，完成 XGBoost 目标函数�
 
 设模型为 $M$ 棵回归树的加法组合
 
-$$\hat{y}_i = \sum_{m=1}^{M} f_m(\boldsymbol{x}_i), \qquad f_m \in \mathcal{F}, \tag{1.1}$$
+$$
+\hat{y}_i = \sum_{m=1}^{M} f_m(\boldsymbol{x}_i), \qquad f_m \in \mathcal{F}, \tag{1.1}
+$$
 
 其中 $\mathcal{F}$ 为回归树空间。直接优化整体结构风险不可行——树的组合空间无法枚举。前向分步算法（forward stagewise additive modeling）将其贪心化：每轮固定已有模型 $\hat{y}^{(t-1)}$，只求解新增的一棵树
 
-$$f_t \;=\; \arg\min_{f\in\mathcal{F}} \sum_{i=1}^{N} l\big(y_i,\; \hat{y}_i^{(t-1)} + f(\boldsymbol{x}_i)\big) + \Omega(f), \tag{1.2}$$
+$$
+f_t \;=\; \arg\min_{f\in\mathcal{F}} \sum_{i=1}^{N} l\big(y_i,\; \hat{y}_i^{(t-1)} + f(\boldsymbol{x}_i)\big) + \Omega(f), \tag{1.2}
+$$
 
 其中 $l$ 为可微的凸损失，$\Omega(f)$ 为正则项。GBDT 取 $l$ 的负梯度作为每轮拟合目标（平方损失下即为残差）；XGBoost 则对式 (1.2) 做更彻底的解析处理，见下节。
 
@@ -23,19 +27,27 @@ $$f_t \;=\; \arg\min_{f\in\mathcal{F}} \sum_{i=1}^{N} l\big(y_i,\; \hat{y}_i^{(t
 
 记第 $t$ 轮的目标为
 
-$$\mathcal{L}^{(t)} = \sum_{i=1}^{N} l\big(y_i,\; \hat{y}_i^{(t-1)} + f_t(\boldsymbol{x}_i)\big) + \Omega(f_t). \tag{2.1}$$
+$$
+\mathcal{L}^{(t)} = \sum_{i=1}^{N} l\big(y_i,\; \hat{y}_i^{(t-1)} + f_t(\boldsymbol{x}_i)\big) + \Omega(f_t). \tag{2.1}
+$$
 
 在 $\hat{y}_i^{(t-1)}$ 处对损失做二阶泰勒展开：
 
-$$l\big(y_i, \hat{y}_i^{(t-1)} + f_t(\boldsymbol{x}_i)\big) \;\approx\; l\big(y_i, \hat{y}_i^{(t-1)}\big) + g_i\, f_t(\boldsymbol{x}_i) + \frac{1}{2} h_i\, f_t^2(\boldsymbol{x}_i), \tag{2.2}$$
+$$
+l\big(y_i, \hat{y}_i^{(t-1)} + f_t(\boldsymbol{x}_i)\big) \;\approx\; l\big(y_i, \hat{y}_i^{(t-1)}\big) + g_i\, f_t(\boldsymbol{x}_i) + \frac{1}{2} h_i\, f_t^2(\boldsymbol{x}_i), \tag{2.2}
+$$
 
 其中
 
-$$g_i = \frac{\partial\, l(y_i, \hat{y}_i^{(t-1)})}{\partial\, \hat{y}_i^{(t-1)}}, \qquad h_i = \frac{\partial^2\, l(y_i, \hat{y}_i^{(t-1)})}{\partial\,(\hat{y}_i^{(t-1)})^2}. \tag{2.3}$$
+$$
+g_i = \frac{\partial\, l(y_i, \hat{y}_i^{(t-1)})}{\partial\, \hat{y}_i^{(t-1)}}, \qquad h_i = \frac{\partial^2\, l(y_i, \hat{y}_i^{(t-1)})}{\partial\,(\hat{y}_i^{(t-1)})^2}. \tag{2.3}
+$$
 
 去掉与 $f_t$ 无关的常数项 $l(y_i, \hat{y}_i^{(t-1)})$，目标简化为
 
-$$\tilde{\mathcal{L}}^{(t)} = \sum_{i=1}^{N}\Big[ g_i\, f_t(\boldsymbol{x}_i) + \frac{1}{2} h_i\, f_t^2(\boldsymbol{x}_i) \Big] + \Omega(f_t). \tag{2.4}$$
+$$
+\tilde{\mathcal{L}}^{(t)} = \sum_{i=1}^{N}\Big[ g_i\, f_t(\boldsymbol{x}_i) + \frac{1}{2} h_i\, f_t^2(\boldsymbol{x}_i) \Big] + \Omega(f_t). \tag{2.4}
+$$
 
 这一展开有双重意义。其一，**目标函数只通过 $g_i, h_i$ 依赖于损失函数的具体形式**——只要损失二阶可导，同一套求解框架适用于平方损失、交叉熵乃至任意自定义损失，回归与分类共用一份实现。其二，二阶信息比一阶更精确地刻画了损失在当前预测点附近的曲率，为后续解析求解提供了闭合形式。
 
@@ -43,16 +55,22 @@ $$\tilde{\mathcal{L}}^{(t)} = \sum_{i=1}^{N}\Big[ g_i\, f_t(\boldsymbol{x}_i) + 
 
 将回归树参数化为 $f(\boldsymbol{x}) = w_{q(\boldsymbol{x})}$：结构函数 $q:\mathbb{R}^d \to \{1,\dots,T\}$ 把样本映射到 $T$ 个叶子之一，$w\in\mathbb{R}^T$ 为叶子权重。正则项取
 
-$$\Omega(f) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2, \tag{3.1}$$
+$$
+\Omega(f) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2, \tag{3.1}
+$$
 
 即叶子个数与权重 L2 范数的联合惩罚。记 $I_j = \{i \mid q(\boldsymbol{x}_i) = j\}$ 为落入第 $j$ 个叶子的样本集合，式 (2.4) 按**叶子**重组：
 
-$$\tilde{\mathcal{L}}^{(t)} = \sum_{j=1}^{T} \Big[ \Big(\sum_{i\in I_j} g_i\Big) w_j + \frac{1}{2}\Big(\sum_{i\in I_j} h_i + \lambda\Big) w_j^2 \Big] + \gamma T. \tag{3.2}$$
+$$
+\tilde{\mathcal{L}}^{(t)} = \sum_{j=1}^{T} \Big[ \Big(\sum_{i\in I_j} g_i\Big) w_j + \frac{1}{2}\Big(\sum_{i\in I_j} h_i + \lambda\Big) w_j^2 \Big] + \gamma T. \tag{3.2}
+$$
 
 对固定结构 $q$，式 (3.2) 是关于每个 $w_j$ 的独立二次函数，极小点有解析解：
 
 > **命题 1.** 给定树结构 $q$，最优叶子权重与对应的最小目标分别为
-> $$w_j^{*} = -\frac{G_j}{H_j + \lambda}, \qquad \tilde{\mathcal{L}}^{*}(q) = -\frac{1}{2}\sum_{j=1}^{T} \frac{G_j^2}{H_j + \lambda} + \gamma T, \tag{3.3}$$
+> $$
+> w_j^{*} = -\frac{G_j}{H_j + \lambda}, \qquad \tilde{\mathcal{L}}^{*}(q) = -\frac{1}{2}\sum_{j=1}^{T} \frac{G_j^2}{H_j + \lambda} + \gamma T, \tag{3.3}
+> $$
 > 其中 $G_j = \sum_{i\in I_j} g_i$，$H_j = \sum_{i\in I_j} h_i$。
 
 证明为对二次函数配方，从略。命题 1 的意义在于：**$\tilde{\mathcal{L}}^{*}(q)$ 可以当作衡量树结构好坏的打分函数**——它只依赖每个叶子内一阶、二阶梯度的聚合量，与权重的具体取值无关。这把"选树"从组合问题转化为可用贪心准则比较的打分问题。
@@ -61,7 +79,9 @@ $$\tilde{\mathcal{L}}^{(t)} = \sum_{j=1}^{T} \Big[ \Big(\sum_{i\in I_j} g_i\Big)
 
 设某节点分裂为左（$L$）、右（$R$）两个子节点，由式 (3.3)，分裂前后目标的变化为
 
-$$\text{Gain} = \frac{1}{2}\left[ \frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L+G_R)^2}{H_L + H_R + \lambda} \right] - \gamma. \tag{4.1}$$
+$$
+\text{Gain} = \frac{1}{2}\left[ \frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L+G_R)^2}{H_L + H_R + \lambda} \right] - \gamma. \tag{4.1}
+$$
 
 直观解读式 (4.1)：前两项是分裂后两个子节点的"得分"，第三项是不分裂时的得分，$\gamma$ 是新增一个叶子的固定代价。注意 $G_L^2/(H_L+\lambda) + G_R^2/(H_R+\lambda) \ge (G_L+G_R)^2/(H_L+H_R+\lambda)$（柯西不等式的推论），故只要左右两边的梯度结构有差异，分裂项得分必不劣于不分裂；而 $\gamma$ 与 $\lambda$ 起到自动剪枝的作用——增益不足以覆盖复杂度代价时，分裂不会被采纳。
 
@@ -73,7 +93,9 @@ $$\text{Gain} = \frac{1}{2}\left[ \frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R
 
 考虑二分类、损失为交叉熵的情形，说明 $g_i, h_i$ 的计算。设当前某样本的模型输出为 $\hat{y}=1.2$（此处 $\hat y$ 为对数几率），真实 $y=1$，则预测概率 $p=\sigma(1.2)\approx 0.769$。交叉熵损失 $l = -\ln p \approx 0.263$，且
 
-$$g = p - y \approx -0.231, \qquad h = p(1-p) \approx 0.178. \tag{5.1}$$
+$$
+g = p - y \approx -0.231, \qquad h = p(1-p) \approx 0.178. \tag{5.1}
+$$
 
 若某叶子只含这一个样本且 $\lambda = 1$，则由命题 1，该叶子权重为 $w^{*} = -g/(h+\lambda) \approx 0.231/1.178 \approx 0.196$——即本轮新树在该样本处把对数几率向正方向修正约 0.2，且正则 $\lambda$ 越大修正越保守。这个例子同时展示了分类任务下梯度的具体形态：$g$ 就是预测概率与标签之差，与逻辑回归一节（式 (4.2)）的形式完全一致。
 

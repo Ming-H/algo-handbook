@@ -24,7 +24,9 @@ description: 没法随机时的四件套——DID、合成控制、RDD，各自�
 
 **DID（双重差分）**：
 
-$$ATE = (\bar Y_{treat,后}-\bar Y_{treat,前}) - (\bar Y_{ctrl,后}-\bar Y_{ctrl,前})$$
+$$
+ATE = (\bar Y_{treat,后}-\bar Y_{treat,前}) - (\bar Y_{ctrl,后}-\bar Y_{ctrl,前})
+$$
 
 第一次差分去掉两组固有差距，第二次差分去掉时间共同趋势。**三个附加假设**：平行趋势、个体处理稳定（SUTVA）、线性关系。**事件研究图（event study）**是DID的现代标配：画干预前每期的两组差，前趋势平坦才有资格谈后效应。标准误聚类到组×期。
 

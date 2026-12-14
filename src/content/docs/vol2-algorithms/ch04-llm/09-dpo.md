@@ -15,7 +15,9 @@ RLHF绕了两个弯（先学品味再追品味），DPO发现品味和策略可�
 
 **DPO损失（认这个形就够了）**：
 
-$$\mathcal{L} = -\log\sigma\left(\beta\left[\log\frac{\pi(y_w|x)}{\pi_{ref}(y_w|x)} - \log\frac{\pi(y_l|x)}{\pi_{ref}(y_l|x)}\right]\right)$$
+$$
+\mathcal{L} = -\log\sigma\left(\beta\left[\log\frac{\pi(y_w|x)}{\pi_{ref}(y_w|x)} - \log\frac{\pi(y_l|x)}{\pi_{ref}(y_l|x)}\right]\right)
+$$
 
 读法：好答案 $y_w$ 相对参考模型的概率提升量，减坏答案 $y_l$ 的提升量，拉大这个差。β就是RLHF里KL惩罚的角色。
 

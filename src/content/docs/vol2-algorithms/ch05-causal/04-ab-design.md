@@ -15,13 +15,17 @@ AB实验是唯一能"亲眼看到平行宇宙"的办法：随机分组保证两�
 
 **样本量公式（背下来）**：
 
-$$n \approx \frac{16\sigma^2}{\delta^2} \quad (\text{双侧}\alpha=0.05,\ power=0.8)$$
+$$
+n \approx \frac{16\sigma^2}{\delta^2} \quad (\text{双侧}\alpha=0.05,\ power=0.8)
+$$
 
 δ是最小可检测效应（MDE），σ²是单用户指标方差。体感换算：**MDE砍半，样本量翻4倍**——"想检测更小的效应"的代价是平方级涨的。收入类重尾指标先截尾/winsorize再算σ²，否则样本量爆炸。
 
 **CUPED方差缩减（必考，公式是硬通货）**：
 
-$$Y_{cuped} = Y - \theta(X - \mathbb{E}[X]),\quad \theta = \frac{Cov(Y,X)}{Var(X)}$$
+$$
+Y_{cuped} = Y - \theta(X - \mathbb{E}[X]),\quad \theta = \frac{Cov(Y,X)}{Var(X)}
+$$
 
 X通常取**实验前同期指标**（pre-period metric）。方差下降比例 $=\rho^2$——pre指标和目标指标相关0.7时方差砍半，**等效样本量翻倍**，白捡的灵敏度。直观理解：把"实验前就有的个体差异"从指标里减掉，剩下的噪声更少。
 

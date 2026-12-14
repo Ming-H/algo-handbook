@@ -19,7 +19,9 @@ description: 生成快的原因和显存的大头——缓存什么、多大账�
 
 **显存的账（要会现场算）**：
 
-$$\text{KV显存} = 2 \times n_{layers} \times n_{kv heads} \times d_{head} \times L \times batch \times bytes$$
+$$
+\text{KV显存} = 2 \times n_{layers} \times n_{kv heads} \times d_{head} \times L \times batch \times bytes
+$$
 
 以7B级（32层、32头、128维、FP16）为例：**每token约0.5MB**——32K上下文单条请求就是16GB，比模型权重还大。长上下文的真正瓶颈在这不在权重。
 

@@ -15,7 +15,9 @@ description: 冻结原权重、旁挂小矩阵——1%参数微调出95%效果�
 
 **LoRA本体**：
 
-$$h = W_0 x + \Delta W x = W_0 x + BAx,\quad B\in\mathbb{R}^{d\times r},\ A\in\mathbb{R}^{r\times k},\ r\ll \min(d,k)$$
+$$
+h = W_0 x + \Delta W x = W_0 x + BAx,\quad B\in\mathbb{R}^{d\times r},\ A\in\mathbb{R}^{r\times k},\ r\ll \min(d,k)
+$$
 
 - 初始化：A高斯随机、**B全零**——训练起点等于原模型（$BA=0$），不破坏基座
 - 挂哪：通常挂attention的 $W_q、W_v$（后来实践：全挂效果更好）

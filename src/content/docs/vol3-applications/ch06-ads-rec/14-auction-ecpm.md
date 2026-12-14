@@ -15,7 +15,9 @@ description: GSP二价计费、eCPM排序公式、深度转化出价——钱是
 
 **eCPM——整个广告系统的货币单位**：
 
-$$eCPM = bid \times pCTR \times pCVR \times 1000$$
+$$
+eCPM = bid \times pCTR \times pCVR \times 1000
+$$
 
 - 一切排序、混排、预算分配都在eCPM空间里进行
 - 模型的责任：pCTR/pCVR**既要序准（赢排序）也要值准（算钱）**——校准卡的伏笔

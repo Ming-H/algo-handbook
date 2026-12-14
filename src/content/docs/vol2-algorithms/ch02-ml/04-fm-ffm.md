@@ -15,7 +15,9 @@ LR想用交叉特征 $x_i x_j$，问题是：两个特征要同时在样本里�
 
 **模型形式**：
 
-$$y = w_0 + \sum_i w_i x_i + \sum_i\sum_{j>i} \langle v_i, v_j \rangle x_i x_j$$
+$$
+y = w_0 + \sum_i w_i x_i + \sum_i\sum_{j>i} \langle v_i, v_j \rangle x_i x_j
+$$
 
 **两个关键收益**：
 

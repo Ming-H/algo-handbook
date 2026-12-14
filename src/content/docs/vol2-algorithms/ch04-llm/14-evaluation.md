@@ -16,7 +16,9 @@ description: 困惑度、MMLU系、榜单的坑、LLM-as-judge——怎么知道
 
 **第一层：困惑度（PPL）**
 
-$$PPL = \exp\left(-\frac{1}{N}\sum_i \log P(x_i|x_{<i})\right)$$
+$$
+PPL = \exp\left(-\frac{1}{N}\sum_i \log P(x_i|x_{<i})\right)
+$$
 
 - 含义：模型对文本的"平均分支数"——PPL=10相当于每步在10个等可能选项里犹豫
 - 用途：**同族模型/同tokenizer**下比语言建模能力、监控训练

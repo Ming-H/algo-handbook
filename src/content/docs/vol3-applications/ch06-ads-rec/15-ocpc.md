@@ -29,7 +29,9 @@ description: 按转化出价、按点击计费——两阶段产品、PID控成�
 
 **PID控制器（成本闭环的经典解）**：
 
-$$u(t) = K_pe(t) + K_i\int e(\tau)d\tau + K_d\frac{de(t)}{dt}$$
+$$
+u(t) = K_pe(t) + K_i\int e(\tau)d\tau + K_d\frac{de(t)}{dt}
+$$
 
 - 比例P：当前成本偏差直接调价（有稳态误差）
 - 积分I：累计偏差清零（消稳态误差）

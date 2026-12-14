@@ -24,7 +24,9 @@ description: 数据并行到ZeRO到3D并行——模型装不下一张卡之后�
 
 **3D并行**（百亿亿级训练的实际形态）：
 
-$$\text{TP} \times \text{PP} \times \text{DP}$$
+$$
+\text{TP} \times \text{PP} \times \text{DP}
+$$
 
 - **张量并行（TP）**：层内切（attention头/FFN列切），通信最重——**放在机内**（NVLink快）
 - **流水线并行（PP）**：层间切，通信轻——**可以跨机**；1F1B调度治气泡（bubble）
