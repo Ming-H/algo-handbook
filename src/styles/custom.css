@@ -1,0 +1,16 @@
+@import 'katex/dist/katex.min.css';
+
+/* 全局微调 */
+:root {
+  --sl-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+/* 正文行距稍放宽，中文长文更易读 */
+.main-pane prose {
+  line-height: 1.8;
+}
+
+/* KaTeX 公式在暗色模式下的颜色继承 */
+[data-theme='dark'] .katex {
+  color: inherit;
+}
