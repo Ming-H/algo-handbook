@@ -1589,4 +1589,87 @@ for ax in axes:
 fig.suptitle("图 8-2  Agent 的骨架：ReAct 循环与四要素", y=1.03)
 fig.tight_layout(); fig.savefig(f"{OUT8}/react-agent.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：25+11+9+6+4+2+2 张插图 →", OUT, "+", OUT3, "+", OUT5, "+", OUT6, "+", OUT4, "+", OUT7, "+", OUT8)
+# ---------- 第1章插图（ch01-dsa/assets） ----------
+OUT1 = os.path.join(os.path.dirname(__file__), "..", "src", "content", "docs",
+                    "vol1-basics", "ch01-dsa", "assets")
+os.makedirs(OUT1, exist_ok=True)
+
+# 图1-1: 双指针与滑窗
+fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.0))
+ax = axes[0]
+arr = [2, 3, 1, 2, 4, 3]
+for i, v in enumerate(arr):
+    mblock(ax, 0.04 + i * 0.13, 0.6, 0.11, 0.18, str(v), "#eef3fb", 10)
+ax.annotate("", xy=(0.095, 0.82), xytext=(0.095, 0.5), arrowprops=dict(arrowstyle="-", lw=2, color="tab:red"))
+ax.annotate("", xy=(0.355, 0.82), xytext=(0.355, 0.5), arrowprops=dict(arrowstyle="-", lw=2, color="tab:blue"))
+ax.text(0.095, 0.9, "L（慢）", color="tab:red", ha="center", fontsize=10)
+ax.text(0.355, 0.9, "R（快）", color="tab:blue", ha="center", fontsize=10)
+ax.text(0.5, 0.3, "对撞指针：有序数组两数之和 = target", ha="center", fontsize=10.5)
+ax = axes[1]
+for i, v in enumerate([1, 4, 2, 3, 5, 2]):
+    c = "#e8f5e9" if 1 <= i <= 3 else "#eef3fb"
+    mblock(ax, 0.04 + i * 0.13, 0.6, 0.11, 0.18, str(v), c, 10)
+ax.annotate("", xy=(0.18, 0.82), xytext=(0.18, 0.5), arrowprops=dict(arrowstyle="-", lw=2, color="tab:red"))
+ax.annotate("", xy=(0.57, 0.82), xytext=(0.57, 0.5), arrowprops=dict(arrowstyle="-", lw=2, color="tab:blue"))
+ax.text(0.18, 0.9, "L", color="tab:red", ha="center", fontsize=10)
+ax.text(0.57, 0.9, "R", color="tab:blue", ha="center", fontsize=10)
+ax.text(0.5, 0.3, "滑动窗口：和 ≤ k 的最长子数组", ha="center", fontsize=10.5)
+fig.suptitle("图 1-1  双指针与滑动窗口", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT1}/two-pointers.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图1-2: 单调栈（下一个更大元素）
+fig, ax = plt.subplots(figsize=(8.6, 4.2))
+temps = [73, 74, 75, 71, 69, 72, 76]
+for i, v in enumerate(temps):
+    mblock(ax, 0.06 + i * 0.13, 0.6, 0.11, 0.2, str(v), "#eef3fb", 10)
+stack_vis = [75, 71, 69]
+for j, v in enumerate(stack_vis):
+    mblock(ax, 0.78, 0.45 - j * 0.16, 0.12, 0.14, str(v), "#fdeeea", 9)
+ax.annotate("", xy=(0.84, 0.38), xytext=(0.35, 0.6), arrowprops=dict(arrowstyle="->", lw=1.4, color="gray"))
+ax.text(0.5, 0.05, "栈内保存「还没等到更大值」的下标；新元素到来时弹出被它解决的", ha="center", fontsize=10)
+ax.text(0.84, 0.72, "单调栈", ha="center", fontsize=10.5, color="tab:red")
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.set_title("图 1-2  单调栈：每日温度问题")
+fig.tight_layout(); fig.savefig(f"{OUT1}/monotonic-stack.svg"); plt.close(fig)
+
+# 图1-3: DP 五步曲示意（背包）
+W1, V1 = 3, 4
+fig, ax = plt.subplots(figsize=(8.2, 4.2))
+items = [("物品A", 2, 3), ("物品B", 1, 2), ("物品C", 3, 4)]
+for i, (n, w, v) in enumerate(items):
+    mblock(ax, 0.06 + i * 0.2, 0.65, 0.16, 0.2, f"{n}\n重{w} 值{v}", "#eef3fb", 9)
+mblock(ax, 0.7, 0.65, 0.24, 0.2, "背包容量 4\n选哪些使价值最大？", "#fdeeea", 9)
+ax.annotate("", xy=(0.7, 0.75), xytext=(0.62, 0.75), arrowprops=dict(arrowstyle="->", lw=1.6))
+ax.text(0.5, 0.35, "dp[j] = max(dp[j], dp[j-w_i] + v_i)   （容量 j，倒序遍历）", ha="center", fontsize=10.5)
+ax.text(0.5, 0.12, "答：B + C（重 4，价值 6）", ha="center", fontsize=11, color="tab:green")
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.set_title("图 1-3  背包问题：DP 的典型舞台")
+fig.tight_layout(); fig.savefig(f"{OUT1}/knapsack.svg"); plt.close(fig)
+
+# 图1-4: 二叉树遍历与图
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.2))
+ax = axes[0]
+pos1 = {1: (0.5, 0.85), 2: (0.2, 0.55), 3: (0.8, 0.55), 4: (0.08, 0.25), 5: (0.32, 0.25)}
+edges1 = [(1, 2), (1, 3), (2, 4), (2, 5)]
+for a, b in edges1:
+    ax.plot([pos1[a][0], pos1[b][0]], [pos1[a][1], pos1[b][1]], color="gray", lw=1.5)
+for n, (x, y) in pos1.items():
+    ax.scatter([x], [y], s=700, c="#eef3fb", edgecolors="tab:blue", lw=2, zorder=3)
+    ax.text(x, y, str(n), ha="center", va="center", fontsize=12, zorder=4)
+ax.set_title("二叉树：遍历与递归", fontsize=11)
+ax = axes[1]
+pos2 = {'A': (0.2, 0.8), 'B': (0.8, 0.8), 'C': (0.2, 0.2), 'D': (0.8, 0.2)}
+edges2 = [('A', 'B'), ('A', 'C'), ('B', 'D'), ('C', 'D')]
+for a, b in edges2:
+    xa, ya = pos2[a]; xb, yb = pos2[b]
+    ax.annotate("", xy=(xb, yb), xytext=(xa, ya), arrowprops=dict(arrowstyle="-|>", lw=1.8, color="tab:blue"))
+for n, (x, y) in pos2.items():
+    ax.scatter([x], [y], s=700, c="#e8f5e9", edgecolors="tab:green", lw=2, zorder=3)
+    ax.text(x, y, n, ha="center", va="center", fontsize=12, zorder=4)
+ax.set_title("图：拓扑序 A→B→{C,D}", fontsize=11)
+for ax in axes:
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+fig.suptitle("图 1-4  树与图：递归与拓扑的舞台", y=1.03)
+fig.tight_layout(); fig.savefig(f"{OUT1}/tree-graph.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：+4 张第1章插图 →", OUT1)
