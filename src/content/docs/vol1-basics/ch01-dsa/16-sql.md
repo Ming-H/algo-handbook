@@ -1,74 +1,55 @@
 ---
-title: SQL手撕
-description: 窗口函数、行转列、连续登录——笔试SQL的固定三件套
+title: SQL 手撕
+description: 算法岗笔试的 SQL 固定三件套——窗口函数（三排名的区别/分组内排名/累计与滑动）、连续登录的日期减行号法、留存率的自连接、Hive 方言与行转列——取数自由的入场券
 ---
 
-# SQL手撕
+# 16 SQL 手撕
 
-> 一句话：算法岗笔试的SQL固定考三样——**窗口函数（排名/累计）、自连接/日期处理、行转列**；算法工程师的日常是"取数自由"，SQL是入场券。
+SQL 与算法同权重（很多公司各一道）。考三样：**窗口函数**（排名/累计）、**自连接/日期处理**、**行转列**——知道窗口函数存在，很多题一行搞定；不知道，join 到天荒地老。
 
-## 直觉解释
-
-SQL手撕和算法手撕同权重（很多公司各一道）。区别在于SQL考的是**表达力**：知道窗口函数存在，很多题一行搞定；不知道，join到天荒地老。
-
-## 核心内容
-
-**窗口函数（SQL手撕的核心武器，一通百通）**：
+## 16.1 窗口函数
 
 ```sql
--- 排名三兄弟的区别（必考）
+-- 三排名的区别（必考）
 RANK()       OVER(ORDER BY gmv DESC)  -- 1,1,3     并列跳号
 DENSE_RANK() OVER(ORDER BY gmv DESC)  -- 1,1,2     并列不跳
 ROW_NUMBER() OVER(ORDER BY gmv DESC)  -- 1,2,3     不并列
 
--- 分组内排名（TopN per group的万能解）
-ROW_NUMBER() OVER(PARTITION BY user_type ORDER BY gmv DESC)
+-- 各组 TopN（万能解）
+SELECT * FROM (
+  SELECT *, ROW_NUMBER() OVER(PARTITION BY user_type ORDER BY gmv DESC) AS rn
+  FROM t
+) sub WHERE rn <= 3;
 
--- 累计/滑动（累计和、环比的原料）
-SUM(gmv) OVER(PARTITION BY uid ORDER BY dt)             -- 累计
+-- 累计与近 7 日滑动
+SUM(gmv) OVER(PARTITION BY uid ORDER BY dt)                          -- 累计
 SUM(gmv) OVER(PARTITION BY uid ORDER BY dt
-              ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) -- 近7日滑动
-
--- 取上一行（环比/连续判定的原料）
-LAG(dt)  OVER(PARTITION BY uid ORDER BY dt)             -- 上一行日期
+              ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)              -- 近 7 日
+LAG(dt) OVER(PARTITION BY uid ORDER BY dt)                          -- 环比原料
 ```
 
-**经典题型三件套**：
+## 16.2 三件套
 
-1. **各组TopN**（每个部门工资前三）：窗口排名+子查询过滤`rn <= 3`——窗口函数第一应用
-2. **连续登录N天**：`date - ROW_NUMBER()`分组法——**连续日期减去行号后在同组**（窗口函数解连续问题的王牌套路）
-3. **留存率**（次日留存/7日留存）：自连接或`DATEDIFF`——`login(dt+1)`的存在性判断
+**连续登录 N 天**：`DATE_SUB(dt, ROW_NUMBER() OVER(PARTITION BY uid ORDER BY dt))` 分组——**连续日期减行号后同组**。**次日留存**：自连接或 DATEDIFF（`login(dt+1)` 的存在性判断）。**行转列**：`SUM(CASE WHEN subject='数学' THEN score END AS math)`（宽表）；`UNION ALL`（长表）。
 
-**行转列/列转行**：
+## 16.3 数值演算与坑
 
-```sql
--- 行转列（宽表）：条件聚合
-SUM(CASE WHEN subject='数学' THEN score END) AS math   -- MAX也常用
--- 列转行（长表）：UNION ALL
-```
+**连续登录的一次手算**：登录日 $(1, 2, 3, 5, 6)$、行号 $(1..5)$——日期减行号得 $(0, 0, 0, 1, 1)$——**前三天一组（连续 3 天）、后两天一组**——分组后再 `COUNT(*) >= N`。**窗口函数在 WHERE 里**：语法错误——**WHERE 时窗口还没算**（套子查询）。**Hive 方言**：`collect_list`/`explode + LATERAL VIEW`；GROUP BY 后 SELECT 只能带分组键与聚合（窗口不受此限）。
 
-**日期处理速记**：`DATEDIFF(d1,d2)`（差天数）、`DATE_ADD(dt, INTERVAL 1 DAY)`、`DATE_FORMAT(dt,'%Y%m%d')`——**hive和mysql的函数名有方言差，笔试写清一种声明即可**。
+## 16.4 小结
 
-**Hive SQL的特殊性**（大厂笔试常是Hive方言）：
+窗口函数一通百通（排名/累计/滑动/LAG）；日期减行号是连续问题的王牌；行转列条件聚合。刷题量：LeetCode 数据库 50 道 + 牛客大厂真题 ≈ 两周每天一小时。下一节：Hive 调优。
 
-- `collect_list/collect_set`（聚合收集）、`explode`+LATERAL VIEW（炸开）
-- `ROW_NUMBER`等窗口完全一致；但**不等值join慢**（转化成等值或窗口）
-- `GROUP BY`后SELECT只能带分组键和聚合——窗口函数不在此列（这就是它存在的意义）
+## 习题
 
-**刷题策略**：LeetCode数据库题50道（简单+中等全刷）覆盖90%笔试；**牛客SQL大厂真题**熟悉Hive方言——共两周每天1小时的量。
+1. 手算日期减行号的分组法在含周末断档的登录表（1,2,4,5）——验证断档正确分组。
+2. 次日留存与 7 日留存的两种写法（自连接 vs DATEDIFF + 条件聚合）——大表下的性能对比。
+3. 累计与滑动的手算（含 ROWS 与 RANGE 的区别）；月内重置的 PARTITION 设计。
+4. 行转列的双向实现（宽→长 UNION ALL / 长→宽 CASE）；动态列的兜底方案。
+5. 窗口 + CASE 的组合题：每组前 N 且满足条件的双重过滤。
+6. 实践题：LeetCode 数据库 50 题限时训练 + 牛客 Hive 真题 10 道——总结方言差异表。
 
-## 面试怎么问
+## 参考文献
 
-- 手撕：每组TopN（窗口函数+子查询两分钟）/ 连续登录三天（说"日期减行号分组"直接过）/ 次日留存（自连接）
-- 追问：三个排名函数的区别？窗口和GROUP BY的本质区别？（分组不折叠——保留明细行）
-- 概念：窗口函数的执行顺序在哪一步？（在GROUP BY/HAVING之后、ORDER BY之前）
-
-## 常见坑
-
-- 窗口函数写在WHERE里——语法错误（**WHERE时窗口还没算**，套子查询）
-- 连续登录题想用自连接——能做但数据量爆炸，日期减行号是O(n)正解
-
-## 延伸
-
-- 窗口函数的大规模执行（Hive/Spark）：[Hive调优](/vol1-basics/ch01-dsa/17-hive/)
-- 取数是特征工程的上游：[第6章·广告特征工程](/vol3-applications/ch06-ads-rec/20-features/)
+1. LeetCode 数据库题库. / 牛客 SQL 大厂真题.
+2. 代码随想录 SQL 系列.

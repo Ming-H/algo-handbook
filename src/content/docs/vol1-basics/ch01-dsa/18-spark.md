@@ -1,67 +1,44 @@
 ---
-title: Spark性能优化
-description: RDD血统、Shuffle七宗罪、资源参数——批处理的性能圣经
+title: Spark 性能优化
+description: 批处理性能圣经——RDD 血统与 Stage 划分（宽依赖为界）、Shuffle 的写盘拉取双重代价与五类替代、开发九式、资源七参数、倾斜六连解——一切调优围绕 Shuffle
 ---
 
-# Spark性能优化
+# 18 Spark 性能优化
 
-> 一句话：Spark的一切调优围绕**Shuffle**（跨节点按key重分发数据）——能免则免（map端预聚合/broadcast）、避不了就治倾斜；资源参数是最后一层的杠杆。
+工厂流水线：**Transformation** 是设计图纸（懒执行）、**Action** 是按下启动键。**宽依赖 = 物料要在车间间转运**（shuffle）；窄依赖 = 本车间内加工——**转运是瓶颈，一切调优都在减少转运**。
 
-## 直觉解释
+## 18.1 概念三件套
 
-工厂流水线： Transformation（设计图纸——懒执行不真干）和 Action（按下启动键——真生产）。**宽依赖=物料要在车间间转运**（shuffle），窄依赖=本车间内加工——转运是瓶颈，一切调优都在减少转运。
+**RDD 与血统**：不可变分布式数据集 + 血统（lineage）容错。**Transformation vs Action**：map/filter 懒执行；reduce/count/save 触发——**一个 Action 一个 Job**。**窄/宽依赖定 Stage**：map/union 窄（子分区依赖单父）；groupByKey/join/distinct 宽（shuffle 边界 = stage 边界）。Task 数 = 分区数；`repartition` 引发 shuffle、`coalesce` 只减不增免 shuffle（filter 后收紧用 coalesce）。
 
-## 核心内容
+## 18.2 开发九式与资源七参数
 
-**概念三件套（原理题）**：
+**前五式**（背会即赢）：避免重复建 RDD；复用 + **persist**（多次使用必缓存——**action 前释放则白缓存**）；**避免 shuffle 类算子**（reduceByKey 的 map 端预聚合 vs groupByKey 的裸拉取）；高性能算子（mapPartitions 防 OOM 权衡 / foreachPartition 复用连接 / repartitionAndSortWithinPartitions）；**广播大变量**（每 executor 一份 vs 每 task 一份）。
 
-- **RDD**：不可变分布式数据集+血统（lineage）——容错靠重算血统
-- **Transformation vs Action**：map/filter懒执行；reduce/count/save触发真算——**一个Action一个Job**（action前的链子这时才执行）
-- **窄/宽依赖定Stage**：map/union窄（子分区依赖单父）；groupByKey/join/distinct宽（**shuffle边界=stage边界**）
-- Task数=分区数；**repartition引发shuffle，coalesce只减不增且免shuffle**（filter后收紧分区用coalesce）
+**七参数**（实操值）：`num-executors` 50–100；`executor-memory` 4–8g；`executor-cores` 2–4；`spark.default.parallelism` = num-executors × executor-cores × 2~3；`storage.memoryFraction` 0.6；`shuffle.memoryFraction` 0.2。
 
-**开发调优九式（背前五条就够）**：
+## 18.3 倾斜六连解
 
-1. 避免创建重复RDD（同一源读多次=浪费）
-2. 复用同一RDD+**持久化**（多次使用的persist/cache——**action前释放则白缓存**的坑）
-3. **尽量避免shuffle类算子**：reduceByKey代替groupByKey（**map端预聚合**——本车间先打包再转运，量级骤降）
-4. 高性能算子替换：mapPartitions（分区级一次初始化，防OOM要掂量）、foreachPartition（数据库连接复用）、repartitionAndSortWithinPartitions（排序+重分区一步）
-5. **广播大变量**（broadcast）——每executor一份代替每task一份
-6. 用Kryo序列化（比Java默认快约10倍）
-7. 优化数据结构（原始类型、避免装箱、字符串过大用数组）
+定位（某 task 奇慢/溢出/countByKey 采样）→ 六连：Hive 预处理、过滤异常 key、**提高 shuffle 并行度**、**加盐两阶段聚合**（随机前缀局部聚合 → 去前缀全局聚合）、reduce join 转 map join（广播小表）、随机前缀 + 扩容 RDD join。
 
-**数据倾斜专题（Hive卡的Spark版，逻辑同源）**：
+## 18.4 数值演算与坑
 
-- 定位：某task奇慢/内存溢出/看key分布（`countByKey`采样）
-- 六连解：hive etl预处理 / 过滤异常key / **提高shuffle并行度**（`spark.default.parallelism`）/ 两阶段聚合（**加盐**：随机前缀局部聚合→去前缀全局聚合）/ **reduce join转map join**（broadcast小表）/ 采样倾斜key拆分join再union
+**Stage 的一次划分**：`map → filter → groupByKey → map → reduce`——groupByKey 是唯一宽依赖——**两个 stage**（map/filter 一个、之后一个）。**预聚合的账**：1 亿条数据 groupByKey——每条全量拉到 reducer（$O(n)$ 网络）；reduceByKey 先本地聚合——**每个 key 每节点只传一条**（网络量降两三个数量级）。**broadcast 的账**：100MB 变量、500 task——默认每 task 一份（50GB 总内存需求）；广播后每 executor（50 个）一份（5GB）——**10 倍压缩**。**坑**：cache 了没 materialize 就 unpersist（白缓存——cache 之后要跟一个 action）；小表 join 默认策略不广播（全量 shuffle）。
 
-**资源调优七参数（实操值背下来）**：
+## 18.5 小结
 
-```
-num-executors:        50-100个
-executor-memory:      4-8g
-executor-cores:       2-4
-spark.default.parallelism: num-executors × executor-cores × 2~3
-spark.storage.memoryFraction:   0.6（缓存占比）
-spark.shuffle.memoryFraction:   0.2（shuffle聚合占比）
-```
+血统与 Stage 的懒执行框架；shuffle 是写盘 + 网络的双重代价（一切调优的原点）；九式五条 + 七参数 + 倾斜六连 = 手撕 Spark 调优的全部骨架。第 1 章至此收束——笔试第一环节的弹药全部就位。
 
-**Shuffle的原理一句话**（深问用）：上游task写磁盘文件（按key哈希分区），下游task拉取自己分区——**写盘+网络拉取**双重代价，这就是"避shuffle如避债"的原因。
+## 习题
 
-## 面试怎么问
+1. 手画血统图并划分 Stage（含 union 与 join 的混合 DAG）；标注每个 stage 的分区数。
+2. reduceByKey vs groupByKey 的网络量对比实验（模拟数据实测传输字节数）；map 端聚合的收益量化。
+3. 持久化的级别选择（MEMORY_ONLY vs MEMORY_AND_DISK vs 序列化）与 spill 的触发条件。
+4. 倾斜六连的适用矩阵：每种解法的触发条件、代价与相互组合——写出决策树。
+5. 资源参数的调优实验：扫 executor-cores（1/2/4）与 parallelism 的联合网格——找吞吐拐点。
+6. 实践题：为日常 Spark 任务建性能档案——血统图、shuffle 量、倾斜诊断与六连应用记录、优化前后时长账本。
 
-- Transformation和Action的区别？（懒执行链+触发点；一个Action一个Job）
-- Stage怎么划分？（宽依赖是stage边界——shuffle定档）
-- reduceByKey为什么比groupByKey好？（map端预聚合——转运前先打包）
-- Spark数据倾斜怎么治？（六连——加盐两阶段聚合是亮点项）
-- persist的坑？（action前unpersist=从没缓存过；cache是persist的内存版糖）
+## 参考文献
 
-## 常见坑
-
-- cache了但没materialize就释放——白cache（**cache之后要跟一个action**才算数）
-- 小表join用默认策略——没broadcast就是全量shuffle，倾斜+慢双重打击
-
-## 延伸
-
-- 倾斜的SQL版：[Hive调优](/vol1-basics/ch01-dsa/17-hive/)
-- 资源调优的下游（特征工程日级任务）：[第6章·广告特征工程](/vol3-applications/ch06-ads-rec/20-features/)
+1. 《Spark 性能调优实战》.
+2. drafts/14（本地底稿）.

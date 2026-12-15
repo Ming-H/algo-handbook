@@ -1,60 +1,45 @@
 ---
-title: Hive调优
-description: 数据倾斜、参数、分桶分区——离线数仓的日常维护手册
+title: Hive 调优
+description: 数据倾斜的扶贫学——原因四连与三板斧（参数/SQL 改写/建表侧）、四种 by 的辨析、内外表与 ORC 列存、优化清单速查——离线数仓的日常维护手册
 ---
 
-# Hive调优
+# 17 Hive 调优
 
-> 一句话：Hive调优的八成话题是**数据倾斜**（某个key把一个reducer撑爆）——打散key、map端预聚合、大小表mapjoin三板斧；两成是参数和分区。
+搬家公司的货车按房间分车：大部分房间一个箱子，有个房间一万件——**所有车都到了，这辆还在装**。数据倾斜就是 key 分布的"贫富悬殊"；调优 = **扶贫或分户**。
 
-## 直觉解释
+## 17.1 倾斜的原因与三板斧
 
-搬家公司的货车按房间分车：大部分房间一个箱子，但有个房间塞了一万件——**所有车都到了，就这辆还在装**（某个reduce跑了3小时，其他的3分钟就完了）。数据倾斜就是key分布的"贫富悬殊"，调优=扶贫或分户。
+**原因四连**：key 分布不均（业务固有——大 V 的数据量）；业务逻辑（空值都路由到一个 reducer）；建表没分区；SQL 写法（distinct、大表 join 的空 key）。**三板斧**（代价从低到高）：**参数开关**（`hive.groupby.skewindata=true` 两个 MR job——第一个随机打散做样本、第二个按结果分发）；**SQL 改写**（空 key 加随机前缀打散、大小表 mapjoin（小表先进内存——**没有 shuffle 就没有倾斜**）、count distinct 改先 group by 再 count）；**建表侧**（分区按 dt/城市、分桶按 key 哈希）。
 
-## 核心内容
+## 17.2 四种 by 与表知识
 
-**数据倾斜的原因四连**：key分布不均（业务固有——大V的数据量）/ 业务逻辑造成（空值都路由到一个reducer）/ 建表没分好（该分区的没分区）/ SQL写法（distinct、大表join的空key）。
+| 关键字 | 语义 |
+|---|---|
+| `ORDER BY` | 全局排序——**单 reducer**（大表 = 自造倾斜） |
+| `SORT BY` | 每个 reducer 内局部有序 |
+| `DISTRIBUTE BY` | 指定字段分发到 reducer |
+| `CLUSTER BY` | = DISTRIBUTE BY + SORT BY 同字段 |
 
-**三板斧（按代价从低到高）**：
+**内外表**：内部表删表删数据（托管）、外部表只删元数据——共享数据用外部表。**文件格式**：TextFile → **ORC/Parquet（列存 + 压缩——读列少时 IO 数量级降）**。**UDF 三件套**：UDF 一进一出 / UDAF 多进一出 / UDTF 一进多出。
 
-1. **参数开关**（一行代码的事）：
-   - `hive.map.aggr=true`（map端部分聚合）
-   - `hive.groupby.skewindata=true`（**两个MR job**：第一个随机打散key聚合做样本，第二个按结果均匀分发——group by倾斜的官方解）
-2. **SQL改写**：
-   - **空key打散**：`空key → concat(rand(), 随机串)` 分散到多个reducer（join前处理，输出无影响的场景）
-   - **大小表join**：小表先进内存=**mapjoin**（`/*+ MAPJOIN(small) */`提示或自动触发）——**没有shuffle就没有倾斜**
-   - **count distinct巨量同值**：先`group by`去重再count——两步替代一步的倾斜
-3. **建表侧**：**分区**（按dt/城市——where裁剪不扫全表）、**分桶**（按key哈希分文件，配合抽样和mapjoin）
+## 17.3 数值演算与坑
 
-**sort by / order by / distribute by / cluster by（辨析必考）**：
+**skewindata 的一步**：group by key 倾斜——第一个 job 按随机前缀分组得各 key 的分布样本；第二个按样本把 key 均衡分发——**两轮 MR 换均衡**。**mapjoin 的一步**：小表 20MB（阈值 25MB 默认）——整表进内存广播，每 mapper 本地 join——**shuffle 消失，倾斜不可能发生**。**坑**：大表 `ORDER BY`（单 reducer 灾难——用 `SORT BY + DISTRIBUTE BY` 局部序）；mapjoin 的小表判断拍脑袋试试先压缩/过滤。
 
-- `order by`：全局排序——**单reducer**（大表上用=自造倾斜）
-- `sort by`：每个reducer内排序（局部有序）
-- `distribute by`：指定字段分发到reducer（和sort by配合：先distribute后sort）
-- `cluster by` = distribute by + sort by**同字段**
+## 17.4 小结
 
-**内部表vs外部表**：内部表删表删数据（Hive托管）、外部表只删元数据——**共享数据用外部表**（安全+多团队复用）。
+倾斜的发现（某 task 异常慢）与三板斧（参数/SQL/建表）；四种 by 辨析与内外表、ORC；优化清单（fetch 抓取/本地模式/并行执行/小文件合并/动态分区）报菜名级熟悉。下一节：Spark 性能优化。
 
-**文件格式与压缩**：TextFile（默认行存）→ **ORC/Parquet（列存+压缩，分析查询的事实标准**——读列少时IO数量级下降）。
+## 习题
 
-**优化清单速查（笔试/面试报菜名）**：fetch抓取（`hive.fetch.task.conversion=more`，全局查/limit不跑MR）/ 小文件合并（CombineHiveInputFormat）/ 本地模式（小数据单机跑）/ 并行执行（无依赖stage并行`hive.exec.parallel=true`）/ JVM重用 / 动态分区（insert时自动分区，nostrict模式）/ map和reduce数调优。
+1. 构造倾斜数据集并触发倾斜（空 key 集中的 join）——三板斧逐级应用并记录各步的 task 耗时分布。
+2. 四种 by 的输出对照实验（单 reducer vs 多 reducer 的排序结果）；CLUSTER BY 的等价拆解。
+3. ORC vs TextFile 的读列性能对比（只读 3 列 vs 全列）——列存收益的量化。
+4. 动态分区的实操（nostrict 模式）与分区爆炸（每天数千分区）的防护。
+5. 小文件合并的触发条件与 CombineHiveInputFormat 的效果——count(*) 的 MR 消失验证。
+6. 实践题：为日常任务的调优档案——倾斜诊断方法、三板斧的适用记录、优化前后的运行时长账本。
 
-**UDF三件套**：UDF一进一出 / UDAF多进一出（聚合）/ UDTF一进多出（explode）。
+## 参考文献
 
-## 面试怎么问
-
-- 什么是数据倾斜？怎么发现？（某个task异常慢/内存溢出——看job的task耗时分布）
-- 倾斜的解法报一套？→ 参数/SQL三板斧成套答
-- order by为什么慢？替代方案？（单reducer；distribute+sort局部序）
-- 内部表外部表？什么时候用外部？（数据共享/安全）
-- 为什么用ORC？（列存+压缩，分析查询IO骤降）
-
-## 常见坑
-
-- 大表order by——亲手制造单reducer灾难
-- mapjoin的"小表"判断拍脑袋——默认25MB阈值，超了先压缩/过滤再进
-
-## 延伸
-
-- 同样倾斜问题的Spark版：[Spark性能优化](/vol1-basics/ch01-dsa/18-spark/)
-- 取数的上游：[SQL手撕](/vol1-basics/ch01-dsa/16-sql/)
+1. 《Hive 编程指南》.
+2. drafts/13（本地底稿）.
