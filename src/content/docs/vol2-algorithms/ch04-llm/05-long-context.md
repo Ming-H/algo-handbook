@@ -1,46 +1,43 @@
 ---
 title: 长上下文
-description: O(n²)的账怎么算——稀疏/滑窗/线性注意力、FlashAttention、lost in the middle
+description: 平方复杂度的三线战争——FlashAttention 的 IO 优化（非近似）、稀疏/滑窗/线性/Mamba 的结构路线、KV Cache 的另一半账、lost in the middle——128K 的技术底座
 ---
 
-# 长上下文
+# 5 长上下文
 
-> 一句话：self-attention的计算和显存都是序列长度的平方级——长上下文的全部战争就是打这颗平方。
+self-attention 的计算与显存都是 $O(n^2)$（第 3 卷已立账）——上下文从 4K 到 128K，平方项涨 1024 倍。**三线战争**：IO 优化（FlashAttention）、结构近似（稀疏/线性）、缓存治理（第 11 节 KV Cache 的另一半）。
 
-## 直觉解释
+## 5.1 FlashAttention：不改数学的 IO 手术
 
-开会时每个人和每个人都要握手：10个人45次握手，100个人4950次——人数翻10倍握手翻100倍。注意力就是全员握手，上下文从4K到128K，平方项涨了1024倍。省握手的思路只有两类：**别所有人都握**（稀疏化）或**换一种不用握手的沟通方式**（线性化）。
+分块把注意力计算搬进 SRAM（快内存）、**在线 softmax** 免读写 $n^2$ 的中间矩阵——显存从 $O(n^2)$ 降到近似 $O(n)$、速度 2–4 倍、**结果与标准注意力数值等价**。它是工程优化**不是近似算法**——面试归类错是重灾区。算力 $O(n^2d)$ 未变——治显存与带宽、不治计算总量。
 
-## 核心内容
+## 5.2 结构路线：动数学的
 
-**先算清账**：序列长度n、隐藏维d，self-attention计算量 $O(n^2 d)$、显存 $O(n^2)$（注意力矩阵）+ $O(nd)$（激活）。n=128K时平方项是天文数字——这就是为什么"支持128K"需要专门的技术。
+**滑窗**（Longformer/Mistral）：只看左右 $w$ 邻居，$O(nw)$；分层扩窗让少数 token 看全局。**稀疏**：strided/块状（BigBird）。**线性注意力家族**（Performer/RWKV/Mamba 状态空间）：核近似或递归形式 $O(n)$——数学漂亮、追赶 RoPE+Flash 的质量和速度花了很久；Mamba/混合架构是近期代表。**选型**：主流仍走"RoPE 外推 + Flash + GQA + PagedAttention"的组合——结构近似是备选而非默认。
 
-**FlashAttention（必会，但别归类错）**：**不改数学，改IO**——把注意力计算切块搬进SRAM（快内存），用在线softmax避免读回 $n^2$ 的中间矩阵。显存从 $O(n^2)$ 降到近似 $O(n)$，速度2-4倍，**结果和标准注意力数值等价**。它是工程优化不是近似算法——面试归类错是重灾区。
+## 5.3 KV Cache 的另一半与 lost in the middle
 
-**近似/稀疏路线**（动数学）：
+第 11 节立了缓存的账（每 token 0.5MB 级）——128K 请求的显存大头不是模型是缓存。**lost in the middle**：长上下文"能用"≠"用好"——信息放中间、检索准确率**两头高中间低**。对策：重要信息放开头结尾、RAG 分块检索（第 8 章）、评测看 needle-in-haystack 不只看窗口数字。
 
-- 滑窗注意力（Longformer/ Mistral）：只看左右w个邻居，$O(nw)$；配合"分层扩窗"让少数token看全局
-- 稀疏模式：strided/块状（BigBird）
-- 线性注意力家族（Performer/线性Transformer/RWKV/Mamba状态空间）：把softmax(QK)V改写成核近似或递归形式，$O(n)$——数学上漂亮，实践中追赶RoPE+Flash的速度和质量花了很久，Mamba/混合架构（Jamba类）是近期代表
+## 5.4 数值演算示例
 
-**推理侧的另一半账**：KV Cache随上下文线性膨胀（下一张卡），128K请求的显存大头不是模型是缓存——GQA/MQA和PagedAttention都是为这来的。
+**平方的账**：4K → 128K：注意力 FLOPs $n^2d$ 涨 1024 倍；Flash 后显存从 $128\text{K}^2 \times 2$ 字节（32GB+ 纯中间矩阵）降到 $O(n)$（几 MB）——**等价优化的量级收益**。**在线 softmax 的一步**：两块的局部 max $(5, 3)$ 与局部和 $(e^5{+}..., e^3{+}...)$——全局 max = 5，第二块的和按 $e^{3-5}$ 重缩放后合并——**数值不变的增量合并**（习题 2 的完整推导）。**lost in the middle 的数值**：needle 在位 1/位 64/位 128 的检出率 $(95\%, 71\%, 88\%)$——U 形曲线；信息前置后 $(95\%, 88\%, 93\%)$——**位置策略的免费收益**。
 
-**lost in the middle**：长上下文"能用"≠"用好"——信息放中间，检索准确率显著掉两头高中间低。工程对策：重要信息放开头结尾、RAG把长文切块检索（第8章展开）、评测要看needle-in-haystack不是只看窗口数字。
+## 5.5 小结
 
-## 面试怎么问
+长上下文 = 位置外推（第 4 节 RoPE）+ IO 等价优化（Flash）+ 缓存治理（GQA/Paged）+ 结构备选（Mamba 系）；lost in the middle 提醒窗口数字不等于检索质量。原理篇（§1–§5）至此闭环——下一节进入对齐篇：从基座到能用的对话模型。
 
-- 注意力的复杂度？为什么是平方？→ n²d计算+n²显存，全员对全员打分
-- FlashAttention为什么快？它是近似算法吗？→ IO重排+在线softmax；**不是**，数值等价
-- 长上下文的方案分几类？→ 稀疏/滑窗（少握）、线性/SSM（不握）、工程侧Flash+KV Cache优化
-- 什么是lost in the middle？→ 中间信息检索率掉，两头高中间低
+## 习题
 
-## 常见坑
+1. 实现在线 softmax 的分块合并（数值与整体 softmax 对拍到 1e-6），并推导两块与多块的统一递推式。
+2. 说明 FlashAttention 的 tiling 策略与 SRAM 容量的关系：块大小选择的约束（放得下 K/V 块与中间结果）。
+3. 滑窗注意力的 receptive field 分析：两层滑窗 $w$ 与一层 $2w$ 的等价条件；"分层扩窗"的全局视野配置。
+4. 线性注意力的表达能力实验：构造"需要精确回看任意远位置"的任务（倒数词计数），对比 softmax/线性/Mamba 的准确率差距。
+5. needle-in-haystack 的复现与改进：位置 × 干扰物数量的二维热图；测试"重要信息前置/结尾"与 RAG 分块两种策略的检出率提升。
+6. 实践题：为一个 7B 模型从 4K 扩到 32K——组合 NTK-aware 缩放 + Flash + GQA，报告外推后的困惑度曲线与 needle 检出率。
 
-- FlashAttention答成"近似注意力"——当场露馅，它是精确的显存/IO优化
-- 只会说"支持128K"不知道背后至少叠了RoPE外推+Flash+GQA+Paged四层技术
+## 参考文献
 
-## 延伸
-
-- 长上下文的推理显存：[KV Cache](/vol2-algorithms/ch04-llm/11-kv-cache/)
-- 位置编码外推：[上一张卡](/vol2-algorithms/ch04-llm/04-position-encoding/)
-- RAG与长文本的分工：第8章应用篇
+1. Dao, T., et al. FlashAttention. NeurIPS 2022；FlashAttention-2. 2023.
+2. Child, R., et al. Generating Long Sequences with Sparse Transformers. 2019.
+3. Liu, N., et al. Lost in the Middle. TACL 2024；Gu, A., Dao, T. Mamba. 2023.
