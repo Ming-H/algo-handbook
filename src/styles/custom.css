@@ -1,16 +1,221 @@
 @import 'katex/dist/katex.min.css';
 
-/* 全局微调 */
+/* ============================================================
+   算法手册 · 专业排版层
+   ============================================================ */
+
+/* ---------- 字体系统 ---------- */
 :root {
-  --sl-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --sl-font: 'PingFang SC', 'Hiragino Sans GB', 'Source Han Sans SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --custom-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Menlo', monospace;
+  --custom-accent: #4f46e5;  /* indigo-600 */
 }
 
-/* 正文行距稍放宽，中文长文更易读 */
-.main-pane prose {
-  line-height: 1.8;
+/* ---------- 基础排版 ---------- */
+
+/* 正文字号与行距：中文长文更易读 */
+.main-pane .prose {
+  line-height: 1.85;
+  font-size: 0.98em;
+  letter-spacing: 0.01em;
 }
 
-/* KaTeX 公式在暗色模式下的颜色继承 */
+/* 标题层级感 */
+.main-pane h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  border-bottom: 3px solid var(--sl-color-accent);
+  padding-bottom: 0.35em;
+  margin-bottom: 1em;
+}
+
+.main-pane h2 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin-top: 2.2em;
+  padding-left: 0.55em;
+  border-left: 4px solid var(--sl-color-accent);
+  border-radius: 0 0 0 2px;
+}
+
+.main-pane h3 {
+  font-weight: 600;
+  margin-top: 1.8em;
+}
+
+.main-pane h4 {
+  font-weight: 600;
+  margin-top: 1.4em;
+}
+
+/* 段落间距 */
+.main-pane .prose p {
+  margin-top: 0.85em;
+  margin-bottom: 0.85em;
+}
+
+/* ---------- 引用块（定义/命题/算法环境） ---------- */
+.main-pane blockquote {
+  border-left: 4px solid var(--custom-accent);
+  background: var(--sl-color-gray-7, #f4f4f5);
+  padding: 0.8em 1.2em;
+  border-radius: 0 6px 6px 0;
+  margin: 1.2em 0;
+}
+
+[data-theme='dark'] .main-pane blockquote {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- 表格 ---------- */
+.main-pane table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5em 0;
+  font-size: 0.94em;
+}
+
+.main-pane th {
+  font-weight: 650;
+  text-align: left;
+  padding: 0.6em 0.9em;
+  border-bottom: 2.5px solid var(--sl-color-accent);
+}
+
+.main-pane td {
+  padding: 0.55em 0.9em;
+  border-bottom: 1px solid var(--sl-color-gray-6);
+}
+
+.main-pane tr:last-child td {
+  border-bottom: none;
+}
+
+.main-pane tr:hover td {
+  background: var(--sl-color-gray-7, #f8f8f8);
+}
+
+[data-theme='dark'] .main-pane tr:hover td {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ---------- 代码块 ---------- */
+.main-pane pre {
+  border-radius: 8px;
+  padding: 1.1em 1.3em;
+  font-size: 0.9em;
+  line-height: 1.6;
+  border: 1px solid var(--sl-color-gray-6);
+}
+
+.main-pane code {
+  font-family: var(--custom-mono);
+  font-size: 0.92em;
+}
+
+/* 行内代码视觉降维（不打断阅读节奏） */
+.main-pane :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.88em;
+  border: 1px solid var(--sl-color-gray-6);
+}
+
+/* ---------- 数学公式 ---------- */
+
+/* display 公式居中 + 上下留白 */
+.katex-display {
+  margin: 1.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2em 0;
+}
+
+/* KaTeX 公式在暗色模式下颜色继承 */
 [data-theme='dark'] .katex {
   color: inherit;
+}
+
+/* 公式编号的间距 */
+.katex-display .tag {
+  margin-left: 1em;
+  opacity: 0.7;
+}
+
+/* ---------- 图片 ---------- */
+.main-pane img {
+  border-radius: 6px;
+  border: 1px solid var(--sl-color-gray-6);
+  margin: 1.5em auto;
+  max-width: 100%;
+  height: auto;
+}
+
+[data-theme='dark'] .main-pane img {
+  border-color: var(--sl-color-gray-5);
+}
+
+/* ---------- 侧栏 ---------- */
+
+/* 侧栏分卷标题强调 */
+.sidebar .sidebar-group-title {
+  font-weight: 700;
+  font-size: 0.85em;
+  letter-spacing: 0.02em;
+}
+
+/* 侧栏激活项的左边条 */
+.sidebar .sidebar-active-item {
+  border-left: 3px solid var(--sl-color-accent);
+  padding-left: 0.7em;
+}
+
+/* ---------- 页面工具栏 ---------- */
+header .right-group {
+  font-size: 0.88em;
+}
+
+/* ---------- 上下篇导航 ---------- */
+.pagination-links a {
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.pagination-links a:hover {
+  background: var(--sl-color-gray-7);
+}
+
+/* ---------- 打印优化 ---------- */
+@media print {
+  .sidebar,
+  header,
+  .pagination-links,
+  .right-sidebar-panel {
+    display: none !important;
+  }
+  .main-pane {
+    width: 100% !important;
+  }
+}
+
+/* ---------- 滚动条美化 ---------- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sl-color-gray-5);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sl-color-gray-4);
+}
+
+/* ---------- KaTeX 在暗色下的边框 ---------- */
+[data-theme='dark'] .katex-display {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 4px;
 }
