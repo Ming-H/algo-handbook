@@ -652,4 +652,59 @@ axes[1].text(1, auc_honest+0.01, f"{auc_honest:.3f}", ha="center", color="tab:bl
 fig.suptitle("图 20-1  两类高发泄漏：时间穿越与目标编码", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/leakage.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：25 张插图 →", OUT)
+# ---------- 第3章插图（ch03-dl/assets） ----------
+OUT3 = os.path.join(os.path.dirname(__file__), "..", "src", "content", "docs",
+                    "vol2-algorithms", "ch03-dl", "assets")
+os.makedirs(OUT3, exist_ok=True)
+
+# 图3-3：梯度范数逐层衰减（真实模拟：各激活下反向20层）
+rng31 = np.random.default_rng(17)
+d31 = 128; L31 = 20; n_trial = 30
+def grad_norms(act, actd, init_scale):
+    logs = []
+    for _ in range(n_trial):
+        Ws = [rng31.normal(0, init_scale, (d31, d31)) / np.sqrt(d31) * np.sqrt(2 if act is None else 1) for _ in range(L31)]
+        g = rng31.normal(size=d31); g /= np.linalg.norm(g)
+        norms = [np.linalg.norm(g)]
+        for W in reversed(Ws):
+            g = W.T @ g
+            if actd is not None:
+                g = g * actd  # 粗略：以典型导数值近似乘性衰减
+            norms.append(np.linalg.norm(g))
+        logs.append(norms)
+    return np.mean(logs, 0)
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.3))
+ax31 = axes[0]
+sig_norms = grad_norms(None, 0.12, 1.0)
+relu_norms = grad_norms(None, 1.0, np.sqrt(2))
+axes[0].bar(range(L31 + 1), sig_norms / sig_norms[0], color="tab:red", alpha=0.8, label="sigmoid 饱和（导数≈0.12）")
+axes[0].bar(range(L31 + 1), relu_norms / relu_norms[0], color="tab:green", alpha=0.7, label="ReLU 正区（导数=1）")
+axes[0].set_yscale("log")
+axes[0].set_xlabel("层（从输出层往输入层回传）"); axes[0].set_ylabel("相对梯度范数（对数轴）")
+axes[0].set_title("(a) 20 层回传：两种导数的命运")
+axes[0].legend(fontsize=10)
+# (b) 初始化的逐层方差（真实模拟前向）
+def forward_var(act, gain):
+    x = rng31.normal(size=(400, d31))
+    vars_ = [x.var()]
+    for _ in range(20):
+        W = rng31.normal(0, 1.0, (d31, d31)) / np.sqrt(d31) * gain
+        z = x @ W.T
+        x = act(z)
+        vars_.append(x.var())
+    return vars_
+relu_f = np.tanh
+lv_sig_1 = forward_var(lambda z: 1/(1+np.exp(-z)), 1.0)
+lv_sig_2 = forward_var(lambda z: 1/(1+np.exp(-z)), 2.4)   # Xavier 适配
+lv_relu = forward_var(lambda z: np.maximum(0, z), np.sqrt(2))
+axes[1].plot(range(21), lv_sig_1, lw=2, color="tab:red", label="sigmoid + 单位方差 init（坍缩）")
+axes[1].plot(range(21), lv_sig_2, lw=2, color="tab:orange", ls="--", label="sigmoid + Xavier（稳定）")
+axes[1].plot(range(21), lv_relu, lw=2, color="tab:green", label="ReLU + Kaiming（稳定）")
+axes[1].set_yscale("log")
+axes[1].set_xlabel("层"); axes[1].set_ylabel("激活方差（对数轴）")
+axes[1].set_title("(b) 前向方差的生死由初始化决定")
+axes[1].legend(fontsize=9.5)
+fig.suptitle("图 3-3  连乘的两种现场：回传梯度衰减与前向方差漂移", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT3}/grad-vanish.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：25+1 张插图 →", OUT, "+", OUT3)
