@@ -1540,4 +1540,53 @@ ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
 ax.set_title("图 7-2  四渠道的取舍与全局频控")
 fig.tight_layout(); fig.savefig(f"{OUT7}/channels.svg"); plt.close(fig)
 
-print("生成完成：25+11+9+6+4+2 张插图 →", OUT, "+", OUT3, "+", OUT5, "+", OUT6, "+", OUT4, "+", OUT7)
+# ---------- 第8章插图（ch08-agent/assets） ----------
+OUT8 = os.path.join(os.path.dirname(__file__), "..", "src", "content", "docs",
+                    "vol3-applications", "ch08-agent", "assets")
+os.makedirs(OUT8, exist_ok=True)
+
+# 图8-1: RAG 全链路
+fig, ax = plt.subplots(figsize=(10.2, 5.0))
+mblock(ax, 0.02, 0.68, 0.16, 0.2, "文档\n(多格式)", "#eef3fb", 9)
+mblock(ax, 0.22, 0.68, 0.14, 0.2, "分块\nChunking", "#fff3e0", 9)
+mblock(ax, 0.39, 0.68, 0.13, 0.2, "嵌入", "#e8f5e9", 9)
+mblock(ax, 0.55, 0.68, 0.15, 0.2, "向量索引\n(Faiss)", "#f3e5f5", 9)
+mblock(ax, 0.02, 0.18, 0.14, 0.2, "用户 Query", "#eef3fb", 9.5)
+mblock(ax, 0.19, 0.18, 0.12, 0.2, "检索\n+BM25", "#fff3e0", 9)
+mblock(ax, 0.34, 0.18, 0.11, 0.2, "重排", "#fdeeea", 9.5)
+mblock(ax, 0.48, 0.18, 0.15, 0.2, "生成\n(引用)", "#e8f5e9", 9)
+for a, b in [(0.18, 0.22), (0.36, 0.39), (0.52, 0.55), (0.16, 0.19), (0.31, 0.34), (0.45, 0.48)]:
+    ax.annotate("", xy=(b, 0.78 if a > 0.18 or a == 0.18 else 0.28), xytext=(a, 0.78 if a > 0.18 else 0.28), arrowprops=dict(arrowstyle="->", lw=1.5))
+ax.annotate("", xy=(0.30, 0.38), xytext=(0.62, 0.68), arrowprops=dict(arrowstyle="->", lw=1.6, color="tab:red"))
+ax.text(0.62, 0.50, "top-K 送入重排", fontsize=9, color="tab:red", ha="center")
+ax.text(0.5, 0.02, "离线三段（上）+ 在线两段+生成（下）——检索质量决定上限，生成只是兑现", ha="center", fontsize=10)
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.set_title("图 8-1  RAG 全链路")
+fig.tight_layout(); fig.savefig(f"{OUT8}/rag-pipeline.svg"); plt.close(fig)
+
+# 图8-2: ReAct 循环 + Agent 四要素
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+ax = axes[0]
+steps8 = ["Thought\n(想)", "Action\n(做)", "Observation\n(看)"]
+for i, s in enumerate(steps8):
+    ang = i * 2 * np.pi / 3
+    x8, y8 = 0.5 + 0.32 * np.cos(ang - np.pi/2), 0.55 + 0.28 * np.sin(ang - np.pi/2)
+    mblock(ax, x8 - 0.11, y8 - 0.09, 0.22, 0.18, s, ["#eef3fb", "#fdeeea", "#e8f5e9"][i], 9)
+for i in range(3):
+    a1 = i * 2 * np.pi / 3 - np.pi/2
+    a2 = (i + 1) * 2 * np.pi / 3 - np.pi/2
+    ax.annotate("", xy=(0.5 + 0.36 * np.cos(a2 + 0.4), 0.55 + 0.31 * np.sin(a2 + 0.4)),
+                xytext=(0.5 + 0.36 * np.cos(a1 + 0.4), 0.55 + 0.31 * np.sin(a1 + 0.4)),
+                arrowprops=dict(arrowstyle="->", lw=1.8, color="gray"))
+ax.text(0.5, 0.55, "循环\n直到完成", ha="center", va="center", fontsize=10)
+ax.set_title("ReAct：边想边做的循环", fontsize=11)
+ax = axes[1]
+for i, (t, c) in enumerate([("模型\n(大脑)", "#eef3fb"), ("工具\n(手脚)", "#fdeeea"), ("记忆\n(记性)", "#e8f5e9"), ("循环\n(骨架)", "#fff3e0")]):
+    mblock(ax, 0.06 + (i % 2) * 0.5, 0.55 - (i // 2) * 0.35, 0.36, 0.24, t, c, 10.5)
+ax.set_title("Agent 四要素", fontsize=11)
+for ax in axes:
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+fig.suptitle("图 8-2  Agent 的骨架：ReAct 循环与四要素", y=1.03)
+fig.tight_layout(); fig.savefig(f"{OUT8}/react-agent.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：25+11+9+6+4+2+2 张插图 →", OUT, "+", OUT3, "+", OUT5, "+", OUT6, "+", OUT4, "+", OUT7, "+", OUT8)

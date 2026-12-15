@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-15T10:12:31.785278</dc:date>
+    <dc:date>2026-12-15T10:20:39.843863</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -35,7 +35,7 @@ L 114.912 79.771429
 L 114.912 44.48 
 L 33.3504 44.48 
 z
-" clip-path="url(#pbda1d19449)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#pf6e4309be0)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 33.3504 141.531429 
@@ -43,7 +43,7 @@ L 114.912 141.531429
 L 114.912 106.24 
 L 33.3504 106.24 
 z
-" clip-path="url(#pbda1d19449)" style="fill: #e8f5e9; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#pf6e4309be0)" style="fill: #e8f5e9; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 33.3504 203.291429 
@@ -51,7 +51,7 @@ L 114.912 203.291429
 L 114.912 168 
 L 33.3504 168 
 z
-" clip-path="url(#pbda1d19449)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#pf6e4309be0)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- 英文 -->
@@ -4481,7 +4481,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pbda1d19449">
+  <clipPath id="pf6e4309be0">
    <rect x="12.96" y="29.04" width="679.68" height="231.6"/>
   </clipPath>
  </defs>
