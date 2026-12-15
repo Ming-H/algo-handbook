@@ -3,8 +3,6 @@ title: 预训练范式：Bert 与 GPT 分野
 description: MLM 完形填空与 CLM 接龙的两种形态——训练目标即使用方式、数据无上限的规模化优势、in-context learning 的涌现、NSP 的证伪、三架构对照——2018–2020 的路线之战
 ---
 
-
-
 Bert 用**掩码语言模型**（MLM）做双向理解，GPT 用**因果语言模型**（CLM）做自回归生成——2018 年填空是主流，2020 后接龙一统江湖（图 4-2）。这场路线之战的胜负判据值得逐条推演。
 
 ![图 4-2 Bert 与 GPT](./assets/bert-gpt.svg)

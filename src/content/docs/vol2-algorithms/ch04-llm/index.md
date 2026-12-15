@@ -3,8 +3,6 @@ title: 第4章 大模型原理
 description: Transformer 之后的全部故事——原理五节（Tokenizer/预训练/Scaling/位置编码/长上下文）、对齐四节（SFT/LoRA/RLHF/DPO）、推理六节（解码/KV Cache/量化/蒸馏投机/评测/分布式）——懂模型
 ---
 
-
-
 第 3 卷止步于 Transformer 结构；本卷讲它之后的全部故事。**边界先划清：本章讲"模型本身"（怎么训、怎么对齐、怎么跑得快），一切"用模型"的内容（Prompt/RAG/Agent）在第 8 章。**
 
 ## 原理篇（§1–§5）

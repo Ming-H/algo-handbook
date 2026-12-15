@@ -3,8 +3,6 @@ title: MCP 与工具生态
 description: 工具接入的 USB-C 标准——M×N 到 N+M 的协议解耦、Server 三原语（Tools/Resources/Prompts）、与 FC 的分层辨析（协议层 vs 模型层）、供应链安全三铁律——Agent 时代的 API 网关
 ---
 
-
-
 USB-C 出现前的充电线：每个手机一根专用线（每对模型-工具一个私有集成）。**MCP**（Model Context Protocol，Anthropic 开源）定义统一插头：工具方实现一次 MCP Server、模型方实现一次 Client——**N×M 的对接问题变成 N+M**。
 
 ## 4.1 架构与三原语

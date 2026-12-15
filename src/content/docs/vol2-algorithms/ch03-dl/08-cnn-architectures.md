@@ -3,8 +3,6 @@ title: 经典CNN架构
 description: 五代架构史与各自的关键贡献——VGG 的规整化、GoogLeNet 的多分支、ResNet 对退化问题的诊断与恒等映射解法，配 torch 真实训练对照与残差机制的完整论证
 ---
 
-
-
 架构史是一部"**想更深，撞墙，修墙**"的历史。五代经典各自回答一个问题：AlexNet 证明深度可赢（2012，ReLU+Dropout+GPU 三件套开幕）；VGG 论证**规整的窄核堆叠**（第 7 节的感受野-参数量交易）；GoogLeNet 引入**宽度多分支**（Inception 与 1×1 瓶颈）；**ResNet 解决退化问题**——本节的主角（§8.1）；EfficientNet 的复合缩放与 ConvNeXt 一笔带过收尾（§8.3）。
 
 ## 8.1 退化问题与 ResNet 的诊断

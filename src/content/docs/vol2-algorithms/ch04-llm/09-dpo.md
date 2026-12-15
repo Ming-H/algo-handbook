@@ -3,8 +3,6 @@ title: DPO 与对齐新路线
 description: 把 RM+PPO 两步压成一步的闭式改写——DPO 损失的读法与等价性、与 RLHF 的工程对照、软肋与病象、GRPO 砍价值网络、RLVR 的可验证奖励——开源界的对齐默认
 ---
 
-
-
 RLHF 绕两弯（学品味再追品味，第 8 节），DPO（Direct Preference Optimization，2023）发现**品味与策略可以直连**：偏好对（好/坏答案）本身就告诉策略怎么动——**数学上证明了偏好可直接优化**，显存减半、超参减半（图 4-4），成为开源界默认。
 
 ![图 4-4 RLHF vs DPO](./assets/rlhf-dpo.svg)
