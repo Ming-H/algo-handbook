@@ -541,4 +541,115 @@ for ax, kind in [(axes[0], "l1"), (axes[1], "l2")]:
 fig.suptitle("图 16-1  正则化的几何：等高线与约束区域的相遇方式决定稀疏性", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/l1-l2-geometry.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：21 张插图 →", OUT)
+# ---------- 图17-1：非单调关系分桶 + 长尾log变换 ----------
+rng17 = np.random.default_rng(31)
+xf = rng17.uniform(0, 10, 600)
+yf = np.sin(xf) + 0.3*rng17.normal(size=600)
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.3))
+axes[0].scatter(xf, yf, s=9, alpha=0.55, color="tab:blue")
+qs = np.quantile(xf, np.linspace(0, 1, 7))
+bucket_rate = [yf[(xf >= qs[i]) & (xf < qs[i+1])].mean() for i in range(6)]
+for i, r_ in enumerate(bucket_rate):
+    axes[0].plot([qs[i], qs[i+1]], [r_, r_], lw=3.2, color="tab:red", alpha=0.85)
+axes[0].set_xlabel("连续特征 x"); axes[0].set_ylabel("目标 y")
+axes[0].set_title("(a) 非单调关系：等频分桶")
+axes[0].scatter([], [], s=9, color="tab:blue", label="样本")
+axes[0].plot([], [], lw=3, color="tab:red", label="桶内目标均值（阶跃非线性）")
+axes[0].legend(loc="upper right", fontsize=10)
+tail = np.exp(rng17.normal(1.0, 1.1, 3000))
+axes[1].hist(tail, bins=80, color="tab:blue", alpha=0.75)
+axes[1].set_xlabel("原始取值（右偏长尾）")
+axes[1].set_ylabel("频数")
+axes[1].set_title("(b) 长尾 → 对数变换")
+inset = axes[1].inset_axes([0.08, 0.55, 0.42, 0.42])
+inset.hist(np.log(tail), bins=60, color="tab:green", alpha=0.75)
+inset.set_title("log(x)", fontsize=9)
+fig.suptitle("图 17-1  离散化引入非线性 与 长尾变换", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/feat-binning.svg", bbox_inches="tight"); plt.close(fig)
+
+# ---------- 图18-1：树重要性的高基数偏差（真实模拟） ----------
+from sklearn.ensemble import RandomForestClassifier
+rng18 = np.random.default_rng(4)
+n18 = 1200
+signal = rng18.normal(size=n18)
+noise_hi = rng18.choice(500, n18)
+noise_lo = rng18.normal(size=n18)
+y18 = (signal + 0.6*rng18.normal(size=n18) > 0).astype(int)
+X18 = np.c_[signal, noise_hi, noise_lo]
+rf = RandomForestClassifier(n_estimators=300, random_state=0).fit(X18, y18)
+imp = rf.feature_importances_
+perm = []
+for j in range(3):
+    Xp = X18.copy(); Xp[:, j] = rng18.permutation(Xp[:, j])
+    perm.append(rf.score(X18, y18) - rf.score(Xp, y18))
+fig, ax = plt.subplots(figsize=(8.6, 4.3))
+xpos = np.arange(3); wdt = 0.36
+ax.bar(xpos - wdt/2, imp, wdt, color="tab:blue", alpha=0.85, label="分裂增益加权的重要性")
+ax.bar(xpos + wdt/2, perm, wdt, color="tab:orange", alpha=0.85, label="置换重要性（打乱后性能降幅）")
+ax.set_xticks(xpos); ax.set_xticklabels(["真信号", "高基数噪声（500 类）", "连续噪声"])
+ax.set_ylabel("重要性")
+ax.set_title("图 18-1  树重要性的高基数偏差：两种口径结论相反")
+ax.legend()
+fig.tight_layout(); fig.savefig(f"{OUT}/feat-importance.svg"); plt.close(fig)
+
+# ---------- 图19-1：不平衡的采样效果（真实模拟决策边界） ----------
+from sklearn.linear_model import LogisticRegression
+from sklearn.datasets import make_classification
+X19, y19 = make_classification(n_samples=900, n_features=2, n_informative=2, n_redundant=0,
+                               n_clusters_per_class=1, weights=[0.94, 0.06], flip_y=0.06,
+                               class_sep=1.0, random_state=7)
+gx19, gy19 = np.meshgrid(np.linspace(-4, 4, 260), np.linspace(-4, 4, 260))
+def lr_pred(X, y):
+    m = LogisticRegression().fit(X, y)
+    return m.predict(np.c_[gx19.ravel(), gy19.ravel()]).reshape(gx19.shape)
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.4))
+for ax, X_, y_, ttl in [
+    (axes[0], X19, y19, "(a) 原始 1:15：边界偏向多数类"),
+    (axes[1], np.vstack([X19[y19==0], np.repeat(X19[y19==1], 15, axis=0)]),
+             np.r_[y19[y19==0], np.repeat(y19[y19==1], 15)], "(b) 少数类过采样×15：边界右移"),
+]:
+    ax.contourf(gx19, gy19, lr_pred(X_, y_), levels=1, colors=["#cfe3ff", "#ffd9d9"], alpha=0.8)
+    ax.scatter(X_[y_==0][:220, 0], X_[y_==0][:220, 1], s=13, c="tab:blue", edgecolors="white", lw=0.4, label="多数类")
+    ax.scatter(X_[y_==1][:220, 0], X_[y_==1][:220, 1], s=22, c="tab:red", edgecolors="white", lw=0.4, label="少数类")
+    ax.set_title(ttl); ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$")
+axes[1].legend(loc="lower right", fontsize=10)
+fig.suptitle("图 19-1  类别不平衡的边界病理与采样的矫正", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/imbalance-boundary.svg", bbox_inches="tight"); plt.close(fig)
+
+# ---------- 图20-1：时间穿越 与 目标编码泄漏（真实模拟） ----------
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.3))
+axes[0].axhspan(0, 1, xmin=0, xmax=0.62, color="tab:blue", alpha=0.18)
+axes[0].axhspan(0, 1, xmin=0.62, xmax=1, color="tab:orange", alpha=0.18)
+axes[0].plot([0, 0.62], [0.5, 0.5], lw=2.4, color="tab:blue", label="训练期")
+axes[0].plot([0.62, 1], [0.5, 0.5], lw=2.4, color="tab:orange", label="测试期")
+for cx in [0.3, 0.85]:
+    color = "tab:red" if cx == 0.85 else "gray"
+    axes[0].add_patch(plt.Rectangle((cx-0.09, 0.32), 0.18, 0.36, fill=False, lw=1.8, ec=color))
+axes[0].annotate("合法：统计窗口完全在过去", xy=(0.3, 0.68), xytext=(0.03, 0.85), fontsize=10.5,
+                 arrowprops=dict(arrowstyle="->", lw=1))
+axes[0].annotate("穿越：窗口盖住未来", xy=(0.85, 0.68), xytext=(0.58, 0.85),
+                 color="tab:red", fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1, color="tab:red"))
+axes[0].set_xlim(0, 1); axes[0].set_ylim(0, 1); axes[0].set_xticks([]); axes[0].set_yticks([])
+axes[0].set_xlabel("时间"); axes[0].set_title("(a) 特征统计窗口的穿越")
+axes[0].legend(loc="lower center", fontsize=10)
+rng20 = np.random.default_rng(13)
+from sklearn.model_selection import cross_val_score
+n20 = 3000
+cat = rng20.choice(60, n20)
+p_true = rng20.uniform(0.15, 0.85, 60)
+y20 = (rng20.uniform(size=n20) < p_true[cat]).astype(int)
+X20 = rng20.normal(size=(n20, 2))
+auc_leak = cross_val_score(LogisticRegression(), np.c_[p_true[cat], X20], y20, cv=5, scoring="roc_auc").mean()
+auc_honest = cross_val_score(LogisticRegression(), X20, y20, cv=5, scoring="roc_auc").mean()
+axes[1].bar([0, 1], [auc_leak, auc_honest], color=["tab:red", "tab:blue"], alpha=0.85, width=0.55)
+axes[1].axhline(0.5, ls=":", color="gray")
+axes[1].set_xticks([0, 1]); axes[1].set_xticklabels(["全量目标编码\n（标签泄漏）", "仅两个噪声特征\n（诚实特征）"])
+axes[1].set_ylim(0.4, 1.0)
+axes[1].set_ylabel("交叉验证 AUC")
+axes[1].set_title("(b) 泄漏的威力（真实模拟）")
+axes[1].text(0, auc_leak+0.01, f"{auc_leak:.3f}", ha="center", color="tab:red", fontsize=11)
+axes[1].text(1, auc_honest+0.01, f"{auc_honest:.3f}", ha="center", color="tab:blue", fontsize=11)
+fig.suptitle("图 20-1  两类高发泄漏：时间穿越与目标编码", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/leakage.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：25 张插图 →", OUT)
