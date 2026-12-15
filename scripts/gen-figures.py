@@ -222,4 +222,32 @@ for ax, K, ttl in [(axes[0], 1, "(a) 1-NN：边界碎、方差大"), (axes[1], 1
 fig.suptitle("图 5-1  k 近邻：k 是偏差与方差的旋钮", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/knn-k.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：10 张插图 →", OUT)
+# ---------- 图6-1：最大间隔与支持向量 ----------
+rng6 = np.random.default_rng(11)
+neg = rng6.normal([-2.2, -1.6], 0.55, (25, 2))
+pos = rng6.normal([2.0, 1.8], 0.55, (25, 2))
+w6 = np.array([1.0, 0.9]); b6 = 0.0
+fig, ax = plt.subplots(figsize=(7.2, 5.4))
+xx6 = np.linspace(-4, 4, 50)
+for c, ls, lw_, lbl in [(0, "-", 2.2, "分离超平面 $w^Tx+b=0$"), (1, "--", 1.4, "间隔边界 $w^Tx+b=\\pm1$")]:
+    ax.plot(xx6, (-b6 + c - w6[0]*xx6)/w6[1], color="k", ls=ls, lw=lw_, label=lbl)
+    ax.plot(xx6, (-b6 - c - w6[0]*xx6)/w6[1], color="k", ls=ls, lw=lw_)
+d_proj = 1/np.linalg.norm(w6)
+u6 = w6/np.linalg.norm(w6)
+for sgn in [1, -1]:
+    for t in [1.15, 1.9]:
+        p6 = np.array([-0.05, 0.04]) + sgn*t*d_proj*1.35*u6
+        ax.scatter(*p6, s=110, facecolors="none", edgecolors="tab:red", lw=2, zorder=4)
+ax.scatter(neg[:, 0], neg[:, 1], s=22, c="tab:blue", edgecolors="white", lw=0.5, label="负类")
+ax.scatter(pos[:, 0], pos[:, 1], s=22, c="tab:red", edgecolors="white", lw=0.5, label="正类")
+ax.annotate("", xy=(0.62, 0.56), xytext=(0.0, 0.0), arrowprops=dict(arrowstyle="<->", lw=1.6, color="tab:green"))
+ax.text(0.1, 0.42, r"间隔 $=\frac{2}{\|w\|}$", fontsize=12, color="tab:green")
+ax.annotate("被圈样本：支持向量\n（落在间隔边界上，\n决定解的全部）", xy=(-2.6, -2.3), xytext=(-3.9, 1.4),
+            fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
+ax.set_xlim(-4.2, 4.2); ax.set_ylim(-3.6, 3.6)
+ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$")
+ax.set_title("图 6-1  最大间隔分离：只有支持向量说了算")
+ax.legend(loc="lower right", fontsize=10)
+fig.tight_layout(); fig.savefig(f"{OUT}/svm-margin.svg"); plt.close(fig)
+
+print("生成完成：11 张插图 →", OUT)
