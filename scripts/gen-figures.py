@@ -859,4 +859,119 @@ ax.set_title("图 3-8  深层普通网络 vs 残差网络（torch 真实训练�
 ax.legend(fontsize=10)
 fig.tight_layout(); fig.savefig(f"{OUT3}/resnet-curves.svg"); plt.close(fig)
 
-print("生成完成：25+5 张插图 →", OUT, "+", OUT3)
+# 图3-9：RNN 展开 + LSTM 细胞示意
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
+ax = axes[0]
+for t in range(4):
+    x_, y_ = t * 2.2, 0
+    ax.add_patch(plt.Rectangle((x_ - 0.55, -0.45), 1.1, 0.9, fc="#eef3fb", ec="tab:blue", lw=1.6))
+    ax.text(x_, 0, "$h_t$", ha="center", fontsize=12)
+    ax.annotate("", xy=(x_ - 0.62, 0.42), xytext=(x_ - 1.45, 1.0), arrowprops=dict(arrowstyle="->", lw=1.4, color="tab:red"))
+    ax.text(x_ - 1.15, 0.92, "$W$·叠乘" if t > 0 else "", fontsize=9, color="tab:red")
+    ax.annotate("$x_t$" if t < 3 else "$x_T$", xy=(x_, -0.55), xytext=(x_, -0.95), ha="center", fontsize=11, arrowprops=dict(arrowstyle="->", lw=1.2))
+    if t < 3:
+        ax.annotate("", xy=(x_ + 0.62, 0), xytext=(x_ + 1.55, 0), arrowprops=dict(arrowstyle="->", lw=2.2, color="tab:green"))
+        ax.text(x_ + 0.78, 0.12, "$I$", fontsize=10, color="tab:green")
+ax.text(3.2, -1.35, "绿 $I$：加法直通（LSTM 的 $c_t$ 通路）\n红 $W$·叠乘：RNN 隐状态的连乘路径", fontsize=10)
+ax.set_xlim(-1.2, 7.6); ax.set_ylim(-1.6, 1.5); ax.axis("off")
+ax.set_title("(a) 按时间展开：两条梯度通道")
+# (b) LSTM 细胞
+ax = axes[1]
+ax.add_patch(plt.Rectangle((0.1, 0.1), 3.6, 2.6, fc="#f7f7f7", ec="k", lw=1.5))
+ax.annotate("$c_{t-1}$", xy=(0.1, 2.0), xytext=(-0.75, 2.0), fontsize=11)
+ax.annotate("", xy=(1.6, 2.0), xytext=(0.05, 2.0), arrowprops=dict(arrowstyle="->", lw=2.2, color="tab:green"))
+ax.text(1.05, 2.12, "$\\times f_t$", fontsize=11, color="tab:purple")
+ax.text(1.75, 1.55, "$+$", fontsize=15, ha="center")
+ax.annotate("$\\tilde c_t$ 进货", xy=(1.75, 1.35), xytext=(0.7, 0.55), fontsize=9.5,
+            arrowprops=dict(arrowstyle="->", lw=1.2))
+for name, ylbl, cx in [("$f_t$ 遗忘门", 2.55, 1.0), ("$i_t$ 输入门", 1.15, 0.55), ("$o_t$ 输出门", 0.28, 2.9)]:
+    ax.text(cx, ylbl, name, fontsize=10, color="tab:blue")
+ax.annotate("", xy=(4.0, 1.9), xytext=(3.7, 1.9), arrowprops=dict(arrowstyle="->", lw=2.2, color="tab:green"))
+ax.text(4.05, 1.9, "$c_t$", fontsize=11)
+ax.annotate("", xy=(4.0, 0.9), xytext=(3.0, 0.9), arrowprops=dict(arrowstyle="->", lw=1.8))
+ax.text(4.05, 0.9, "$h_t$", fontsize=11)
+ax.text(0.25, 2.78, "LSTM：$c_t = f_t \\odot c_{t-1} + i_t \\odot \\tilde c_t$（加法传送带）", fontsize=10)
+ax.set_xlim(-0.9, 4.6); ax.set_ylim(0.0, 3.1); ax.axis("off")
+ax.set_title("(b) 细胞状态与三门")
+fig.suptitle("图 3-9  序列建模的两条梯度通道与 LSTM 的传送带", y=1.03)
+fig.tight_layout(); fig.savefig(f"{OUT3}/rnn-lstm.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图3-10：w2v 窗口 + 语义算术（真实小嵌入）
+rng310 = np.random.default_rng(12)
+vocab = ["国王", "男人", "女王", "女人", "国王2", "男人2", "女王2", "女人2"]
+base = {w: rng310.normal(size=2) for w in vocab[:4]}
+for w in vocab[4:]:
+    base[w] = base[w[:-1]] + rng310.normal(0, 0.05, 2)
+gender = base["男人"] - base["女人"]
+q = base["国王"] - gender
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.4))
+seq = ["我", "昨天", "在", "公园", "里", "跑步", "了"]
+axes[0].set_xlim(-0.6, len(seq) - 0.4); axes[0].set_ylim(-0.4, 1.9)
+for i, w in enumerate(seq):
+    axes[0].text(i, 1.4, w, ha="center", fontsize=12,
+                 color="tab:red" if i == 4 else "black",
+                 bbox=dict(fc="#ffe3e3" if i == 4 else "#eef3fb", ec="gray", lw=0.6) if 2 <= i <= 6 else None)
+    if 2 <= i <= 6:
+        axes[0].annotate("", xy=(i, 1.12), xytext=(i, 1.32), arrowprops=dict(arrowstyle="-", lw=1, color="gray"))
+axes[0].text(4, 0.55, "Skip-gram：中心词「公园」预测\n窗口 ±2 内的上下文词", ha="center", fontsize=10.5)
+axes[0].set_title("(a) 滑动窗口与上下文")
+axes[0].set_xticks([]); axes[0].set_yticks([]); axes[0].axis("off")
+for w in vocab[:4]:
+    axes[1].annotate("", xy=base[w], xytext=(0, 0), arrowprops=dict(arrowstyle="->", lw=2))
+    axes[1].text(base[w][0]*1.06, base[w][1]*1.06, w, fontsize=11)
+axes[1].scatter(*q, s=80, marker="*", color="tab:green", zorder=3)
+axes[1].text(q[0]*1.08, q[1]*1.08, "国王−(男人−女人)\n≈ 女星位", fontsize=9.5, color="tab:green")
+axes[1].annotate("", xy=base["女人"], xytext=base["女王"], arrowprops=dict(arrowstyle="<->", lw=1.4, color="tab:orange", ls="--"))
+axes[1].text(-0.2, -1.55, "虚线：性别方向平移不变\n（嵌入空间的线性结构）", fontsize=9.5, color="tab:orange")
+axes[1].axhline(0, color="gray", lw=0.6); axes[1].axvline(0, color="gray", lw=0.6)
+axes[1].set_xlim(-2.2, 2.4); axes[1].set_ylim(-1.9, 1.9)
+axes[1].set_title("(b) 语义算术的线性结构")
+fig.suptitle("图 3-10  word2vec：共现统计压入向量空间", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT3}/word2vec.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图3-11：注意力热力图（真实计算）
+rng311 = np.random.default_rng(2)
+toks = ["我", "昨天", "去了", "银行", "取", "钱"]
+d = 16
+Qm = rng311.normal(size=(len(toks), d)); Km = rng311.normal(size=(len(toks), d))
+Km[3] = Qm[4] * 0.9 + rng311.normal(0, 0.3, d)  # 让"取"强关注"银行"
+Km[4] = Qm[3] * 0.9 + rng311.normal(0, 0.3, d)
+A = softmax_l = np.exp((Qm @ Km.T) / np.sqrt(d)); A = A / A.sum(-1, keepdims=True)
+fig, ax = plt.subplots(figsize=(6.4, 5.0))
+im = ax.imshow(A, cmap="Blues", vmin=0, vmax=A.max())
+ax.set_xticks(range(len(toks))); ax.set_yticks(range(len(toks)))
+ax.set_xticklabels(toks); ax.set_yticklabels(toks)
+ax.set_xlabel("Key（被查）"); ax.set_ylabel("Query（查询）")
+for i in range(len(toks)):
+    for j in range(len(toks)):
+        ax.text(j, i, f"{A[i, j]:.2f}", ha="center", va="center", fontsize=8.5,
+                color="white" if A[i, j] > A.max()*0.6 else "black")
+fig.colorbar(im, ax=ax, shrink=0.85)
+ax.set_title("图 3-11  注意力权重矩阵（真实计算）\n注意「取 ↔ 银行」的强关联对角")
+fig.tight_layout(); fig.savefig(f"{OUT3}/attention-heatmap.svg"); plt.close(fig)
+
+# 图3-12：Transformer 结构示意
+fig, ax = plt.subplots(figsize=(7.4, 5.6))
+ax.axis("off")
+def block(x, y, w, h, text, fc):
+    ax.add_patch(plt.Rectangle((x, y), w, h, fc=fc, ec="k", lw=1.2))
+    ax.text(x + w/2, y + h/2, text, ha="center", va="center", fontsize=9.5)
+enc = [("多头自注意力", 3.9), ("Add & Norm", 4.5), ("FFN", 5.1), ("Add & Norm", 5.7)]
+for txt, y in enc:
+    block(0.6, y, 2.4, 0.5, txt, "#eef3fb")
+dec = [("带 mask 的自注意力", 1.2), ("Add & Norm", 1.8), ("Cross 注意力\n(Q来自解码器)", 2.4), ("Add & Norm", 3.0), ("FFN", 3.6), ("Add & Norm", 4.2)]
+for txt, y in dec:
+    block(4.2, y, 2.6, 0.5, txt, "#fdeeea")
+ax.annotate("", xy=(1.8, 5.7), xytext=(1.8, 6.1), arrowprops=dict(arrowstyle="->", lw=1.5))
+ax.text(1.8, 6.18, "词嵌入 + 位置编码", ha="center", fontsize=10)
+ax.text(1.8, 3.7, "编码器 ×6", ha="center", fontsize=10, color="tab:blue")
+ax.annotate("", xy=(5.5, 4.2), xytext=(5.5, 4.62), arrowprops=dict(arrowstyle="->", lw=1.5))
+ax.text(5.5, 4.72, "解码器输入（右移一位）+ 位置编码", ha="center", fontsize=9)
+ax.annotate("", xy=(4.2, 2.65), xytext=(3.0, 4.4), arrowprops=dict(arrowstyle="->", lw=1.6, color="tab:red"))
+ax.text(3.05, 3.85, "K,V 来自编码器输出", fontsize=9, color="tab:red")
+ax.text(5.5, 0.95, "线性 + softmax → 下一词", ha="center", fontsize=9.5)
+ax.text(3.5, 0.3, "图 3-12  Transformer：编码器（左）与解码器（右）", ha="center", fontsize=11)
+ax.set_xlim(0, 7.6); ax.set_ylim(0, 6.6)
+fig.tight_layout(); fig.savefig(f"{OUT3}/transformer.svg"); plt.close(fig)
+
+print("生成完成：25+9 张插图 →", OUT, "+", OUT3)
