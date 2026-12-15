@@ -1498,4 +1498,46 @@ for ax in axes:
 fig.suptitle("图 4-4  对齐的两条工程路线", y=1.04)
 fig.tight_layout(); fig.savefig(f"{OUT4}/rlhf-dpo.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：25+11+9+6+4 张插图 →", OUT, "+", OUT3, "+", OUT5, "+", OUT6, "+", OUT4)
+# ---------- 第7章插图（ch07-growth/assets） ----------
+OUT7 = os.path.join(os.path.dirname(__file__), "..", "src", "content", "docs",
+                    "vol3-applications", "ch07-growth", "assets")
+os.makedirs(OUT7, exist_ok=True)
+
+# 图7-1：北极星指标树 + DAU 拆解
+fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.4))
+mblock(axes[0], 0.35, 0.72, 0.3, 0.2, "北极星指标（1 个）\n例：周活跃提交团队数", "#fdeeea", 9.5)
+for i, t in enumerate(["一级指标\n留存/时长/渗透", "二级过程指标\n漏斗各环节", "护栏指标\n崩溃/投诉/卸载"]):
+    mblock(axes[0], 0.08 + i * 0.31, 0.38, 0.24, 0.16, t, ["#fff3e0", "#e8f5e9", "#f5f5f5"][i], 8.5)
+    axes[0].annotate("", xy=(0.20 + i * 0.31, 0.54), xytext=(0.5, 0.72), arrowprops=dict(arrowstyle="->", lw=1.2, color="gray"))
+axes[0].text(0.5, 0.18, "北极星定方向\n指标树防局部最优与指标游戏", ha="center", fontsize=10)
+axes[0].set_xlim(0, 1); axes[0].set_ylim(0, 1); axes[0].axis("off")
+axes[0].set_title("(a) 指标树的层级")
+n7 = np.arange(1, 60)
+axes[1].plot(n7, 100 * np.exp(-n7 / 18) + 22, lw=2.3, label="留存曲线")
+axes[1].fill_between(n7[:20], 100 * np.exp(-n7[:20] / 18) + 22, 0, alpha=0.12, color="tab:blue")
+axes[1].annotate("拐点 ≈ 第 10–14 天\n（回流概率跌到个位数）", xy=(12, 100*np.exp(-12/18)+22), xytext=(24, 70),
+                 fontsize=10, arrowprops=dict(arrowstyle="->", lw=1.2))
+axes[1].axhline(22, ls=":", color="gray")
+axes[1].text(45, 25, "稳定留存平台", fontsize=9.5, color="gray")
+axes[1].set_xlabel("注册后第 N 天"); axes[1].set_ylabel("留存率 %")
+axes[1].set_title("(b) 留存曲线与流失定义的拐点")
+axes[1].legend(fontsize=10)
+fig.suptitle("图 7-1  增长的两块基石：指标树与留存曲线", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT7}/northstar-retention.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图7-2：四渠道对照（示意）+ 补贴四象限对接
+fig, ax = plt.subplots(figsize=(9.6, 4.4))
+channels = [("站内 push", 0.05, "免费", "到达率低\n频控是红线", "#eef3fb"),
+            ("短信", 0.27, "按条计费", "转化极低\n只发值得的", "#fff3e0"),
+            ("广告投放", 0.49, "CAC", "精准可放大\n成本递增", "#fdeeea"),
+            ("裂变", 0.71, "激励成本", "信任转化高\n防羊毛党", "#e8f5e9")]
+for name, x, cost, note, c in channels:
+    mblock(ax, x, 0.55, 0.2, 0.22, f"{name}\n成本：{cost}", c, 9.5)
+    ax.text(x + 0.1, 0.38, note, ha="center", fontsize=9)
+    ax.annotate("", xy=(x + 0.1, 0.28), xytext=(x + 0.1, 0.34), arrowprops=dict(arrowstyle="->", lw=1))
+mblock(ax, 0.28, 0.05, 0.44, 0.14, "全局频控账户：push/弹窗/短信共享疲劳度（短期DAU与长期留存的仲裁）", "#fafafa", 9)
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.set_title("图 7-2  四渠道的取舍与全局频控")
+fig.tight_layout(); fig.savefig(f"{OUT7}/channels.svg"); plt.close(fig)
+
+print("生成完成：25+11+9+6+4+2 张插图 →", OUT, "+", OUT3, "+", OUT5, "+", OUT6, "+", OUT4, "+", OUT7)
