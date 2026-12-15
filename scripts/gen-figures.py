@@ -365,4 +365,71 @@ draw_tree(axes[1], "level")
 fig.suptitle("图 10-1  LightGBM 的两个核心改造", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/lgbm-hist.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：15 张插图 →", OUT)
+# ---------- 图11-1：三种聚类算法对不同形状数据的适应性 ----------
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.mixture import GaussianMixture
+from sklearn.datasets import make_blobs, make_moons
+n11 = 240
+rngA = np.random.default_rng(9)
+c1 = rngA.uniform(-8, 8, (3, 2)) * np.array([1, 2.4])
+X11_a = np.vstack([rngA.normal(c, 0.9, (n11 // 3, 2)) for c in c1])
+X11_b, _ = make_moons(n11, noise=0.06, random_state=3)
+X11_c = np.vstack([rngA.normal([0, 0], [2.2, 0.16], (n11 // 2, 2)),
+                   rngA.normal([0, 4], [2.2, 0.16], (n11 // 2, 2))])
+algs = [("K-Means (k=3)", lambda X: KMeans(3, n_init=10, random_state=0).fit_predict(X)),
+        ("GMM (k=3)", lambda X: GaussianMixture(3, random_state=0).fit_predict(X)),
+        ("DBSCAN", lambda X: DBSCAN(eps=0.45).fit_predict(X))]
+data = [("各向同性簇", X11_a), ("月牙（非凸）", X11_b), ("条带（非凸）", X11_c)]
+fig, axes = plt.subplots(3, 3, figsize=(10.5, 9.2))
+for i, (name, X) in enumerate(data):
+    Xs = (X - X.mean(0)) / X.std(0) * 2.2
+    for j, (aname, algo) in enumerate(algs):
+        ax = axes[i][j]
+        lbl = algo(Xs)
+        noise = lbl == -1
+        for k_ in np.unique(lbl[lbl >= 0]):
+            m = lbl == k_
+            ax.scatter(Xs[m, 0], Xs[m, 1], s=12, alpha=0.85)
+        if noise.any():
+            ax.scatter(Xs[noise, 0], Xs[noise, 1], s=14, c="gray", marker="x")
+        ax.set_xticks([]); ax.set_yticks([])
+        if i == 0: ax.set_title(aname, fontsize=12)
+        if j == 0: ax.set_ylabel(name, fontsize=12)
+fig.suptitle("图 11-1  聚类算法 × 数据形状：凸簇 / 非凸 / 密度差异", y=0.995)
+fig.tight_layout(); fig.savefig(f"{OUT}/clustering-shapes.svg", bbox_inches="tight"); plt.close(fig)
+
+# ---------- 图12-1：PCA 主方向投影 + 方差解释率 ----------
+rng12 = np.random.default_rng(8)
+theta = np.pi / 5
+R = np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])
+P12 = rng12.normal(size=(220, 2)) @ np.diag([2.6, 0.55]) @ R.T
+P12 = P12 - P12.mean(0)
+U, S, Vt = np.linalg.svd(P12, full_matrices=False)
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.4))
+axes[0].scatter(P12[:, 0], P12[:, 1], s=14, alpha=0.8, label="样本")
+for c_, s_, lbl_ in [("tab:red", S[0]**2, "第一主成分方向 $v_1$"), ("tab:purple", S[1]**2, "第二主成分方向 $v_2$")]:
+    pass
+for idx, c_, lbl_ in [(0, "tab:red", "$v_1$（方差最大）"), (1, "tab:purple", "$v_2$（正交约束下次大）")]:
+    v = Vt[idx] * np.sqrt(S[idx]**2 / len(P12)) * 3
+    axes[0].annotate("", xy=v, xytext=(-v[0]*0.0, -v[1]*0.0), arrowprops=dict(arrowstyle="->", lw=2.6, color=c_))
+    axes[0].text(*(v * 1.14), lbl_, color=c_, fontsize=11)
+proj = P12 @ Vt[0]
+axes[0].scatter(proj * Vt[0, 0], proj * Vt[0, 1], s=10, c="tab:red", alpha=0.45, label="一维投影（重构最优）")
+axes[0].axhline(0, color="gray", lw=0.6); axes[0].axvline(0, color="gray", lw=0.6)
+axes[0].set_xlabel("$x_1$"); axes[0].set_ylabel("$x_2$")
+axes[0].set_title("(a) 主方向与一维投影")
+axes[0].legend(loc="lower right", fontsize=9.5)
+eig = S ** 2 / (len(P12) - 1)
+ratio = eig / eig.sum()
+axes[1].bar([1, 2], ratio, color=["tab:red", "tab:purple"], alpha=0.85)
+axes[1].plot([1, 2], np.cumsum(ratio), "o-", color="k", label="累计解释率")
+axes[1].axhline(0.95, ls=":", color="gray")
+axes[1].text(1.05, 0.9, "95% 线", fontsize=10, color="gray")
+axes[1].set_xticks([1, 2]); axes[1].set_xticklabels(["PC1", "PC2"])
+axes[1].set_ylabel("方差解释比例")
+axes[1].set_title("(b) 特征值即方差配额")
+axes[1].legend()
+fig.suptitle("图 12-1  PCA：最近重构与最大可分的同一解", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/pca-projection.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：17 张插图 →", OUT)
