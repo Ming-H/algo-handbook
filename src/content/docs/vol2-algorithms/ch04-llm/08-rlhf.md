@@ -3,7 +3,7 @@ title: RLHF
 description: 人类反馈强化学习的三阶段流水线——排序标注的廉价性、奖励模型的Bradley-Terry损失、PPO的目标与KL项防 reward hacking、四模型显存与工程痛点——InstructGPT 的经典配方
 ---
 
-# 8 RLHF（人类反馈强化学习）
+
 
 SFT 教"怎么回答"，RLHF 教"**哪个回答更好**"——品味这类说不清标准的东西，比较式反馈比示范教学教得动（第 5 卷第 8 节偏好思想的对齐版）。
 

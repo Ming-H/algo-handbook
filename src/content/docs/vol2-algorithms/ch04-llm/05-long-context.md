@@ -3,7 +3,7 @@ title: 长上下文
 description: 平方复杂度的三线战争——FlashAttention 的 IO 优化（非近似）、稀疏/滑窗/线性/Mamba 的结构路线、KV Cache 的另一半账、lost in the middle——128K 的技术底座
 ---
 
-# 5 长上下文
+
 
 self-attention 的计算与显存都是 $O(n^2)$（第 3 卷已立账）——上下文从 4K 到 128K，平方项涨 1024 倍。**三线战争**：IO 优化（FlashAttention）、结构近似（稀疏/线性）、缓存治理（第 11 节 KV Cache 的另一半）。
 

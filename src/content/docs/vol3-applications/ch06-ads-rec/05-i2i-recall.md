@@ -3,7 +3,7 @@ title: i2i召回：从词向量到Graph Embedding
 description: 行为共现学物料相似度——Item2Vec 的平移、DeepWalk 的图游走、Node2Vec 的同质/结构双倾向、EGES 的属性兜底，与 Airbnb 的 Hard Negative——第 2 卷 Embedding 思想的召回实战
 ---
 
-# 5 i2i 召回：从词向量到 Graph Embedding
+
 
 第 2 卷第 10 节建立了 Embedding 的思想（word2vec 三部曲）；本节把它**平移到物料世界**：把用户行为序列当句子、物料当词，共现关系压进向量——序列直学是 Item2Vec，建图游走是 DeepWalk 系，带属性兜底是 EGES。i2i 召回是多路里的"共现路"主力，也是冷启动与可解释性的重要来源。
 

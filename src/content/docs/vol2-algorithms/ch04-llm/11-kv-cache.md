@@ -3,7 +3,7 @@ title: KV Cache
 description: 自回归生成的重复计算病与缓存解——为什么只缓存 K/V 不缓存 Q、显存的公式与现场估算、prefill 与 decode 两阶段、MQA/GQA/MLA 三杠杆与 PagedAttention——推理优化的地基
 ---
 
-# 11 KV Cache
+
 
 自回归生成每步都要重读全部历史——把历史的 K、V **缓存起来免重算**（图 4-3(a)），是推理提速的关键，也是长上下文显存的大头（第 3 卷效率节的 LLM 特化）。
 

@@ -3,7 +3,7 @@ title: PEFT 与 LoRA
 description: 参数高效微调的乐高——LoRA 的低秩旁路与 B 零初始化、任务增量低秩的合法性、与 Adapter/Prefix 的对照、QLoRA 的单卡 7B、秩与挂载位置的选型——1% 参数微调的工程家常菜
 ---
 
-# 7 PEFT 与 LoRA
+
 
 全参微调 7B 要几十卡；**LoRA**（Low-Rank Adaptation）冻结基座、旁挂一对小矩阵——可训参数降到 1% 以下、效果逼近全参，**推理零成本**（训完可合并）。它是 SFT 的省算力姿势、灾难性遗忘的天然缓解（原权重不动）。
 

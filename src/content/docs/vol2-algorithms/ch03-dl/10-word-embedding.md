@@ -3,7 +3,7 @@ title: 词向量三部曲
 description: Embedding 概念的源头——分布式假设与 Skip-gram/CBOW、负采样与层次 softmax 的效率设计、GloVe 的计数路线、FastText 的子词泛化、ELMo 的动态突破，与推荐系统 Item2Vec 的平移
 ---
 
-# 10 词向量三部曲
+
 
 "一个词的含义由它的上下文决定"（分布式假设）——把这个语言学直觉变成可计算的对象，是 representation learning 的开山故事。本节讲透三部曲：word2vec 把共现统计压进向量（§10.1–§10.3）、GloVe 换全局计数的路线（§10.4）、ELMo 让向量随语境流动（§10.5）。它的地位远超 NLP 本身：第三卷召回篇的 Item2Vec、双塔的用户/物料向量、FM 的隐向量——**"Embedding"这个全书高频词的源头在此**。
 
