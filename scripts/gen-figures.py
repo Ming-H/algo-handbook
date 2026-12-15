@@ -303,4 +303,66 @@ axes[1].legend(fontsize=9.5)
 fig.suptitle("图 8-1  Bagging 与 Boosting 各治一种误差", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/bagging-boosting.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：13 张插图 →", OUT)
+# ---------- 图9-1：二阶泰勒的逼近质量 + 正则收缩 ----------
+f9 = np.linspace(-1.5, 1.5, 300)
+true_l = np.log(1 + np.exp(-(0.0 + f9)))            # l(y=1, ŷ=0 + f)
+g0 = -0.5                                            # σ(0)-1
+h0 = 0.25                                            # σ(0)(1-σ(0))
+first = np.log(2) + g0 * f9
+second = np.log(2) + g0 * f9 + 0.5 * h0 * f9 ** 2
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2))
+axes[0].plot(f9, true_l, lw=2.4, label="真实损失 $\\ell(1,\\hat y+f)$")
+axes[0].plot(f9, first, lw=1.9, ls="--", label="一阶展开（切线）")
+axes[0].plot(f9, second, lw=1.9, ls="-.", label="二阶展开（含曲率）")
+axes[0].scatter([0], [np.log(2)], s=45, color="k", zorder=3)
+axes[0].annotate("展开点 $f=0$", xy=(0, np.log(2)), xytext=(-1.35, 0.78), fontsize=10.5,
+                 arrowprops=dict(arrowstyle="->", lw=1))
+axes[0].set_xlabel("新树的输出 $f(x)$")
+axes[0].set_ylabel("损失")
+axes[0].set_title("(a) 二阶展开更贴合真实曲率")
+axes[0].legend()
+lam = np.linspace(0, 10, 200)
+for (G, H, c) in [(2, 1, "tab:blue"), (2, 5, "tab:green"), (5, 5, "tab:orange")]:
+    axes[1].plot(lam, -G / (H + lam), lw=2, color=c, label=rf"$G={G},\ H={H}$")
+axes[1].axhline(0, color="gray", lw=0.7)
+axes[1].set_xlabel("正则强度 $\\lambda$")
+axes[1].set_ylabel("最优叶权重 $w^{*}=-G/(H+\\lambda)$")
+axes[1].set_title("(b) $\\lambda$ 对叶权重的收缩")
+axes[1].legend()
+fig.suptitle("图 9-1  二阶泰勒与正则化的两个直观", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/xgb-taylor.svg", bbox_inches="tight"); plt.close(fig)
+
+# ---------- 图10-1：直方图算法 + 两种生长策略 ----------
+fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.3))
+vals = np.sort(rng6.normal(0, 1, 40))
+axes[0].scatter(vals, np.zeros_like(vals) + 0.02, s=14, c="tab:blue")
+for v in vals:
+    axes[0].plot([v, v], [0, 0.05], color="tab:blue", lw=0.7)
+axes[0].set_ylim(0, 1)
+axes[0].set_yticks([])
+axes[0].text(-2.9, 0.6, "预排序：逐特征值比较\n（$N$ 个候选切分点，精确）", fontsize=10.5)
+axes[0].hist(vals, bins=8, color="tab:orange", alpha=0.75)
+axes[0].text(-2.9, 0.13, "直方图：$k$ 个桶上聚合梯度\n（$k$ 个候选，$O(k)\\ll O(N)$）", fontsize=10.5, color="tab:red")
+axes[0].set_xlabel("某连续特征的取值")
+axes[0].set_title("(a) 预排序 vs 直方图")
+def draw_tree(ax, mode):
+    pos = {0: (0, 3), 1: (-2, 2), 2: (2, 2), 3: (-3, 1), 4: (-1, 1), 5: (1, 1), 6: (3, 1)}
+    edges = [(0, 1), (0, 2), (1, 3), (1, 4), (2, 5), (2, 6)]
+    hl = [(2, 6), (6, None)] if mode == "leaf" else []
+    for a, b in edges:
+        hot = mode == "leaf" and ((a, b) in hl)
+        ax.plot([pos[a][0], pos[b][0]], [pos[a][1], pos[b][1]], lw=2.6 if hot else 1.2,
+                color="tab:red" if hot else "gray")
+    for n, (x, y) in pos.items():
+        hot = mode == "leaf" and n in (2, 6)
+        ax.scatter([x], [y], s=110 if hot else 60, color="tab:red" if hot else "tab:blue", zorder=3)
+    ax.text(-3.6, 3.6, "Level-wise：逐层长\n（同层节点同时分裂）" if mode == "level"
+            else "Leaf-wise：挑增益最大的叶\n（非对称深挖，需限深）", fontsize=10.5)
+    ax.set_xlim(-4, 4); ax.set_ylim(0.5, 4.2)
+    ax.axis("off")
+    ax.set_title("(b) " + ("Level-wise 生长" if mode == "level" else "Leaf-wise 生长"))
+draw_tree(axes[1], "level")
+fig.suptitle("图 10-1  LightGBM 的两个核心改造", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/lgbm-hist.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：15 张插图 →", OUT)
