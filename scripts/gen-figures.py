@@ -482,4 +482,63 @@ axes[1].legend(loc="lower right", fontsize=10)
 fig.suptitle("图 14-1  AUC 的两种看法：阈值滑动与分布分离", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/auc-ranking.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：19 张插图 →", OUT)
+# ---------- 图15-1：复杂度与数据量的误差形态 ----------
+cx = np.linspace(0.5, 10, 200)
+train_e = 0.05 + 1.9 * np.exp(-0.55 * cx)
+val_e = train_e + 0.35 * np.exp(-0.45 * (cx - 1.4)) + 0.028 * cx ** 1.9
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.3))
+axes[0].plot(cx, train_e, lw=2.2, label="训练误差")
+axes[0].plot(cx, val_e, lw=2.2, label="验证误差")
+axes[0].fill_between(cx, train_e, val_e, color="orange", alpha=0.15, label="泛化 gap（≈方差）")
+best = cx[np.argmin(val_e)]
+axes[0].axvline(best, ls=":", color="gray")
+axes[0].annotate("最优复杂度：\ngap 与偏差的平衡点", xy=(best, val_e.min()), xytext=(best - 4.4, 0.75),
+                 fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
+axes[0].set_xlabel("模型复杂度（深度/维数/轮数）")
+axes[0].set_ylabel("误差")
+axes[0].set_title("(a) 复杂度轴：U 形与 gap")
+axes[0].set_ylim(0, 1.05); axes[0].legend()
+nx = np.linspace(30, 3000, 200)
+bias_h = 0.45 + 0.3 * np.exp(-nx / 500)
+bias_l = 0.12 + 0.05 * np.exp(-nx / 500)
+var_h = 0.62 * nx ** -0.32 + 0.03
+var_l = 0.4 * nx ** -0.32 + 0.03
+axes[1].plot(nx, bias_h + var_h, lw=2.2, color="tab:red", label="高偏差模型：早早走平于高位")
+axes[1].plot(nx, bias_l + var_l, lw=2.2, color="tab:blue", label="高容量模型：持续下探")
+axes[1].plot(nx, bias_h, lw=1.4, ls="--", color="tab:red", alpha=0.7, label="其偏差下限")
+axes[1].plot(nx, bias_l, lw=1.4, ls="--", color="tab:blue", alpha=0.7)
+axes[1].annotate("两线水平间距 ≈ 可加数据买到的收益\n（水平段=加数据无用，需换模型）", xy=(1600, 0.52), xytext=(560, 0.78),
+                 fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
+axes[1].set_xlabel("训练样本数 $N$")
+axes[1].set_ylabel("测试误差")
+axes[1].set_title("(b) 数据量轴：学习曲线")
+axes[1].legend(fontsize=9)
+fig.suptitle("图 15-1  偏差与方差的两个观察轴", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/bias-variance.svg", bbox_inches="tight"); plt.close(fig)
+
+# ---------- 图16-1：L1 与 L2 的约束区域相切 ----------
+fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.6))
+w1g, w2g = np.meshgrid(np.linspace(-2.3, 2.3, 300), np.linspace(-1.9, 1.9, 300))
+def J(w1, w2):  # 椭圆等高线的原目标（中心偏移制造"最优解在约束外"）
+    return ((w1 - 1.1) / 1.6) ** 2 + ((w2 - 0.9) / 1.0) ** 2
+for ax, kind in [(axes[0], "l1"), (axes[1], "l2")]:
+    lv = np.linspace(0.15, 1.8, 9)
+    ax.contour(w1g, w2g, J(w1g, w2g), levels=lv, cmap="viridis", alpha=0.75)
+    if kind == "l1":
+        ax.plot([1, 0, -1, 0, 1], [0, 1, 0, -1, 0], lw=2.4, color="tab:red", label=r"$\|w\|_1 \leq t$（菱形）")
+        ax.scatter([0, 1], [1, 0], s=70, c="tab:red", zorder=5)
+        ax.annotate("角点：解大概率落在顶点\n→ 某些权重恰为零（稀疏）", xy=(0, 1), xytext=(-2.25, 1.45),
+                    fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
+    else:
+        th = np.linspace(0, 2*np.pi, 100)
+        ax.plot(1.15*np.cos(th), 1.15*np.sin(th), lw=2.4, color="tab:blue", label=r"$\|w\|_2 \leq t$（圆）")
+        ax.annotate("圆边：切点任意\n→ 权重整体变小但难恰为零", xy=(0.82, 0.82), xytext=(-2.25, 1.45),
+                    fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
+    ax.set_xlabel("$w_1$"); ax.set_ylabel("$w_2$")
+    ax.axhline(0, color="gray", lw=0.6); ax.axvline(0, color="gray", lw=0.6)
+    ax.set_xlim(-2.3, 2.3); ax.set_ylim(-1.9, 1.9)
+    ax.legend(loc="lower right", fontsize=10)
+fig.suptitle("图 16-1  正则化的几何：等高线与约束区域的相遇方式决定稀疏性", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/l1-l2-geometry.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：21 张插图 →", OUT)
