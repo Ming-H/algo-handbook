@@ -1,47 +1,98 @@
 ---
 title: 反向传播
-description: 链式法则在计算图上的自动执行——一切训练的发动机
+description: 前向计算图的记录与逆序回放——链式法则的两种形态、矩阵形式的维度对齐自查、两层网络的白板推导，以及自动微分与数值微分的成本对比
 ---
 
-# 反向传播
+# 1 反向传播
 
-> 一句话：前向算损失，反向用链式法则逐层回传梯度——深度学习所有训练的发动机。
+第 2 章的所有模型要么有闭式解（线性回归、Ridge），要么损失结构简单到梯度一行可写（逻辑回归式 (3.11)）。深度网络打破这两重便利：参数百万级、复合函数数十层——**求梯度本身成为工程问题**。反向传播（backpropagation）是这个问题的解：它不是新的优化算法，而是**高效计算梯度的算法**，与梯度下降组合（一管算、一管用）构成深度学习的发动机。本节自计算图起（§1.1），推链式法则的标量与矩阵两形态（§1.2），白板走通两层网络（§1.3），再论自动微分的机制与成本（§1.4–§1.5）。
 
-## 直觉解释
+## 1.1 计算图与两阶段
 
-流水线出了次品追责：最终损失是成品，每一层是一道工序。反向传播就是从最后一道工序开始，逐层往前问"你这道工序贡献了多少问题"——贡献度就是梯度，问话的依据是链式法则（复合函数求导）。
+任何前向计算都可拆成一张有向无环图：节点是运算（加、乘、激活、损失），边是张量流动。训练的两阶段即这张图的两种遍历：**前向**按拓扑序执行并记下每个节点的输出（这些中间值是反向的原料——内存开销的来源，第 17 节激活检查点的伏笔）；**反向**按逆拓扑序对每个节点做两件事：把上游传回的梯度经本节点**局部导数**变换后继续下传。框架（PyTorch 的 autograd、JAX）做的事因此极其朴素：**记录前向图，逆序回放求导**——所谓"自动微分"，机械而精确。
 
-## 核心内容
+## 1.2 链式法则的两种形态
 
-**前向+反向两阶段**：
+**标量形态**：$L = L(f(g(x)))$ 时
 
-1. 前向：输入逐层过网络算出损失 L
-2. 反向：从 $\partial L/\partial L=1$ 开始，沿计算图**反向**逐节点算局部梯度，用链式法则相乘得到每个参数的梯度
+$$
+\frac{\partial L}{\partial x} = \frac{\partial L}{\partial f}\cdot\frac{\partial f}{\partial g}\cdot\frac{\partial g}{\partial x}.
+\tag{1.1}
+$$
 
-**计算图视角（工程脑必备）**：框架（PyTorch/TF）做的事——把你的前向代码记录成一张计算图，反向时自动按拓扑逆序执行求导。**自动微分的本质是"记录+回放"**，不是什么魔法。
+**向量/矩阵形态**：设某层映射 $\boldsymbol{z} = W\boldsymbol{a}$（$\boldsymbol{z}\in\mathbb{R}^{m},\ \boldsymbol{a}\in\mathbb{R}^{n},\ W\in\mathbb{R}^{m\times n}$），上游回传 $\boldsymbol{g}_{\boldsymbol{z}} = \tfrac{\partial L}{\partial\boldsymbol{z}}$，则
 
-**链式法则两种形态**：
+$$
+\frac{\partial L}{\partial W} = \boldsymbol{g}_{\boldsymbol{z}}\,\boldsymbol{a}^{\mathsf{T}}, \qquad \frac{\partial L}{\partial \boldsymbol{a}} = W^{\mathsf{T}}\boldsymbol{g}_{\boldsymbol{z}}.
+\tag{1.2}
+$$
 
-- 标量链式：$ \frac{\partial L}{\partial w_1} = \frac{\partial L}{\partial y}\cdot\frac{\partial y}{\partial w_1}$
-- 向量/矩阵版：雅可比矩阵连乘——**维度对齐**是手推时自查的抓手（写不出形状就是推错了）
+两式各有一个立刻可用的自查：**维度对齐**。$\partial L/\partial W$ 必须与 $W$ 同形（$m\times n$）——$\boldsymbol{g}_{\boldsymbol{z}}\,(m\times1)$ 乘 $\boldsymbol{a}^{\mathsf{T}}\ (1\times n)$ 恰为 $m\times n$ ✓；$\partial L/\partial\boldsymbol{a}$ 与 $\boldsymbol{a}$ 同形（$n$）——$W^{\mathsf{T}}\,(n\times m)$ 乘 $\boldsymbol{g}_{\boldsymbol{z}}\ (m\times1)$ 得 $n$ ✓。**白板推导时逐步标注 shape，写不出对齐的形状即推错**——这是比重新检查数学更快的排错器。一个便利记法：权重梯度是"输出梯度外积输入"、输入梯度是"权重转置乘输出梯度"——矩阵求导的绝大多数实务场景被这两句覆盖。
 
-**手推两层网络（面试白板高频）**：输入x → 隐层 $z_1=W_1x$，$a_1=\sigma(z_1)$ → 输出 $z_2=W_2a_1$ → 损失。反向时 $\frac{\partial L}{\partial W_1} $ 会包含 $\sigma'(z_1)$ 和 $W_2$ 的连乘——**梯度消失/爆炸的种子就埋在这里**，这是下一张卡的伏笔。
+## 1.3 两层网络的白板推导
 
-**为什么需要反向而不是数值求导**：数值差分对每个参数都要前向一次，参数上亿就是上亿次前向；反向传播一次反向就能拿全所有参数的梯度，代价是两次遍历——这是深度学习可行的根本前提。
+设两层网络（隐层激活 $\sigma$、输出层线性、平方损失、单样本）：
 
-## 面试怎么问
+$$
+\boldsymbol{h} = \sigma(W_1\boldsymbol{x}), \qquad \hat y = \boldsymbol{w}_2^{\mathsf{T}}\boldsymbol{h}, \qquad L = \tfrac12(y - \hat y)^2.
+\tag{1.3}
+$$
 
-- 反向传播的原理？→ 链式法则+计算图逆序，两句话说清
-- 为什么不用数值求导？→ 参数量决定代价，一次反向vs N次前向
-- 手推一个两层网络的梯度？→ 白板题，重点检查σ'连乘的位置
-- 自动微分和符号微分、数值微分的区别？→ 记录前向图后回放（自动）vs 公式整体化简（符号）vs 差分近似（数值）
+**反向逐层**（记 $\delta \equiv \tfrac{\partial L}{\partial\hat y} = \hat y - y$）：
 
-## 常见坑
+输出层到隐层：$\tfrac{\partial L}{\partial\boldsymbol{w}_2} = \delta\,\boldsymbol{h}$（式 (1.2) 第一式的一维特例）；$\tfrac{\partial L}{\partial\boldsymbol{h}} = \boldsymbol{w}_2\,\delta$。
 
-- 会说"链式法则"但写不出矩阵形式的维度——推的时候每步标注shape
-- 梯度挂了（NaN）只会重启，不会定位：挂点通常在反向路径里出现除零/log零/溢出的节点
+隐层到输入（经激活，链式乘 $\sigma'$）：记 $\boldsymbol{g}_h = \boldsymbol{w}_2\delta$（隐层输出的梯度），则隐层**净输入**的梯度
 
-## 延伸
+$$
+\boldsymbol{g}_{z_1} = \boldsymbol{g}_h \odot \sigma'(W_1\boldsymbol{x}),
+\tag{1.4}
+$$
 
-- 梯度回传路上的两大车祸：[梯度消失与爆炸](/vol2-algorithms/ch03-dl/03-gradient-vanish/)
-- 激活函数的导数特性直接决定回传质量：[下一张卡](/vol2-algorithms/ch03-dl/02-activation/)
+（$\odot$ 为逐元素乘——激活函数的雅可比是对角阵的书写方式），最后由式 (1.2)：$\tfrac{\partial L}{\partial W_1} = \boldsymbol{g}_{z_1}\boldsymbol{x}^{\mathsf{T}}$，$\tfrac{\partial L}{\partial\boldsymbol{x}} = W_1^{\mathsf{T}}\boldsymbol{g}_{z_1}$。
+
+**这五行就是全部深度学习梯度的原型**。更深的网络只是把"经激活乘导数、经线性乘转置"交替更多次。两个结构性观察埋在此处待后文收割：其一，式 (1.4) 中的 $\sigma'$ 与后续层的 $W^{\mathsf{T}}$ 将**连乘**——梯度消失/爆炸的种子（第 3 节）；其二，$\delta\boldsymbol{h}$、$\boldsymbol{g}_{z_1}\boldsymbol{x}^{\mathsf{T}}$ 都是**外积**——小批量下对外积取平均即批梯度，权重更新是"误差与激活的相关"，Hebbian 学习的古老回声。
+
+## 1.4 为什么不用数值微分
+
+对每个参数以中心差分 $\tfrac{L(w+\varepsilon) - L(w-\varepsilon)}{2\varepsilon}$ 估计梯度，实现十行、不依赖任何推导。**成本否决它**：百万参数意味着百万次前向（每次 $O(n)$ 层计算），而反向传播**一次反向**就得到全部参数的梯度——总代价约两次前向。这个"一次反向拿全梯度"的性质是深度学习可行的前提，值得知道其根源：链式法则把 $\tfrac{\partial L}{\partial\theta_j}$ 共享的中间量（各节点的输出梯度）全部复用——动态规划思想在求导上的实例化（习题 3 要求对比"逐参数差分"与"复用中间梯度的递推"的复杂度）。
+
+**梯度检查**（gradient check）是数值微分的正确用途而非替代：以双精度中心差分核对自动微分的少数随机参数（相对误差 $<10^{-7}$ 量级），是自实现算子时的标准单测。相对而非绝对误差（除以梯度范数）、避开 ReLU 零点、用 float64——三条实操纪律。
+
+## 1.5 自动微分的定位
+
+三种求导技术要分清：**数值微分**（差分近似，慢而稳，做检查）、**符号微分**（表达式整体化简再代值——公式膨胀）、**自动微分**（数值与符号的合体：对**原子运算**符号求导、对**具体数值**做计算）。框架的算子库（加减乘除、矩阵乘、激活、softmax……）各自带局部导数实现，任意图的组合求导即反向传播的机械执行。工程后果两条：**算子即边界**——自写 CUDA 算子必须同时写其 backward（局部梯度写错是自家事故的头号来源，梯度检查为此而设）；**非计算图操作会断链**——对张量做 `.numpy()` 再操作、原地修改，都会让 autograd 失去记录（PyTorch 的 detach/in-place 语义陷阱）。
+
+## 1.6 数值演算示例
+
+单样本两层网络手算全梯度：$W_1 = \begin{pmatrix}0.5 & -0.3\\ -0.2 & 0.4\end{pmatrix}$，$\boldsymbol{x}=(1,2)^{\mathsf{T}}$，$\boldsymbol{w}_2=(1,-1)^{\mathsf{T}}$，$y=1$，$\sigma=\mathrm{sigmoid}$。
+
+**前向**：净输入 $W_1\boldsymbol{x} = (0.5-0.6,\ -0.2+0.8)^{\mathsf{T}} = (-0.1,\ 0.6)^{\mathsf{T}}$；$\boldsymbol{h} = (\sigma(-0.1), \sigma(0.6))^{\mathsf{T}} \approx (0.475,\ 0.646)^{\mathsf{T}}$；$\hat y = 0.475 - 0.646 = -0.171$；$L = \tfrac12(1+0.171)^2 \approx 0.682$。
+
+**反向**：$\delta = \hat y - y = -1.171$。输出层：$\tfrac{\partial L}{\partial\boldsymbol{w}_2} = \delta\boldsymbol{h} \approx (-0.556,\ -0.756)^{\mathsf{T}}$；$\boldsymbol{g}_h = \boldsymbol{w}_2\delta = (1,-1)^{\mathsf{T}}\times(-1.171) = (-1.171,\ 1.171)^{\mathsf{T}}$。激活导数：$\sigma'(-0.1) \approx 0.475\times0.525 = 0.2494$；$\sigma'(0.6)\approx 0.646\times0.354 = 0.2287$。净输入梯度 $\boldsymbol{g}_{z_1} = (-1.171\times0.2494,\ 1.171\times0.2287)^{\mathsf{T}} \approx (-0.292,\ 0.268)^{\mathsf{T}}$。权重梯度（外积）：
+
+$$
+\frac{\partial L}{\partial W_1} = \boldsymbol{g}_{z_1}\boldsymbol{x}^{\mathsf{T}} = \begin{pmatrix}-0.292\times1 & -0.292\times2\\ 0.268\times1 & 0.268\times2\end{pmatrix} = \begin{pmatrix}-0.292 & -0.585\\ 0.268 & 0.536\end{pmatrix}.
+$$
+
+**梯度检查**（以 $W_{1,11}=0.5$ 为例，$\varepsilon=10^{-4}$）：$L(0.5+\varepsilon)$ 与 $L(0.5-\varepsilon)$ 前向各算一遍，中心差分应 $\approx -0.292$（float64 下吻合到 $10^{-8}$ 量级，习题 4 要求完整跑通）。
+
+## 1.7 小结
+
+反向传播 = 计算图记录 + 逆序链式回放；矩阵形态的两句口诀（输出梯度外积输入、权重转置乘输出梯度）加维度对齐自查，覆盖实务的绝大多数推导；一次反向取全梯度的效率来自中间梯度的复用（动态规划本质）。式 (1.4) 埋下的连乘种子在下一节发芽（激活函数导数的形态决定梯度命运），而更广的后果是：**整个深度学习的训练循环 = 前向（记图）+ 反向（取梯度）+ 优化器（用梯度）**——第三件套是第 5 节的主角。
+
+## 习题
+
+1. 推导式 (1.2)（从 $\boldsymbol{z}=W\boldsymbol{a}$ 的分量形式出发），并用两个具体 shape 验证维度对齐口诀。
+2. 将 §1.3 的两层网络扩展为带偏置 $\boldsymbol{b}_1, b_2$ 的版本，写出全部梯度的形状与表达式；说明偏置梯度为何是"该层输出梯度按样本维求和"。
+3. 论证"逐参数数值差分"与"复用中间梯度的逆序递推"的复杂度分别为 $O(P\cdot n_{\text{层}})$ 与 $O(n_{\text{层}})$（$P$ 为参数量），并说明这正是反向传播的动态规划结构。
+4. 用 float64 复现 §1.6 的手算与梯度检查（相对误差 $<10^{-7}$）；再故意把隐层激活导数算错为 $\sigma(1-\sigma)^2$，观察检查如何当场抓获。
+5. 说明 detach 与原地操作为何会"断链"；构造一个因 in-place 修改导致 autograd 报错或静默错误梯度的小例子及修正。
+6. 实践题：不使用框架的 autograd，纯 NumPy 实现该两层网络的训练循环（前向/反向/SGD），在小型二分类数据上训练至收敛，并与 PyTorch 版对齐梯度（全部参数的相对误差表）。
+
+## 参考文献
+
+1. Rumelhart, D., Hinton, G., Williams, R. Learning Representations by Back-propagating Errors. Nature, 1986.
+2. Baydin, A., et al. Automatic Differentiation in Machine Learning: a Survey. JMLR, 2018.
+3. Goodfellow, I., Bengio, Y., Courville, A. Deep Learning, §6.5（反向传播）. MIT Press, 2016.
+4. Paszke, A., et al. Automatic Differentiation in PyTorch. NeurIPS Workshop, 2017.
