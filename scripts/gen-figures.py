@@ -1031,4 +1031,115 @@ axes[1].legend(fontsize=9.5)
 fig.suptitle("图 3-14  学习率调度：爬坡、行走、收官", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT3}/lr-schedules.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：25+11 张插图 →", OUT, "+", OUT3)
+# ---------- 第5章插图（ch05-causal/assets） ----------
+OUT5 = os.path.join(os.path.dirname(__file__), "..", "src", "content", "docs",
+                    "vol2-algorithms", "ch05-causal", "assets")
+os.makedirs(OUT5, exist_ok=True)
+
+# 图5-1：辛普森悖论的分层逆转（真实构造）
+fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.2))
+groups = ["高活跃人群", "低活跃人群"]
+trt_rates = [0.90, 0.10]; ctl_rates = [0.80, 0.05]
+trt_n = [100, 1000]; ctl_n = [1000, 100]
+xpos5 = np.arange(2)
+axes[0].bar(xpos5 - 0.19, trt_rates, 0.36, color="tab:red", alpha=0.85, label="实验组")
+axes[0].bar(xpos5 + 0.19, ctl_rates, 0.36, color="tab:blue", alpha=0.85, label="对照组")
+for i in range(2):
+    axes[0].text(i - 0.19, trt_rates[i] + 0.02, f"{trt_rates[i]:.0%}\n(n={trt_n[i]})", ha="center", fontsize=9)
+    axes[0].text(i + 0.19, ctl_rates[i] + 0.02, f"{ctl_rates[i]:.0%}\n(n={ctl_n[i]})", ha="center", fontsize=9)
+axes[0].set_xticks(xpos5); axes[0].set_xticklabels(groups)
+axes[0].set_ylabel("转化率"); axes[0].set_ylim(0, 1.12)
+axes[0].set_title("(a) 分层看：两组都赢")
+axes[0].legend(loc="upper right", fontsize=10)
+overall_t = (0.9*100 + 0.1*1000) / 1100
+overall_c = (0.8*1000 + 0.05*100) / 1100
+axes[1].bar([0, 1], [overall_t, overall_c], 0.42, color=["tab:red", "tab:blue"], alpha=0.85)
+axes[1].text(0, overall_t + 0.02, f"{overall_t:.1%}", ha="center", fontsize=11)
+axes[1].text(1, overall_c + 0.02, f"{overall_c:.1%}", ha="center", fontsize=11)
+axes[1].set_xticks([0, 1]); axes[1].set_xticklabels(["实验组(汇总)", "对照组(汇总)"])
+axes[1].set_ylabel("转化率"); axes[1].set_ylim(0, 1.0)
+axes[1].set_title("(b) 汇总看：结论逆转")
+axes[1].annotate("结构差异：实验组 91% 是低活跃\n（天然转化低的人群占比高）", xy=(0, 0.5), xytext=(0.35, 0.72),
+                 fontsize=10, arrowprops=dict(arrowstyle="->", lw=1))
+fig.suptitle("图 5-1  辛普森悖论：同一份数据的两种结论", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT5}/simpson.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图5-2：混杂的 DAG 三型
+fig, axes = plt.subplots(1, 3, figsize=(11, 3.6))
+for ax, title, edges, nodes in [
+    (axes[0], "链：A→B→C\n（B 是中介）", [("A", "B"), ("B", "C")], {"A": (0.1, 0.5), "B": (0.5, 0.5), "C": (0.9, 0.5)}),
+    (axes[1], "叉：A←W→C\n（W 是混杂）", [("W", "A"), ("W", "C")], {"A": (0.12, 0.2), "W": (0.5, 0.75), "C": (0.88, 0.2)}),
+    (axes[2], "对撞：A→S←C\n（S 是碰撞）", [("A", "S"), ("C", "S")], {"A": (0.12, 0.8), "S": (0.5, 0.25), "C": (0.88, 0.8)}),
+]:
+    for (a, b) in edges:
+        xa, ya = nodes[a]; xb, yb = nodes[b]
+        ax.annotate("", xy=(xb, yb), xytext=(xa, ya), arrowprops=dict(arrowstyle="-|>", lw=2.2, color="tab:blue"))
+    for n_, (x_, y_) in nodes.items():
+        ax.scatter([x_], [y_], s=760, c="#eef3fb", edgecolors="tab:blue", lw=2, zorder=3)
+        ax.text(x_, y_, n_, ha="center", va="center", fontsize=13, zorder=4)
+    ax.set_title(title, fontsize=11)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+axes[1].text(0.5, 0.05, "控制 W：去偏（正确）", ha="center", fontsize=10, color="tab:green")
+axes[2].text(0.5, 0.02, "控制 S：造偏（对撞偏倚）", ha="center", fontsize=10, color="tab:red")
+axes[0].text(0.5, 0.1, "控制 B：拦走中介（拿不到总效应）", ha="center", fontsize=10, color="tab:red")
+fig.suptitle("图 5-2  因果图的三种基本结构：控制变量的对与错", y=1.04)
+fig.tight_layout(); fig.savefig(f"{OUT5}/dag-triads.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图5-3：样本量-MDE 曲线 + CUPED 方差缩减（真实模拟）
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.2))
+sigma2 = 1.0
+rel = np.linspace(0.01, 0.20, 200)
+n_abs = 16 / rel ** 2
+n_rel = 16 / rel ** 2 * 0.36   # CUPED ρ=0.8 → 方差降 64%
+axes[0].plot(rel * 100, n_abs, lw=2.3, label=r"普通 AB：$n \approx 16\sigma^2/\delta^2$")
+axes[0].plot(rel * 100, n_rel, lw=2.3, ls="--", label=r"CUPED（$\rho=0.8$，等效 $\rho^2$ 折减）")
+axes[0].set_yscale("log")
+axes[0].set_xlabel("最小可检测效应 MDE（相对基线 1.0 的 %）")
+axes[0].set_ylabel("每组所需样本数（对数轴）")
+axes[0].set_title("(a) MDE 减半 → 样本翻 4 倍")
+axes[0].legend(fontsize=9.5)
+rng53 = np.random.default_rng(3)
+N53 = 4000
+pre = rng53.normal(0, 1, N53)
+post = 0.8 * pre + rng53.normal(0, 0.6, N53)
+theta = np.cov(pre, post)[0, 1] / np.var(pre)
+y_cuped = post - theta * (pre - pre.mean())
+axes[1].hist(post, bins=60, alpha=0.6, color="tab:red", label=f"原始指标（方差 {np.var(post):.2f}）")
+axes[1].hist(y_cuped, bins=60, alpha=0.6, color="tab:blue", label=f"CUPED 后（方差 {np.var(y_cuped):.2f}）")
+axes[1].set_xlabel("指标取值"); axes[1].set_ylabel("频数")
+axes[1].set_title(f"(b) 真实模拟：方差缩减 {1 - np.var(y_cuped)/np.var(post):.0%}（$\\rho^2$ 的兑现）")
+axes[1].legend(fontsize=10)
+fig.suptitle("图 5-3  实验灵敏度的两台放大器：样本量公式与 CUPED", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT5}/power-cuped.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图5-4：DID 平行趋势 + 合成控制（真实模拟）
+rng54 = np.random.default_rng(11)
+T54 = 12
+trend = np.linspace(50, 62, T54) + rng54.normal(0, 0.8, T54)
+ctrl = trend + rng54.normal(0, 0.6, T54)
+treat = trend + 1.5 + np.concatenate([np.zeros(7), np.full(5, 4.0)]) + rng54.normal(0, 0.6, T54)
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.2))
+axes[0].plot(range(T54), ctrl, "o-", lw=2, label="对照组")
+axes[0].plot(range(T54), treat, "s-", lw=2, label="处理组")
+axes[0].axvline(6.5, ls=":", color="gray")
+axes[0].text(6.7, ctrl.min() + 1, "干预\n时刻", fontsize=10, color="gray")
+cf54 = treat[6] + (ctrl[7:] - ctrl[6])
+axes[0].plot(range(7, 12), cf54, "--", lw=2, color="tab:green", label="处理组的反事实（平行趋势外推）")
+axes[0].fill_between(range(7, 12), cf54, treat[7:], color="tab:green", alpha=0.2)
+axes[0].set_xlabel("时间（月）"); axes[0].set_ylabel("指标")
+axes[0].set_title("(a) DID：平行趋势与反事实缺口")
+axes[0].legend(fontsize=9.5)
+cities = [trend + rng54.normal(0, 1.0, T54) for _ in range(4)]
+w54 = np.array([0.3, -0.2, 0.6, 0.3]); w54 = w54 / w54.sum()
+synth = sum(w * c for w, c in zip(w54, cities)) + rng54.normal(0, 0.4, T54)
+axes[1].plot(range(7), treat[:7], "s-", lw=2, label="处理单元（某城市）")
+axes[1].plot(range(T54), synth, "^--", lw=2, color="tab:purple", label="合成对照（加权复制品）")
+axes[1].plot(range(T54), np.mean(cities, axis=0), ":", lw=1.4, color="gray", label="朴素对照均值")
+axes[1].axvline(6.5, ls=":", color="gray")
+axes[1].set_xlabel("时间（月）"); axes[1].set_ylabel("指标")
+axes[1].set_title("(b) 合成控制：前趋势贴合后分叉")
+axes[1].legend(fontsize=9.5)
+fig.suptitle("图 5-4  准实验的两件套：DID 与合成控制", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT5}/did-synth.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：25+11+4 张插图 →", OUT, "+", OUT3, "+", OUT5)
