@@ -250,4 +250,57 @@ ax.set_title("图 6-1  最大间隔分离：只有支持向量说了算")
 ax.legend(loc="lower right", fontsize=10)
 fig.tight_layout(); fig.savefig(f"{OUT}/svm-margin.svg"); plt.close(fig)
 
-print("生成完成：11 张插图 →", OUT)
+# ---------- 图7-1：三种不纯度度量曲线 ----------
+p7 = np.linspace(1e-4, 1 - 1e-4, 400)
+entropy = -(p7 * np.log2(p7) + (1 - p7) * np.log2(1 - p7))
+gini = 2 * p7 * (1 - p7)
+miscls = 2 * np.minimum(p7, 1 - p7)
+fig, ax = plt.subplots(figsize=(7.4, 4.6))
+ax.plot(p7, entropy, lw=2.2, label="信息熵 $H(p)$（对数底 2）")
+ax.plot(p7, gini, lw=2.2, ls="--", label="基尼 $\\sum_k p_k(1-p_k)=2p(1-p)$")
+ax.plot(p7, miscls, lw=1.8, ls=":", label="0-1 不纯度（不可优化）")
+ax.annotate("基尼 ≈ 熵的线性近似\n（$\\ln$ 在 $p=\\frac{1}{2}$ 处泰勒展开）", xy=(0.5, 0.5), xytext=(0.06, 0.82),
+            fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
+ax.set_xlabel("二分类正类概率 $p$")
+ax.set_ylabel("不纯度")
+ax.set_title("图 7-1  三种分裂准则的不纯度曲线：同构的钟形")
+ax.legend(loc="lower center")
+fig.tight_layout(); fig.savefig(f"{OUT}/impurity.svg"); plt.close(fig)
+
+# ---------- 图8-1：Bagging 方差缩减 + 真实模拟 ----------
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.3))
+Bs = np.arange(1, 101)
+for rho, c in [(0.1, "tab:green"), (0.3, "tab:blue"), (0.7, "tab:orange")]:
+    axes[0].plot(Bs, rho + (1 - rho) / Bs, lw=2, color=c, label=rf"$\rho={rho}$")
+axes[0].axhline(1.0, color="gray", ls=":", lw=1)
+axes[0].set_xlabel("基模型数 $B$")
+axes[0].set_ylabel("相对方差（以单模型方差为 1）")
+axes[0].set_title("(a) 平均的方差下界：相关度 $\\rho$ 封顶")
+axes[0].legend()
+# (b) 真实数据模拟：树深度不变，加模型
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import BaggingRegressor, GradientBoostingRegressor
+rng8 = np.random.default_rng(5)
+Xr = rng8.uniform(-3, 3, (300, 1))
+yr = np.sin(2 * Xr[:, 0]) + 0.35 * rng8.normal(size=300)
+Xt = np.sort(rng8.uniform(-3, 3, (1000, 1)), axis=0)
+yt = np.sin(2 * Xt[:, 0])
+errs_bag, errs_boost = [], []
+bgrid = list(range(1, 41))
+for B in bgrid:
+    bag = BaggingRegressor(DecisionTreeRegressor(max_depth=4), n_estimators=B, random_state=0).fit(Xr, yr)
+    errs_bag.append(((bag.predict(Xt) - yt) ** 2).mean())
+    boost = GradientBoostingRegressor(max_depth=2, n_estimators=B, learning_rate=0.3, random_state=0).fit(Xr, yr)
+    errs_boost.append(((boost.predict(Xt) - yt) ** 2).mean())
+single = ((DecisionTreeRegressor(max_depth=4, random_state=0).fit(Xr, yr).predict(Xt) - yt) ** 2).mean()
+axes[1].axhline(single, color="gray", ls="--", lw=1.4, label="单棵深树")
+axes[1].plot(bgrid, errs_bag, lw=2, label="Bagging（降方差：快速压低并走平）")
+axes[1].plot(bgrid, errs_boost, lw=2, ls="-.", label="Boosting（降偏差：持续缓降）")
+axes[1].set_xlabel("模型数 $B$ / 轮数")
+axes[1].set_ylabel("测试 MSE")
+axes[1].set_title("(b) 模拟：$y=\\sin(2x)+\\varepsilon$")
+axes[1].legend(fontsize=9.5)
+fig.suptitle("图 8-1  Bagging 与 Boosting 各治一种误差", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/bagging-boosting.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：13 张插图 →", OUT)
