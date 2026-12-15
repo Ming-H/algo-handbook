@@ -1282,4 +1282,133 @@ ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
 ax.set_title("图 5-14  营销四象限：增量视角的人群地图", fontsize=12)
 fig.tight_layout(); fig.savefig(f"{OUT5}/four-quadrant.svg"); plt.close(fig)
 
-print("生成完成：25+11+9 张插图 →", OUT, "+", OUT3, "+", OUT5)
+# ---------- 第6章插图（ch06-ads-rec/assets） ----------
+OUT6 = os.path.join(os.path.dirname(__file__), "..", "src", "content", "docs",
+                    "vol3-applications", "ch06-ads-rec", "assets")
+os.makedirs(OUT6, exist_ok=True)
+
+def mblock(ax, x, y, w, h, t, c="#eef3fb", fs=9):
+    ax.add_patch(plt.Rectangle((x, y), w, h, fc=c, ec="k", lw=1.1))
+    ax.text(x+w/2, y+h/2, t, ha="center", va="center", fontsize=fs)
+
+# 图6-1：四层漏斗
+fig, ax = plt.subplots(figsize=(9.6, 5.0))
+stages = [("广告库\n百万级", 0.0, "#fdeeea"), ("召回\n数百", 0.185, "#fff3e0"), ("粗排\n数十", 0.37, "#e8f5e9"), ("精排\n打分", 0.55, "#eef3fb"), ("重排\n展示", 0.73, "#f3e5f5")]
+widths = [0.16, 0.16, 0.16, 0.16, 0.16]
+for (t, x, c) in stages:
+    mblock(ax, x+0.015, 0.55, 0.13, 0.24, t, c, 9.5)
+for x in [0.145, 0.33, 0.515, 0.69]:
+    ax.annotate("", xy=(x+0.02, 0.67), xytext=(x, 0.67), arrowprops=dict(arrowstyle="->", lw=1.8, color="gray"))
+ax.text(0.5, 0.88, "候选规模：百万 → 数百 → 数十 → 最终展示", ha="center", fontsize=11)
+info = [("召回", "几十ms共享\n简单/可预计算"), ("粗排", "~10ms\n轻量、蒸馏精排"), ("精排", "主要预算\n全特征大模型"), ("重排", "剩余预算\n多样性/混排/频控")]
+for i, (t, d) in enumerate(info):
+    ax.text(0.185 + i*0.185, 0.38, t, ha="center", fontsize=10.5, fontweight="bold")
+    ax.text(0.185 + i*0.185, 0.14, d, ha="center", fontsize=9)
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.set_title("图 6-1  搜广推流水线：用精度换时间的四层漏斗")
+fig.tight_layout(); fig.savefig(f"{OUT6}/funnel.svg"); plt.close(fig)
+
+# 图6-2：广告产业链与计费
+fig, ax = plt.subplots(figsize=(9.8, 5.2))
+mblock(ax, 0.05, 0.7, 0.18, 0.18, "广告主\n(需求方)", "#fdeeea", 10)
+mblock(ax, 0.38, 0.7, 0.18, 0.18, "DSP\n需求方平台", "#fff3e0", 10)
+mblock(ax, 0.71, 0.7, 0.18, 0.18, "ADX\n广告交易所", "#e8f5e9", 10)
+mblock(ax, 0.71, 0.38, 0.18, 0.18, "SSP\n供给方平台", "#eef3fb", 10)
+mblock(ax, 0.71, 0.06, 0.18, 0.18, "媒体\n(App/网站)", "#f3e5f5", 10)
+mblock(ax, 0.38, 0.38, 0.18, 0.18, "DMP\n数据管理", "#fafafa", 10)
+ax.annotate("", xy=(0.38, 0.79), xytext=(0.23, 0.79), arrowprops=dict(arrowstyle="-|>", lw=2, color="tab:blue"))
+ax.annotate("", xy=(0.71, 0.79), xytext=(0.56, 0.79), arrowprops=dict(arrowstyle="-|>", lw=2, color="tab:blue"))
+ax.annotate("", xy=(0.79, 0.56), xytext=(0.79, 0.70), arrowprops=dict(arrowstyle="<|-|>", lw=2, color="tab:green"))
+ax.annotate("", xy=(0.79, 0.24), xytext=(0.79, 0.38), arrowprops=dict(arrowstyle="<|-|>", lw=2, color="tab:green"))
+ax.annotate("", xy=(0.56, 0.47), xytext=(0.71, 0.47), arrowprops=dict(arrowstyle="<|-", lw=1.6, color="gray", ls="--"))
+ax.text(0.295, 0.92, "出价/创意", ha="center", fontsize=9, color="tab:blue")
+ax.text(0.635, 0.92, "竞价请求/出价", ha="center", fontsize=9, color="tab:blue")
+ax.text(0.815, 0.63, "竞胜广告\n+eCPM", ha="left", fontsize=9, color="tab:green")
+ax.text(0.5, 0.05, "计费风险转移：CPT（广告主担）→ CPM → CPC → oCPX（平台与广告主共担）", ha="center", fontsize=10)
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.set_title("图 6-2  广告产业链：生态位与钱流")
+fig.tight_layout(); fig.savefig(f"{OUT6}/ecosystem.svg"); plt.close(fig)
+
+# 图6-6：双塔召回
+fig, ax = plt.subplots(figsize=(9.4, 5.2))
+mblock(ax, 0.06, 0.5, 0.17, 0.34, "用户塔\n(画像/行为\nembedding+MLP)", "#fdeeea", 9)
+mblock(ax, 0.06, 0.06, 0.17, 0.34, "物料塔\n(ID/内容\nembedding+MLP)", "#eef3fb", 9)
+mblock(ax, 0.38, 0.68, 0.14, 0.14, "$u$\n实时", "#fff3e0", 9)
+mblock(ax, 0.38, 0.08, 0.14, 0.14, "$v_j$\n离线批量", "#e8f5e9", 9)
+mblock(ax, 0.62, 0.38, 0.16, 0.2, "ANN 检索\n(Faiss/HNSW)", "#f3e5f5", 9)
+mblock(ax, 0.85, 0.38, 0.13, 0.2, "Top-K\n候选", "#fafafa", 9)
+ax.annotate("", xy=(0.38, 0.75), xytext=(0.23, 0.67), arrowprops=dict(arrowstyle="->", lw=1.8))
+ax.annotate("", xy=(0.38, 0.15), xytext=(0.23, 0.23), arrowprops=dict(arrowstyle="->", lw=1.8))
+ax.annotate("", xy=(0.62, 0.48), xytext=(0.52, 0.75), arrowprops=dict(arrowstyle="->", lw=1.8))
+ax.annotate("物料向量库\n（百万级，日更）", xy=(0.45, 0.03), fontsize=9.5, ha="center")
+ax.text(0.28, 0.91, "线上只算一次用户向量", fontsize=10, color="tab:red")
+ax.text(0.56, 0.15, "解耦 = 召回的速度约束", fontsize=10, color="tab:red", ha="center")
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.set_title("图 6-6  双塔召回：解耦换速度")
+fig.tight_layout(); fig.savefig(f"{OUT6}/two-tower.svg"); plt.close(fig)
+
+# 图6-7：负样本采样策略对比（真实模拟热度分布）
+rng67 = np.random.default_rng(14)
+rngz = np.random.default_rng(33); pop = rngz.zipf(1.4, 100000); pop = pop[pop < 200]
+bins676 = np.bincount(pop, minlength=200)
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.2))
+axes[0].bar(np.arange(20, 60), bins676[20:60] / bins676.sum(), color="tab:blue", alpha=0.8)
+axes[0].set_xlabel("物料热度（展示次数）"); axes[0].set_ylabel("占比")
+axes[0].set_title("(a) 曝光样本的热度偏差\n（被上层筛过，分布偏头部）")
+unif = np.random.default_rng(2).uniform(0, 200, 20000).astype(int)
+cnt_u = np.bincount(unif, minlength=200)
+axes[1].bar(np.arange(0, 200), cnt_u / cnt_u.sum(), color="tab:green", alpha=0.7, label="随机负采样（全库均匀）")
+axes[1].bar(np.arange(0, 200), np.minimum(bins676 / bins676.sum(), 0.06), color="tab:red", alpha=0.6, label="曝光未点击（偏热）")
+axes[1].set_xlabel("物料热度（展示次数）"); axes[1].set_ylabel("占比")
+axes[1].set_title("(b) 召回负例应来自全库而非曝光集")
+axes[1].legend(fontsize=9.5)
+fig.suptitle("图 6-7  负样本的分布匹配（真实模拟）", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT6}/negative-sampling.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图6-10：DIN target attention（示意）
+fig, ax = plt.subplots(figsize=(9.4, 4.8))
+hist_items = ["手机壳", "充电器", "连衣裙", "口红", "球鞋"]
+weights_ = [0.9, 0.8, 0.05, 0.04, 0.1]
+for i, (h, w_) in enumerate(zip(hist_items, weights_)):
+    y6 = 0.7 - i * 0.14
+    mblock(ax, 0.05, y6, 0.14, 0.1, h, "#eef3fb", 9)
+    ax.annotate("", xy=(0.42, 0.53), xytext=(0.19, y6 + 0.05),
+                arrowprops=dict(arrowstyle="->", lw=1 + w_ * 5, alpha=0.3 + w_ * 0.7, color="tab:red" if w_ > 0.3 else "gray"))
+    ax.text(0.21, y6 + 0.04, f"w={w_:.1f}", fontsize=8.5, color="tab:red" if w_ > 0.3 else "gray")
+mblock(ax, 0.05, -0.06, 0.14, 0.1, "候选：手机", "#fdeeea", 9)
+mblock(ax, 0.42, 0.44, 0.16, 0.18, "加权求和\n→ 兴趣向量\n（面向该候选）", "#e8f5e9", 9)
+ax.text(0.65, 0.5, "千物千面：候选换了，\n激活的历史就换了", fontsize=11, color="tab:red")
+ax.set_xlim(0, 0.95); ax.set_ylim(-0.15, 0.85); ax.axis("off")
+ax.set_title("图 6-10  DIN：候选物当 Query 对行为序列做注意力")
+fig.tight_layout(); fig.savefig(f"{OUT6}/din-attention.svg"); plt.close(fig)
+
+# 图6-11：多任务结构三代（shared-bottom / MMoE / PLE）
+fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.9))
+def tower(ax, x, label):
+    mblock(ax, x, 0.1, 0.12, 0.2, label, "#fdeeea", 8.5)
+for ax, title, mode in [(axes[0], "shared-bottom", "sb"), (axes[1], "MMoE", "moe"), (axes[2], "PLE", "ple")]:
+    if mode == "sb":
+        mblock(ax, 0.18, 0.62, 0.64, 0.24, "共享底层（全部任务）", "#eef3fb", 9)
+        tower(ax, 0.10, "CTR"); tower(ax, 0.44, "CVR")
+        ax.annotate("", xy=(0.16, 0.30), xytext=(0.40, 0.62), arrowprops=dict(arrowstyle="->", lw=1.5))
+        ax.annotate("", xy=(0.50, 0.30), xytext=(0.60, 0.62), arrowprops=dict(arrowstyle="->", lw=1.5))
+        ax.text(0.5, 0.0, "相关性低 → 负迁移/跷跷板", fontsize=9, ha="center", color="tab:red")
+    elif mode == "moe":
+        for i, x in enumerate([0.08, 0.30, 0.52, 0.74]):
+            mblock(ax, x, 0.58, 0.16, 0.24, f"专家{i+1}", "#e8f5e9", 8.5)
+        mblock(ax, 0.13, 0.34, 0.18, 0.12, "门控A", "#fff3e0", 8)
+        mblock(ax, 0.60, 0.34, 0.18, 0.12, "门控B", "#fff3e0", 8)
+        tower(ax, 0.13, "CTR"); tower(ax, 0.60, "CVR")
+        ax.text(0.5, 0.0, "每任务一个门：软路由选专家", fontsize=9, ha="center", color="tab:green")
+    else:
+        mblock(ax, 0.05, 0.58, 0.22, 0.24, "CTR专属\n专家", "#fdeeea", 8.5)
+        mblock(ax, 0.65, 0.58, 0.22, 0.24, "CVR专属\n专家", "#eef3fb", 8.5)
+        mblock(ax, 0.35, 0.58, 0.22, 0.24, "共享专家", "#e8f5e9", 8.5)
+        tower(ax, 0.10, "CTR"); tower(ax, 0.63, "CVR")
+        ax.text(0.5, 0.0, "独占+共享分家：边界可学", fontsize=9, ha="center", color="tab:purple")
+    ax.set_title(title, fontsize=11)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+fig.suptitle("图 6-11  多任务三代：从硬共享到专家分家", y=1.04)
+fig.tight_layout(); fig.savefig(f"{OUT6}/multitask-evo.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：25+11+9+6 张插图 →", OUT, "+", OUT3, "+", OUT5, "+", OUT6)
