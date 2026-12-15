@@ -1411,4 +1411,91 @@ for ax, title, mode in [(axes[0], "shared-bottom", "sb"), (axes[1], "MMoE", "moe
 fig.suptitle("图 6-11  多任务三代：从硬共享到专家分家", y=1.04)
 fig.tight_layout(); fig.savefig(f"{OUT6}/multitask-evo.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：25+11+9+6 张插图 →", OUT, "+", OUT3, "+", OUT5, "+", OUT6)
+# ---------- 第4章插图（ch04-llm/assets） ----------
+OUT4 = os.path.join(os.path.dirname(__file__), "..", "src", "content", "docs",
+                    "vol2-algorithms", "ch04-llm", "assets")
+os.makedirs(OUT4, exist_ok=True)
+
+# 图4-1：tokenizer 分词对比
+fig, ax = plt.subplots(figsize=(9.8, 3.8))
+examples = [
+    ("英文", "unbelievable", "['un', 'believ', 'able']  ← BPE 子词", "#eef3fb"),
+    ("中文", "深度学习框架", "['深度', '学习', '框架'] 或更碎的切分", "#e8f5e9"),
+    ("数字/emoji", "价格123.5元", "多段切分 + 字节兜底（BBPE）", "#fdeeea"),
+]
+for i, (lang, txt, tok, c) in enumerate(examples):
+    y4 = 0.72 - i * 0.28
+    mblock(ax, 0.03, y4, 0.12, 0.16, lang, c, 10)
+    ax.text(0.18, y4 + 0.08, f'"{txt}"', fontsize=11, va="center")
+    ax.text(0.45, y4 + 0.08, "→", fontsize=13, va="center")
+    ax.text(0.50, y4 + 0.08, tok, fontsize=9.5, va="center")
+ax.text(0.5, -0.02, "子词 = 频率合并的产物：高频词整存、低频词拆件、未见词由件拼装（无 OOV）", ha="center", fontsize=10)
+ax.set_xlim(0, 1); ax.set_ylim(-0.1, 0.95); ax.axis("off")
+ax.set_title("图 4-1  Tokenizer：模型看见的世界")
+fig.tight_layout(); fig.savefig(f"{OUT4}/tokenizer.svg"); plt.close(fig)
+
+# 图4-2：Bert vs GPT 预训练范式
+fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.0))
+ax = axes[0]
+for i, w in enumerate(["我", "爱", "[M]", "习"]):
+    c = "#fdeeea" if w == "[M]" else "#eef3fb"
+    mblock(ax, 0.06 + i * 0.2, 0.6, 0.16, 0.2, w, c, 11)
+ax.annotate("双向注意力：每个位置看全句\n→ 完形填空（MLM）", xy=(0.45, 0.55), xytext=(0.45, 0.2), ha="center", fontsize=10.5,
+            arrowprops=dict(arrowstyle="->", lw=1.4))
+ax.set_title("Bert：Encoder-only（理解）", fontsize=11)
+ax = axes[1]
+for i, w in enumerate(["我", "爱", "深", "习"]):
+    mblock(ax, 0.06 + i * 0.2, 0.6, 0.16, 0.2, w, "#e8f5e9", 11)
+    ax.text(0.14 + i * 0.2, 0.78, f"预测下一个", ha="center", fontsize=7)
+ax.annotate("因果 mask：只看左侧\n→ 接龙（CLM）", xy=(0.45, 0.55), xytext=(0.45, 0.2), ha="center", fontsize=10.5,
+            arrowprops=dict(arrowstyle="->", lw=1.4))
+ax.set_title("GPT：Decoder-only（生成）", fontsize=11)
+for ax in axes:
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+fig.suptitle("图 4-2  预训练两大范式：任务形态决定模型形态", y=1.04)
+fig.tight_layout(); fig.savefig(f"{OUT4}/bert-gpt.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图4-3：KV Cache 与 GQA
+fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.2))
+ax = axes[0]
+for t in range(6):
+    mblock(ax, 0.02 + t * 0.12, 0.72, 0.1, 0.14, f"t{t+1}", "#eef3fb", 8)
+    if t >= 2:
+        mblock(ax, 0.02 + t * 0.12, 0.5, 0.1, 0.12, "K·V", "#e8f5e9", 8)
+ax.annotate("缓存区：算过的 K/V 留存\n新 token 只算自己的一列", xy=(0.4, 0.44), xytext=(0.4, 0.12), ha="center", fontsize=10,
+            arrowprops=dict(arrowstyle="->", lw=1.4))
+ax.set_title("(a) KV Cache：增量计算", fontsize=11)
+ax = axes[1]
+for i in range(8):
+    mblock(ax, 0.08 + (i % 4) * 0.2, 0.62 - (i // 4) * 0.22, 0.14, 0.16, f"Q{i+1}", "#eef3fb", 8)
+for g, x in enumerate([0.15, 0.55]):
+    mblock(ax, x, 0.12, 0.2, 0.16, f"共享 KV 组 {g+1}", "#fdeeea", 8)
+    ax.annotate("", xy=(x + 0.1, 0.28), xytext=(x + 0.1, 0.42), arrowprops=dict(arrowstyle="-", lw=1.2, color="gray"))
+ax.text(0.5, -0.06, "GQA：4 个 Q 头共享 1 组 KV —— 显存 ÷4，精度近无损", ha="center", fontsize=10)
+ax.set_title("(b) GQA：分组共享", fontsize=11)
+for ax in axes:
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+fig.suptitle("图 4-3  推理的两大显存杠杆", y=1.04)
+fig.tight_layout(); fig.savefig(f"{OUT4}/kv-gqa.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图4-4：RLHF vs DPO
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+ax = axes[0]
+for i, (t, c) in enumerate([("SFT\n指令微调", "#eef3fb"), ("RM\n奖励模型", "#fff3e0"), ("PPO\n强化学习", "#fdeeea")]):
+    mblock(ax, 0.05 + i * 0.32, 0.55, 0.24, 0.3, t, c, 10)
+    if i < 2:
+        ax.annotate("", xy=(0.31 + i * 0.32, 0.70), xytext=(0.29 + i * 0.32, 0.70), arrowprops=dict(arrowstyle="->", lw=1.8))
+ax.text(0.5, 0.32, "4 个模型同时在显存：\n策略 + 参考 + RM + 价值函数", ha="center", fontsize=9.5, color="tab:red")
+ax.set_title("RLHF：三阶段流水线", fontsize=11)
+ax = axes[1]
+mblock(ax, 0.12, 0.5, 0.28, 0.3, "偏好数据\n(chosen, rejected)", "#e8f5e9", 9)
+mblock(ax, 0.58, 0.5, 0.3, 0.3, "直接优化策略\n（闭式损失）", "#eef3fb", 9)
+ax.annotate("", xy=(0.58, 0.65), xytext=(0.40, 0.65), arrowprops=dict(arrowstyle="->", lw=1.8))
+ax.text(0.5, 0.30, "数学等价的改写：\nRM+RL 两步压成一步 —— 只需 2 个模型", ha="center", fontsize=9.5, color="tab:green")
+ax.set_title("DPO：直接偏好优化", fontsize=11)
+for ax in axes:
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+fig.suptitle("图 4-4  对齐的两条工程路线", y=1.04)
+fig.tight_layout(); fig.savefig(f"{OUT4}/rlhf-dpo.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：25+11+9+6+4 张插图 →", OUT, "+", OUT3, "+", OUT5, "+", OUT6, "+", OUT4)

@@ -1,34 +1,34 @@
 ---
 title: 第4章 大模型原理
-description: 懂模型——Tokenizer、预训练、对齐、推理优化，Transformer之后的全部故事
+description: Transformer 之后的全部故事——原理五节（Tokenizer/预训练/Scaling/位置编码/长上下文）、对齐四节（SFT/LoRA/RLHF/DPO）、推理六节（解码/KV Cache/量化/蒸馏投机/评测/分布式）——懂模型
 ---
 
 # 第4章 大模型原理
 
-第3章止步于Transformer结构本身，这一章讲它之后的事。边界先划清：**本章讲"模型本身"（怎么训、怎么对齐、怎么跑得快），一切"用模型"的内容（Prompt/RAG/Agent）在第8章**。
+第 3 卷止步于 Transformer 结构；本卷讲它之后的全部故事。**边界先划清：本章讲"模型本身"（怎么训、怎么对齐、怎么跑得快），一切"用模型"的内容（Prompt/RAG/Agent）在第 8 章。**
 
-- **原理篇**：Tokenizer → 预训练范式 → Scaling Law与涌现 → 位置编码演化 → 长上下文。"模型是什么、为什么大就是强"
-- **对齐篇**：SFT → PEFT/LoRA → RLHF → DPO。从基座到能用的对话模型中间的全部工序
-- **推理篇**：解码策略 → KV Cache → 量化 → 蒸馏与投机解码 → 评测基准。部署侧的钱和速度都在这
+## 原理篇（§1–§5）
 
-## 面试怎么考
+**§1 Tokenizer**：BPE 频率合并、词表权衡、中文与数字的账——模型的输入边界。**§2 预训练范式**：MLM vs CLM 的路线之战、GPT 胜出的三条理由（数据无上限/任务即生成/ICL 涌现）。**§3 Scaling Law 与涌现**：Kaplan 与 Chinchilla 的配方之争、涌现的争议。**§4 位置编码演化**：正弦 → 可学习 → RoPE（现代标配）与外推技巧。**§5 长上下文**：$O(n^2)$ 之战——FlashAttention（IO 优化非近似）、稀疏/线性路线、lost in the middle。
 
-大模型方向的面试有个明显分水岭：应用岗考**对齐篇+推理篇**为主（怎么微调、怎么省显存、解码参数怎么调），算法岗才会深挖**原理篇**。按目标岗位分配精力：
+## 对齐篇（§6–§9）
 
-- 应用/FDE方向：LoRA、RLHF vs DPO、KV Cache、量化——四个必考
-- 算法方向：加考位置编码、Scaling Law、长上下文的复杂度账
+**§6 SFT**：指令微调教姿态（不教知识）、灾难性遗忘的三味药。**§7 LoRA/PEFT**：低秩旁路（$W_0 + BA$、B 零初始化）、QLoRA 的单卡微调。**§8 RLHF**：三阶段（SFT→RM→PPO）、KL 项防 reward hacking、四模型显存。**§9 DPO 与新路线**：闭式改写（等价非近似）、GRPO 砍 critic、RLVR 可验证奖励。
+
+## 推理篇（§10–§15）
+
+**§10 解码策略**：温度/top-k/top-p 的几何、beam vs 采样、T=0 仍随机的浮点原因。**§11 KV Cache**：只缓 K/V 的机制、显存公式与现场估算、GQA/MLA/PagedAttention。**§12 量化**：PTQ/QAT、GPTQ/AWQ、INT4 的体感。**§13 蒸馏与投机解码**：软标签的暗知识、验证式加速（分布不变保证）。**§14 评测基准**：PPL/MMLU 族、污染检测、LLM-as-judge 的三偏差。**§15 分布式训练**：DDP→ZeRO 三级→3D 并行（TP 机内/PP 跨机/DP 外层）、Adam 的 16 字节账。
+
+## 阅读方式与接口
+
+- **应用/FDE 岗**：对齐篇 + 推理篇四节（LoRA/RLHF-DPO/KV Cache/量化）为必考重点。
+- **算法岗**：加考原理篇（位置编码/Scaling/长上下文的复杂度账）。
+- **接口**：第 3 卷的 Transformer 是前置（QKV/多头/Pre-Norm）；Prompt/RAG/Agent 全在第 8 章；本卷的推理优化结论被第 8 卷"生产化"直接引用。
 
 ## 配套资源
 
 | 资源 | 用法 |
 |---|---|
-| wdndev/llm_interview_note | 结构最全的中文题库，按专题刷 |
-| MisterBooo/llm-interview-questions | 100题配SVG图解，适合建直觉 |
-| km1994/LLMs_interview_notes | 老牌题库，模型体系部分好 |
-| 论文 | GPT-2/3、LoRA、DPO、InstructGPT四篇读懂主线 |
-
-## 和其他章的接口
-
-- 第3章的Transformer卡是本章前置（QKV、多头、Pre-Norm）
-- 量化/蒸馏的朴素版在第3章效率卡，这里讲大模型特有的GPTQ/AWQ
-- 本章的SFT/LoRA结论会在第8章"落地篇"被引用（什么时候该微调、什么时候Prompt就够）
+| wdndev/llm_interview_note | 结构最全的中文题库 |
+| MisterBooo/llm-interview-questions | 100 题 + SVG 图解 |
+| GPT-2/3、LoRA、DPO、InstructGPT 四篇原文 | 主线的原始叙述 |
