@@ -33,10 +33,14 @@ Stacking 有一个必须遵守的纪律：**元特征必须来自交叉验证的
 Bagging 训练 $B$ 个成员后平均。方差缩减的核心结论：
 
 > **命题 8.1（相关模型的平均方差）** 设 $B$ 个基模型的预测为 $f_1,\dots,f_B$，各自方差 $\sigma^2$、两两相关系数 $\rho$（即 $\mathrm{Cov}(f_i,f_j)=\rho\sigma^2$），等权平均 $\bar f = \tfrac1B\sum_i f_i$。则
-> $$\mathrm{Var}(\bar f) = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2.$$
+> $$
+> \mathrm{Var}(\bar f) = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2.
+> $$
 >
 > **证明** 直接展开：
-> $$\mathrm{Var}(\bar f) = \frac{1}{B^2}\sum_{i}\sum_{j}\mathrm{Cov}(f_i, f_j) = \frac{1}{B^2}\Big[\sum_i \mathrm{Var}(f_i) + \sum_{i\ne j}\mathrm{Cov}(f_i,f_j)\Big] = \frac{1}{B^2}\big[B\sigma^2 + B(B-1)\rho\sigma^2\big],$$
+> $$
+> \mathrm{Var}(\bar f) = \frac{1}{B^2}\sum_{i}\sum_{j}\mathrm{Cov}(f_i, f_j) = \frac{1}{B^2}\Big[\sum_i \mathrm{Var}(f_i) + \sum_{i\ne j}\mathrm{Cov}(f_i,f_j)\Big] = \frac{1}{B^2}\big[B\sigma^2 + B(B-1)\rho\sigma^2\big],
+> $$
 > 整理即得。$\blacksquare$
 
 公式的两个读法（图 8-1(a) 可视化）：其一，**第二项随 $B$ 消失、第一项永存**——平均只能消灭"各成员独立的噪声"，成员间的共同误差（由 $\rho$ 度量）纹丝不动，这就是"多样性封顶"的定量表述；其二，降方差的前提是基模型方差大且相关低——**深树（高方差）+ 特征扰动（降 $\rho$）**正是随机森林的设计逻辑。偏差方面，平均不改变一阶偏差（各成员偏差的均值），故 Bagging 本质是**方差手术**。图 8-1(b) 用真实模拟印证：同一深树基学习器，Bagging 曲线在前几个成员内快速压低测试误差随即走平（方差耗尽），Boosting 曲线则长程缓降（每轮还在啃偏差）。

@@ -12,7 +12,9 @@ description: 最小二乘的三重视角——代数（正规方程的闭式解�
 ## 2.1 模型与最小二乘准则
 
 > **定义 2.1（线性回归模型）** 设 $\boldsymbol{x}\in\mathbb{R}^d$，线性回归假设
-> $$f(\boldsymbol{x}) = \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b, \qquad \boldsymbol{w}\in\mathbb{R}^d,\ b\in\mathbb{R}.$$
+> $$
+> f(\boldsymbol{x}) = \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b, \qquad \boldsymbol{w}\in\mathbb{R}^d,\ b\in\mathbb{R}.
+> $$
 
 这里"线性"指**关于参数线性**——特征可以是原始变量，也可以是任意固定的非线性变换（多项式基、对数变换等），只要参数以线性方式进入，本节全部结论都适用。这一自由度是线性模型用途广泛的根源之一。
 
@@ -44,7 +46,9 @@ $$
 式 (2.3) 即**正规方程**（normal equations）。它有显式的 Hessian $2\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X} \succeq 0$，目标为凸，驻点即全局极小。
 
 > **命题 2.1** 当且仅当 $\boldsymbol{X}$ 列满秩时，正规方程解唯一，且
-> $$\tilde{\boldsymbol{w}}^{*} = (\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})^{-1}\,\boldsymbol{X}^{\mathsf{T}}\,\boldsymbol{y}.$$
+> $$
+> \tilde{\boldsymbol{w}}^{*} = (\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})^{-1}\,\boldsymbol{X}^{\mathsf{T}}\,\boldsymbol{y}.
+> $$
 > 当 $\boldsymbol{X}$ 列降秩时，解集为仿射子空间，全体解给出相同的预测值 $\hat{\boldsymbol{y}}$。
 >
 > **证明** $\boldsymbol{X}$ 列满秩 $\iff$ $\mathrm{rank}(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}) = \mathrm{rank}(\boldsymbol{X}) = d+1$（经典秩恒等式），故 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 可逆，解唯一并如上。若列降秩，则 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 不可逆，但 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{y}$ 落在 $\boldsymbol{X}^{\mathsf{T}}$ 的列空间内，方程组相容、解存在但不唯一；任两解之差 $\boldsymbol{\delta}$ 满足 $\boldsymbol{X}\boldsymbol{\delta}=\boldsymbol{0}$，故预测 $\boldsymbol{X}\tilde{\boldsymbol{w}}$ 相同。$\blacksquare$

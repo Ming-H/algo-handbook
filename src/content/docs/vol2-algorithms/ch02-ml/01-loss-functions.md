@@ -71,7 +71,9 @@ ERM 是"训练误差最小"的形式化。它与统计学的极大似然估计�
 > **命题 1.2** 当模型为条件概率 $P(y\mid\boldsymbol{x};\theta)$、损失取负对数似然 $L(y, f) = -\ln P(y\mid\boldsymbol{x};\theta)$ 时，经验风险最小化等价于极大似然估计。
 >
 > **证明** 似然函数与对数似然分别为
-> $$L(\theta) = \prod_{i=1}^{N} P(y_i\mid \boldsymbol{x}_i;\theta), \qquad \ell(\theta) = \sum_{i=1}^{N} \ln P(y_i\mid\boldsymbol{x}_i;\theta).$$
+> $$
+> L(\theta) = \prod_{i=1}^{N} P(y_i\mid \boldsymbol{x}_i;\theta), \qquad \ell(\theta) = \sum_{i=1}^{N} \ln P(y_i\mid\boldsymbol{x}_i;\theta).
+> $$
 > 极大化 $\ell(\theta)$ 等价于极小化 $-\ell(\theta)/N = \frac{1}{N}\sum_i \big[-\ln P(y_i\mid\boldsymbol{x}_i;\theta)\big]$，而右端正是以负对数似然为损失的经验风险 $\hat R(\theta)$。$\blacksquare$
 
 这个命题把两条主线缝在一起：**似然路线选分布、损失路线定准则，本质是同一枚硬币**。回归中"高斯噪声 → MSE"、分类中"伯努利 → 交叉熵"，都是该命题的实例（分别在 §2、§3 演出）。

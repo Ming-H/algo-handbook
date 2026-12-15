@@ -23,7 +23,9 @@ $$
 ## 4.2 FM 模型
 
 > **定义 4.1（二阶 FM）** 为每个特征 $i$ 配 $k$ 维隐向量 $\boldsymbol{v}_i\in\mathbb{R}^{k}$，模型为
-> $$\hat y(\boldsymbol{x}) = w_0 + \sum_{i=1}^{n} w_i x_i + \sum_{i=1}^{n}\sum_{j=i+1}^{n} \langle \boldsymbol{v}_i, \boldsymbol{v}_j \rangle\, x_i x_j.$$
+> $$
+> \hat y(\boldsymbol{x}) = w_0 + \sum_{i=1}^{n} w_i x_i + \sum_{i=1}^{n}\sum_{j=i+1}^{n} \langle \boldsymbol{v}_i, \boldsymbol{v}_j \rangle\, x_i x_j.
+> $$
 
 交叉系数 $w_{ij}$ 被**内积** $\langle\boldsymbol{v}_i,\boldsymbol{v}_j\rangle$ 替代，参数量从 $\binom{n}{2}$ 降为 $nk$。这一替换同时治好两个病：参数可存可训；更重要的是**泛化**——特征 $i$ 只要在**任何**样本中出现，$\boldsymbol{v}_i$ 就获得更新，于是从未与 $j$ 共现的交叉 $(i,j)$ 也有非零的、由两边各自学得的内积估计（图 4-1(b) 的向量空间直觉：两个没打过照面的人，各自的朋友圈画像已经给出了相合度的估计）。图 4-1(a) 展示两种参数化在 $n$ 增长时的差距：平方曲线与线性曲线在对数坐标下持续发散。
 
@@ -36,13 +38,19 @@ $$
 按定义 4.1 直接计算二阶项需遍历所有特征对，代价 $O(kn^2)$。FM 之所以能工业落地，在于二阶项可以精确改写为线性复杂度。
 
 > **命题 4.1（FM 的线性时间等价形式）**
-> $$\sum_{i=1}^{n}\sum_{j=i+1}^{n} \langle \boldsymbol{v}_i, \boldsymbol{v}_j\rangle\, x_i x_j \;=\; \frac{1}{2}\sum_{f=1}^{k}\Big[\Big(\sum_{i=1}^{n} v_{i,f} x_i\Big)^{2} - \sum_{i=1}^{n} v_{i,f}^{2} x_i^{2}\Big],$$
+> $$
+> \sum_{i=1}^{n}\sum_{j=i+1}^{n} \langle \boldsymbol{v}_i, \boldsymbol{v}_j\rangle\, x_i x_j \;=\; \frac{1}{2}\sum_{f=1}^{k}\Big[\Big(\sum_{i=1}^{n} v_{i,f} x_i\Big)^{2} - \sum_{i=1}^{n} v_{i,f}^{2} x_i^{2}\Big],
+> $$
 > 计算代价 $O(kn)$。
 >
 > **证明** 对每个隐维度 $f$ 单独处理。先展开平方和：
-> $$\Big(\sum_i v_{i,f}x_i\Big)^2 = \sum_i\sum_j v_{i,f}v_{j,f}\,x_ix_j = \underbrace{\sum_{i} v_{i,f}^2 x_i^2}_{i=j\ \text{项}} + 2\underbrace{\sum_{i}\sum_{j>i} v_{i,f}v_{j,f}\,x_ix_j}_{i\ne j\ \text{项}}.$$
+> $$
+> \Big(\sum_i v_{i,f}x_i\Big)^2 = \sum_i\sum_j v_{i,f}v_{j,f}\,x_ix_j = \underbrace{\sum_{i} v_{i,f}^2 x_i^2}_{i=j\ \text{项}} + 2\underbrace{\sum_{i}\sum_{j>i} v_{i,f}v_{j,f}\,x_ix_j}_{i\ne j\ \text{项}}.
+> $$
 > 左端减去 $i=j$ 项后恰好是**全对交叉和的两倍**：
-> $$\Big(\sum_i v_{i,f}x_i\Big)^2 - \sum_i v_{i,f}^2 x_i^2 = 2\sum_i\sum_{j>i} v_{i,f}v_{j,f}\,x_ix_j.$$
+> $$
+> \Big(\sum_i v_{i,f}x_i\Big)^2 - \sum_i v_{i,f}^2 x_i^2 = 2\sum_i\sum_{j>i} v_{i,f}v_{j,f}\,x_ix_j.
+> $$
 > 对 $f$ 求和并除以 2，注意 $\sum_f v_{i,f}v_{j,f} = \langle\boldsymbol{v}_i,\boldsymbol{v}_j\rangle$，即得结论。平方项与求和项各自的计算代价为 $O(n)$，对 $f$ 共 $k$ 维，总计 $O(kn)$。$\blacksquare$
 
 这个"先求和再平方，减去平方再求和"的恒等式是 FM 论文中最核心的一步，值得逐行验证（习题 1）。再结合稀疏性——$\boldsymbol{x}$ 只有 $s$ 个非零元时实际代价 $O(ks)$，$s\ll n$——FM 的训练与推理均可毫秒级完成。
