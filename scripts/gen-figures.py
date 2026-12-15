@@ -1160,4 +1160,126 @@ ax.set_xlim(-1.6, 9.6); ax.set_ylim(-0.8, 3.4); ax.axis("off")
 ax.set_title("图 5-5  Switchback 轮换实验（城市 × 时间片）")
 fig.tight_layout(); fig.savefig(f"{OUT5}/switchback.svg"); plt.close(fig)
 
-print("生成完成：25+11+5 张插图 →", OUT, "+", OUT3, "+", OUT5)
+# 图5-7：PSM 匹配前后平衡性 + IPW 权重分布（真实模拟）
+from sklearn.linear_model import LogisticRegression
+rng57 = np.random.default_rng(19)
+n57 = 3000
+x57 = rng57.normal(size=(n57, 5))
+true_ps = 1/(1+np.exp(-(0.8*x57[:,0] + 0.5*x57[:,1] - 0.3)))
+w57 = (rng57.uniform(size=n57) < true_ps).astype(int)
+ps_hat = LogisticRegression().fit(x57, w57).predict_proba(x57)[:, 1]
+def smd(j, weights=None):
+    t, c = w57 == 1, w57 == 0
+    if weights is None:
+        mt, mc = x57[t, j].mean(), x57[c, j].mean()
+        st, sc = x57[t, j].std(), x57[c, j].std()
+    else:
+        wt, wc = weights[t], weights[c]
+        mt = (x57[t, j]*wt).sum()/wt.sum(); mc = (x57[c, j]*wc).sum()/wc.sum()
+        st = np.sqrt(((x57[t, j]-mt)**2*wt).sum()/wt.sum()); sc = np.sqrt(((x57[c, j]-mc)**2*wc).sum()/wc.sum())
+    return abs(mt-mc)/np.sqrt((st**2+sc**2)/2)
+# 最近邻匹配（简化版）
+idx_c = np.where(w57 == 0)[0]
+matched = []
+for i in np.where(w57 == 1)[0]:
+    j = idx_c[np.argmin(np.abs(ps_hat[idx_c] - ps_hat[i]))]
+    matched.append(j)
+x_t = x57[w57 == 1]; x_m = x57[matched]
+smd_raw = [abs(x_t[:, j].mean()-x_m[:, j].mean())/np.sqrt((x_t[:, j].var()+x_m[:, j].var())/2) for j in range(5)]
+smd_wt = [smd(j, weights=1/np.where(w57==1, ps_hat, 1-ps_hat)) for j in range(5)]
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.3))
+xpos57 = np.arange(5)
+axes[0].bar(xpos57 - 0.19, smd_raw, 0.36, color="tab:red", alpha=0.85, label="匹配前（裸对比）")
+axes[0].bar(xpos57 + 0.19, smd_wt, 0.36, color="tab:blue", alpha=0.85, label="IPW 加权后")
+axes[0].axhline(0.1, ls="--", color="gray")
+axes[0].text(4.4, 0.105, "SMD=0.1 线", fontsize=9, color="gray", ha="right")
+axes[0].set_xticks(xpos57); axes[0].set_xticklabels([f"$x_{j+1}$" for j in range(5)])
+axes[0].set_ylabel("标准化均值差 SMD")
+axes[0].set_title("(a) 协变量平衡：加权即配平")
+axes[0].legend(fontsize=10)
+axes[1].hist(ps_hat[w57==1], bins=60, color="tab:red", alpha=0.7, label="处理组 e(x)")
+axes[1].hist(ps_hat[w57==0], bins=60, color="tab:blue", alpha=0.7, label="对照组 e(x)")
+axes[1].set_xlabel("倾向得分 e(x)")
+axes[1].set_ylabel("人数")
+axes[1].set_title("(b) 共同支撑与极端权重风险")
+axes[1].legend(fontsize=10)
+fig.suptitle("图 5-7  PSM 与 IPW 的质检图", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT5}/psm-ipw.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图5-11：三学习器结构示意（S/T/X）
+fig, axes = plt.subplots(1, 3, figsize=(11, 3.8))
+def box(ax, x, y, w, h, t, c="#eef3fb"):
+    ax.add_patch(plt.Rectangle((x, y), w, h, fc=c, ec="k", lw=1.1))
+    ax.text(x+w/2, y+h/2, t, ha="center", va="center", fontsize=9)
+ax = axes[0]
+box(ax, 0.25, 0.62, 0.5, 0.3, "单一模型\n(输入含 W)", "#fdeeea")
+ax.annotate("翻 W 算两遍相减", xy=(0.5, 0.58), xytext=(0.5, 0.30), ha="center", fontsize=9.5,
+            arrowprops=dict(arrowstyle="->", lw=1.4))
+ax.set_title("S-learner：W 当特征", fontsize=11)
+ax = axes[1]
+box(ax, 0.05, 0.62, 0.4, 0.3, "模型 $\\mu_1$\n(处理组)", "#fdeeea")
+box(ax, 0.55, 0.62, 0.4, 0.3, "模型 $\\mu_0$\n(对照组)", "#eef3fb")
+ax.annotate("两预测相减", xy=(0.5, 0.55), xytext=(0.5, 0.28), ha="center", fontsize=9.5,
+            arrowprops=dict(arrowstyle="->", lw=1.4))
+ax.set_title("T-learner：双模型", fontsize=11)
+ax = axes[2]
+box(ax, 0.05, 0.72, 0.4, 0.24, "$\\mu_1$ 预测对照组\n→ 近似增量 D1", "#fdeeea")
+box(ax, 0.55, 0.72, 0.4, 0.24, "$\\mu_0$ 预测处理组\n→ 近似增量 D0", "#eef3fb")
+box(ax, 0.2, 0.36, 0.6, 0.22, "以 D 为标签再训两个增量模型\n$\\tau_1(x), \\tau_0(x)$", "#e8f5e9")
+ax.annotate("$e(x)$ 加权合成", xy=(0.5, 0.30), xytext=(0.5, 0.10), ha="center", fontsize=9.5,
+            arrowprops=dict(arrowstyle="->", lw=1.4))
+ax.set_title("X-learner：交叉反事实", fontsize=11)
+for ax in axes:
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+fig.suptitle("图 5-11  三种元学习器的乐高结构", y=1.03)
+fig.tight_layout(); fig.savefig(f"{OUT5}/meta-learners.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图5-13：uplift 曲线族（真实模拟）
+rng513 = np.random.default_rng(29)
+n513 = 5000
+cate = np.clip(rng513.beta(2, 3, n513) * 0.4 - 0.1, -0.1, 0.3)
+y1 = rng513.uniform(size=n513) < 0.1 + cate
+y0 = rng513.uniform(size=n513) < 0.1
+y_obs = np.where(rng513.uniform(size=n513) < 0.5, y1, y0)
+w513 = np.where(y_obs == y1, 1, 0)
+y_obs = np.where(w513 == 1, y1, y0).astype(float)
+score = cate + rng513.normal(0, 0.1, n513)   # 带噪声的排序分
+def uplift_curve(scores, y, w):
+    o = np.argsort(-scores)
+    ys, ws = y[o], w[o]
+    cum_y1, cum_w1 = np.cumsum(ys * ws), np.cumsum(ws)
+    cum_y0, cum_w0 = np.cumsum(ys * (1 - ws)), np.cumsum(1 - ws)
+    k = np.arange(1, len(y) + 1)
+    return (cum_y1 - cum_y1 * cum_w0 / np.maximum(cum_w0, 1) * 0 - cum_y0 * cum_w1 / np.maximum(cum_w0, 1)) / k
+curve_m = uplift_curve(score, y_obs, w513)
+curve_r = uplift_curve(rng513.normal(size=n513), y_obs, w513)
+curve_p = uplift_curve(cate, y_obs, w513)
+fig, ax = plt.subplots(figsize=(7.6, 4.5))
+k513 = np.arange(1, n513 + 1) / n513
+ax.plot(k513, np.clip(curve_m, -0.05, 0.3), lw=2.3, color="tab:blue", label="模型排序（带噪声）")
+ax.plot(k513, np.clip(curve_p, -0.05, 0.3), lw=2.0, ls="--", color="tab:green", label="完美排序（真 CATE）")
+ax.plot(k513, np.clip(curve_r, -0.05, 0.3), lw=1.6, ls=":", color="gray", label="随机排序（基线）")
+ax.axhline(0, color="gray", lw=0.7)
+ax.set_xlabel("按分数取前 k 比例的人群")
+ax.set_ylabel("累计增量（uplift）")
+ax.set_title("图 5-13  Uplift 曲线：头部拱起即模型价值（真实模拟）")
+ax.legend(fontsize=10)
+fig.tight_layout(); fig.savefig(f"{OUT5}/uplift-curves.svg"); plt.close(fig)
+
+# 图5-14：营销四象限
+fig, ax = plt.subplots(figsize=(7.8, 5.2))
+ax.axhline(0.5, color="gray", lw=1); ax.axvline(0.5, color="gray", lw=1)
+quads = [(0.25, 0.75, "营销敏感人群\n不发不买、发了才买\n→ 主战场（增量最大化）", "#e8f5e9"),
+         (0.75, 0.75, "自然转化人群\n发不发都买\n→ 不投（券是纯浪费）", "#fff3e0"),
+         (0.25, 0.25, "无动于衷人群\n发不发都不买\n→ 不投（投了也没用）", "#f5f5f5"),
+         (0.75, 0.25, "反作用人群\n不发买、发了反而不买\n→ 拉黑（投放负资产）", "#fdecea")]
+for x, y, t, c in quads:
+    ax.add_patch(plt.Rectangle((x-0.5, y-0.5), 0.5, 0.5, fc=c, ec="gray", lw=0.8))
+    ax.text(x, y, t, ha="center", va="center", fontsize=10.5)
+ax.text(0.5, 1.06, "干预后转化 →", ha="center", fontsize=11)
+ax.text(1.06, 0.5, "不干预转化 →", va="center", fontsize=11, rotation=270)
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+ax.set_title("图 5-14  营销四象限：增量视角的人群地图", fontsize=12)
+fig.tight_layout(); fig.savefig(f"{OUT5}/four-quadrant.svg"); plt.close(fig)
+
+print("生成完成：25+11+9 张插图 →", OUT, "+", OUT3, "+", OUT5)
