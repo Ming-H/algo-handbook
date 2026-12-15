@@ -175,4 +175,51 @@ ax.set_title("图 2-2  高斯噪声假设：$y = w^{T}x + b + \\varepsilon,\\ \\
 ax.legend(loc="upper left")
 fig.tight_layout(); fig.savefig(f"{OUT}/gauss-likelihood.svg"); plt.close(fig)
 
-print("生成完成：8 张插图 →", OUT)
+# ---------- 图4-1：Poly2 与 FM 的参数量对比 ----------
+n = np.logspace(2, 7, 60)          # 特征数 1e2 ~ 1e7
+k = 16
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2))
+axes[0].plot(n, n * (n - 1) / 2, lw=2.2, label=r"Poly2：$O(n^2)$ 显式交叉参数")
+axes[0].plot(n, n * k, lw=2.2, ls="--", label=rf"FM：$O(nk)$，$k={k}$")
+axes[0].set_xscale("log"); axes[0].set_yscale("log")
+axes[0].set_xlabel("特征数 $n$"); axes[0].set_ylabel("交叉项参数量")
+axes[0].set_title("(a) 参数量：平方级 vs 线性级")
+axes[0].legend()
+# (b) 隐向量空间：内积决定交叉系数
+rng4 = np.random.default_rng(3)
+v_a = np.array([0.9, 0.35]); v_b = np.array([0.8, 0.5]); v_c = np.array([-0.7, 0.4])
+axes[1].axhline(0, color="gray", lw=0.6); axes[1].axvline(0, color="gray", lw=0.6)
+for v, name in [(v_a, "$v_a$（啤酒）"), (v_b, "$v_b$（炸鸡）"), (v_c, "$v_c$（口红）")]:
+    axes[1].annotate("", xy=v, xytext=(0, 0), arrowprops=dict(arrowstyle="->", lw=2))
+    axes[1].text(v[0]*1.08+0.03, v[1]*1.08, name, fontsize=11)
+th = np.linspace(0, 2*np.pi, 100)
+axes[1].plot(0.75*np.cos(th), 0.75*np.sin(th), ls=":", color="gray", lw=1)
+axes[1].annotate(f"$\\langle v_a,v_b\\rangle\\approx{np.dot(v_a,v_b):.2f}$（大：互补）", xy=(0.35, 0.45), fontsize=10.5)
+axes[1].annotate(f"$\\langle v_a,v_c\\rangle\\approx{np.dot(v_a,v_c):.2f}$（小：无关）", xy=(-0.62, -0.32), fontsize=10.5)
+axes[1].set_xlim(-1, 1.15); axes[1].set_ylim(-0.55, 0.95)
+axes[1].set_title("(b) 隐向量内积 = 交叉系数")
+fig.suptitle("图 4-1  FM 的两个收益：参数量坍缩与隐向量泛化", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/fm-params.svg", bbox_inches="tight"); plt.close(fig)
+
+# ---------- 图5-1：kNN 决策边界随 k 变化 ----------
+rng5 = np.random.default_rng(42)
+nA = rng5.normal([1.2, 1.0], 0.75, (40, 2))
+nB = rng5.normal([-1.0, -1.2], 0.9, (40, 2))
+Xall = np.vstack([nA, nB]); yall = np.array([0]*40 + [1]*40)
+gx, gy = np.meshgrid(np.linspace(-4, 4, 220), np.linspace(-4, 4, 220))
+G = np.c_[gx.ravel(), gy.ravel()]
+def knn_pred(K):
+    d = ((G[:, None, :] - Xall[None, :, :]) ** 2).sum(-1)
+    idx = np.argsort(d, axis=1)[:, :K]
+    return (yall[idx].mean(1) > 0.5).astype(float).reshape(gx.shape)
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.4))
+for ax, K, ttl in [(axes[0], 1, "(a) 1-NN：边界碎、方差大"), (axes[1], 15, "(b) 15-NN：边界光滑、偏差增大")]:
+    ax.contourf(gx, gy, knn_pred(K), levels=1, colors=["#cfe3ff", "#ffd9d9"], alpha=0.8)
+    ax.contour(gx, gy, knn_pred(K), levels=[0.5], colors="k", linewidths=1.8)
+    ax.scatter(nA[:, 0], nA[:, 1], s=16, c="tab:blue", edgecolors="white", lw=0.4)
+    ax.scatter(nB[:, 0], nB[:, 1], s=16, c="tab:red", edgecolors="white", lw=0.4)
+    ax.set_title(ttl); ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$")
+fig.suptitle("图 5-1  k 近邻：k 是偏差与方差的旋钮", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/knn-k.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：10 张插图 →", OUT)
