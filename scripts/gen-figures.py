@@ -1142,4 +1142,22 @@ axes[1].legend(fontsize=9.5)
 fig.suptitle("图 5-4  准实验的两件套：DID 与合成控制", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT5}/did-synth.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：25+11+4 张插图 →", OUT, "+", OUT3, "+", OUT5)
+# 图5-5：switchback 轮换（示意）
+fig, ax = plt.subplots(figsize=(8.2, 3.6))
+cities = ["城市A", "城市B", "城市C"]
+hours = list(range(8))
+pattern = [[1, 0, 1, 0, 1, 0, 1, 0], [0, 1, 0, 1, 0, 1, 0, 1], [1, 0, 0, 1, 1, 0, 0, 1]]
+cmap_ = {1: "#f2b8b5", 0: "#b8d4f2"}
+for i, city in enumerate(cities):
+    for j, h in enumerate(hours):
+        ax.add_patch(plt.Rectangle((j, 2 - i), 0.96, 0.9, fc=cmap_[pattern[i][j]], ec="white", lw=1.5))
+    ax.text(-0.25, 2.55 - i, city, ha="right", va="center", fontsize=11)
+for j in hours:
+    ax.text(j + 0.48, 3.05, f"{8+j}", ha="center", fontsize=9)
+ax.text(0, -0.45, "同一时刻同一城市全员同策略（城市内无组间干扰）；城市间残余干扰靠轮换图案抵消", fontsize=10)
+ax.text(8.1, 1.5, "红=策略\n蓝=对照", fontsize=9.5, va="center")
+ax.set_xlim(-1.6, 9.6); ax.set_ylim(-0.8, 3.4); ax.axis("off")
+ax.set_title("图 5-5  Switchback 轮换实验（城市 × 时间片）")
+fig.tight_layout(); fig.savefig(f"{OUT5}/switchback.svg"); plt.close(fig)
+
+print("生成完成：25+11+5 张插图 →", OUT, "+", OUT3, "+", OUT5)
