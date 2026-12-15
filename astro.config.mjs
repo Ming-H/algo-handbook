@@ -11,7 +11,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: '算法手册',
-      description: '近十年算法工程师的知识体系——机器学习、深度学习、大模型、因果推断、搜广推、用户增长与Agent',
+      description: '近十年算法工程师的知识体系——机器学习、深度学习、大模型、因果推断、搜广推、用户增长与 Agent',
       locales: {
         root: { lang: 'zh-CN', label: '简体中文' },
       },
@@ -26,6 +26,12 @@ export default defineConfig({
       editLink: {
         baseUrl: 'https://github.com/Ming-H/algo-handbook/edit/main/src/content/docs',
       },
+      tableOfContents: {
+        minHeadingLevel: 2,
+        maxHeadingLevel: 3,
+      },
+      pagination: true,
+      lastUpdated: false,
       sidebar,
     }),
   ],
