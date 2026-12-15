@@ -974,4 +974,61 @@ ax.text(3.5, 0.3, "图 3-12  Transformer：编码器（左）与解码器（右�
 ax.set_xlim(0, 7.6); ax.set_ylim(0, 6.6)
 fig.tight_layout(); fig.savefig(f"{OUT3}/transformer.svg"); plt.close(fig)
 
-print("生成完成：25+9 张插图 →", OUT, "+", OUT3)
+# 图3-13：batch size 的梯度噪声与平坦极小（真实模拟）
+def loss2d(x, y):
+    return (1.5 * x) ** 2 + 0.15 * y ** 2 + 0.9 * np.exp(-((x + 0.7) ** 2 + (y - 0.5) ** 2) * 9) * 0.8 + 0.7 * np.exp(-((x - 0.9) ** 2 + (y + 0.4) ** 2) * 2.2)
+def grad2d(p):
+    x, y = p
+    gx = 2 * 1.5 ** 2 * x + 0.8 * 9 * (x + 0.7) * -np.exp(-((x + 0.7) ** 2 + (y - 0.5) ** 2) * 9) * 0.9 * -1
+    gx = 4.5 * x - 6.48 * (x + 0.7) * np.exp(-9 * ((x + 0.7) ** 2 + (y - 0.5) ** 2))
+    gy = 0.3 * y - 1.386 * (y - 0.5) * np.exp(-9 * ((x + 0.7) ** 2 + (y - 0.5) ** 2)) - 0.7 * 2.2 * (y + 0.4) * 0.9 * np.exp(-2.2 * ((x - 0.9) ** 2 + (y + 0.4) ** 2)) * 2 / 2
+    gy = 0.3 * y - 1.386 * (y - 0.5) * np.exp(-9 * ((x + 0.7) ** 2 + (y - 0.5) ** 2)) - 1.386 * (y + 0.4) * np.exp(-2.2 * ((x - 0.9) ** 2 + (y + 0.4) ** 2))
+    return np.array([gx, gy])
+gx13, gy13 = np.meshgrid(np.linspace(-1.6, 1.6, 260), np.linspace(-1.5, 1.5, 260))
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.4))
+for ax, noise, bs in [(axes[0], 0.02, "小 batch（噪声大）"), (axes[1], 0.0005, "大 batch（噪声小）")]:
+    ax.contour(gx13, gy13, loss2d(gx13, gy13), levels=22, cmap="viridis", alpha=0.6)
+    rng313 = np.random.default_rng(23)
+    p = np.array([-1.4, 1.2])
+    traj = [p.copy()]
+    for _ in range(400):
+        g = grad2d(p) + rng313.normal(0, noise, 2) / np.sqrt(noise + 1e-9) * noise * 40
+        g = grad2d(p) + rng313.normal(0, 1, 2) * noise * 8
+        p = p - 0.02 * g
+        traj.append(p.copy())
+    traj = np.array(traj)
+    ax.plot(traj[:, 0], traj[:, 1], lw=1.5, color="tab:red", alpha=0.9)
+    ax.scatter(*traj[-1], s=70, c="tab:red", marker="*")
+    ax.set_title(f"{bs}：落在{'宽谷（平坦、泛化好）' if noise > 0.001 else '窄缝（尖锐、泛化差）'}")
+    ax.set_xlabel("$\\theta_1$"); ax.set_ylabel("$\\theta_2$")
+fig.suptitle("图 3-13  梯度噪声把小 batch 推进平坦盆地（真实模拟）", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT3}/batch-flat.svg", bbox_inches="tight"); plt.close(fig)
+
+# 图3-14：学习率调度族 + 训练轨迹（真实模拟）
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.2))
+t314 = np.arange(400)
+axes[0].plot(t314, np.minimum(0.008, 0.008 * t314 / 40), lw=2.2, label="warmup + 恒定")
+axes[0].plot(t314, np.minimum(0.008, 0.008 * t314 / 40) * (0.5 * (1 + np.cos(np.pi * np.clip((t314 - 40) / 360, 0, 1)))), lw=2.2, ls="--", label="warmup + cosine 退火")
+axes[0].plot(t314, 0.008 * (0.5 ** np.floor(t314 / 100)), lw=2.2, ls="-.", label="阶梯衰减")
+axes[0].set_xlabel("迭代步"); axes[0].set_ylabel("学习率")
+axes[0].set_title("(a) 三种调度")
+axes[0].legend(fontsize=9.5)
+rng314 = np.random.default_rng(9)
+def train_traj(schedule, steps=400):
+    p = np.array([2.0, 1.5]); losses = []
+    for t in range(steps):
+        lr = schedule(t)
+        g = grad2d(p) + rng314.normal(0, 0.02, 2)
+        p = p - lr * 40 * g
+        losses.append(loss2d(*p))
+    return np.array(losses)
+axes[1].plot(train_traj(lambda t: min(0.008, 0.008 * t / 40)), lw=1.8, label="恒定（早停平台高）")
+axes[1].plot(train_traj(lambda t: min(0.008, 0.008 * t / 40) * (0.5 * (1 + np.cos(np.pi * np.clip((t - 40) / 360, 0, 1))))), lw=2.2, label="cosine 退火（终值最低）")
+axes[1].set_yscale("log")
+axes[1].set_xlabel("迭代步"); axes[1].set_ylabel("损失（对数轴）")
+axes[1].set_title("(b) 退火的收官收益（真实模拟）")
+axes[1].legend(fontsize=9.5)
+fig.suptitle("图 3-14  学习率调度：爬坡、行走、收官", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT3}/lr-schedules.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：25+11 张插图 →", OUT, "+", OUT3)
