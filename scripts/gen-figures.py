@@ -432,4 +432,54 @@ axes[1].legend()
 fig.suptitle("图 12-1  PCA：最近重构与最大可分的同一解", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/pca-projection.svg", bbox_inches="tight"); plt.close(fig)
 
-print("生成完成：17 张插图 →", OUT)
+# ---------- 图13-1：ROC 与 PR 在不平衡数据下的对照 ----------
+from sklearn.metrics import roc_curve, precision_recall_curve, auc as sk_auc
+rng13 = np.random.default_rng(21)
+n_pos, n_neg = 200, 5000
+s_pos = rng13.beta(5, 2, n_pos)
+s_neg = rng13.beta(2, 6, n_neg)
+scores = np.r_[s_pos, s_neg]
+labels = np.r_[np.ones(n_pos), np.zeros(n_neg)]
+fpr, tpr, _ = roc_curve(labels, scores)
+pre, rec, _ = precision_recall_curve(labels, scores)
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.4))
+axes[0].plot(fpr, tpr, lw=2.3, color="tab:blue", label=f"ROC（AUC={sk_auc(fpr, tpr):.3f}）")
+axes[0].plot([0, 1], [0, 1], ls=":", color="gray", label="随机线")
+axes[0].fill_between(fpr, tpr, 0, color="tab:blue", alpha=0.12)
+axes[0].set_xlabel("FPR = FP / (FP+TN)"); axes[0].set_ylabel("TPR = TP / (TP+FN)")
+axes[0].set_title("(a) ROC：1:25 不平衡下依然饱满")
+axes[0].legend(loc="lower right")
+axes[1].plot(rec, pre, lw=2.3, color="tab:red")
+base = n_pos / (n_pos + n_neg)
+axes[1].axhline(base, ls=":", color="gray", label=f"随机基线 = 正例率 {base:.3f}")
+axes[1].fill_between(rec, pre, base, color="tab:red", alpha=0.10)
+axes[1].set_xlabel("Recall = TP / (TP+FN)"); axes[1].set_ylabel("Precision = TP / (TP+FP)")
+axes[1].set_title("(b) PR：对少数类严苛得多的账")
+axes[1].legend(loc="upper right")
+fig.suptitle("图 13-1  同一组分数：ROC 稳、PR 敏（不平衡场景）", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/roc-pr.svg", bbox_inches="tight"); plt.close(fig)
+
+# ---------- 图14-1：AUC 的排序视角 ----------
+fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.3))
+bins = np.linspace(0, 1, 36)
+axes[0].hist(s_neg, bins=bins, color="tab:blue", alpha=0.65, label="负样本分数分布")
+axes[0].hist(s_pos, bins=bins, color="tab:red", alpha=0.65, label="正样本分数分布")
+for t, lbl in [(0.35, "低阈值：召回↑ 精确↓"), (0.8, "高阈值：精确↑ 召回↓")]:
+    axes[0].axvline(t, color="k", ls="--", lw=1.4)
+    axes[0].text(t + 0.01, axes[0].get_ylim()[1]*0.86, lbl, fontsize=9.5, rotation=90, va="top")
+axes[0].set_xlabel("模型打分"); axes[0].set_ylabel("样本数")
+axes[0].set_title("(a) 阈值在分数分布上滑动")
+axes[0].legend()
+for shift, c_, lw_ in [(3.0, "tab:gray", 1.6), (1.6, "tab:blue", 1.9), (0.4, "tab:green", 2.2)]:
+    sp = 1/(1+np.exp(-(rng13.normal(0,1,400)*shift)))
+    sn = 1/(1+np.exp(-(rng13.normal(0,1,400)*shift - 1.6)))
+    f2, t2, _ = roc_curve(np.r_[np.ones(400), np.zeros(400)], np.r_[sp, sn])
+    axes[1].plot(f2, t2, lw=lw_, color=c_, label=f"分离度={shift}")
+axes[1].plot([0, 1], [0, 1], ls=":", color="gray")
+axes[1].set_xlabel("FPR"); axes[1].set_ylabel("TPR")
+axes[1].set_title("(b) 分离度决定 ROC 拱高")
+axes[1].legend(loc="lower right", fontsize=10)
+fig.suptitle("图 14-1  AUC 的两种看法：阈值滑动与分布分离", y=1.02)
+fig.tight_layout(); fig.savefig(f"{OUT}/auc-ranking.svg", bbox_inches="tight"); plt.close(fig)
+
+print("生成完成：19 张插图 →", OUT)
