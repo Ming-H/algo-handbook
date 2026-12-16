@@ -31,9 +31,9 @@ const sidebar = VOLUMES.map((vol) => {
       .filter((f) => f.endsWith('.md') && f !== 'index.md')
       .sort();
 
-    // 章导读（index.md）本身作为该组第一项
+    // 章导读（index.md）本身作为该组第一项，标签改为"章导读"避免与组标题重复
     const items = [
-      { label: getTitle(path.join(chPath, 'index.md')), slug: `${vol.dir}/${ch}` },
+      { label: '章导读', slug: `${vol.dir}/${ch}` },
       ...files.map((f) => ({
         label: getTitle(path.join(chPath, f)),
         slug: `${vol.dir}/${ch}/${f.replace(/\.md$/, '')}`,

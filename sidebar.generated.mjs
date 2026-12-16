@@ -8,7 +8,7 @@ export const sidebar = [
         "collapsed": false,
         "items": [
           {
-            "label": "第1章 数据结构与算法",
+            "label": "章导读",
             "slug": "vol1-basics/ch01-dsa"
           },
           {
@@ -48,7 +48,7 @@ export const sidebar = [
             "slug": "vol1-basics/ch01-dsa/09-two-pointers"
           },
           {
-            "label": "DFS与BFS",
+            "label": "DFS 与 BFS",
             "slug": "vol1-basics/ch01-dsa/10-dfs-bfs"
           },
           {
@@ -72,15 +72,15 @@ export const sidebar = [
             "slug": "vol1-basics/ch01-dsa/15-distributions"
           },
           {
-            "label": "SQL手撕",
+            "label": "SQL 手撕",
             "slug": "vol1-basics/ch01-dsa/16-sql"
           },
           {
-            "label": "Hive调优",
+            "label": "Hive 调优",
             "slug": "vol1-basics/ch01-dsa/17-hive"
           },
           {
-            "label": "Spark性能优化",
+            "label": "Spark 性能优化",
             "slug": "vol1-basics/ch01-dsa/18-spark"
           }
         ]
@@ -95,7 +95,7 @@ export const sidebar = [
         "collapsed": false,
         "items": [
           {
-            "label": "第2章 机器学习",
+            "label": "章导读",
             "slug": "vol2-algorithms/ch02-ml"
           },
           {
@@ -147,7 +147,7 @@ export const sidebar = [
             "slug": "vol2-algorithms/ch02-ml/12-pca-em"
           },
           {
-            "label": "评估指标速查",
+            "label": "评估指标体系",
             "slug": "vol2-algorithms/ch02-ml/13-metrics"
           },
           {
@@ -185,7 +185,7 @@ export const sidebar = [
         "collapsed": false,
         "items": [
           {
-            "label": "第3章 深度学习",
+            "label": "章导读",
             "slug": "vol2-algorithms/ch03-dl"
           },
           {
@@ -263,7 +263,7 @@ export const sidebar = [
         "collapsed": false,
         "items": [
           {
-            "label": "第4章 大模型原理",
+            "label": "章导读",
             "slug": "vol2-algorithms/ch04-llm"
           },
           {
@@ -271,11 +271,11 @@ export const sidebar = [
             "slug": "vol2-algorithms/ch04-llm/01-tokenizer"
           },
           {
-            "label": "预训练范式：Bert与GPT分野",
+            "label": "预训练范式：Bert 与 GPT 分野",
             "slug": "vol2-algorithms/ch04-llm/02-pretraining"
           },
           {
-            "label": "Scaling Law与涌现",
+            "label": "Scaling Law 与涌现",
             "slug": "vol2-algorithms/ch04-llm/03-scaling-emergence"
           },
           {
@@ -287,11 +287,11 @@ export const sidebar = [
             "slug": "vol2-algorithms/ch04-llm/05-long-context"
           },
           {
-            "label": "SFT与指令微调",
+            "label": "SFT 与指令微调",
             "slug": "vol2-algorithms/ch04-llm/06-sft"
           },
           {
-            "label": "PEFT与LoRA",
+            "label": "PEFT 与 LoRA",
             "slug": "vol2-algorithms/ch04-llm/07-peft-lora"
           },
           {
@@ -299,7 +299,7 @@ export const sidebar = [
             "slug": "vol2-algorithms/ch04-llm/08-rlhf"
           },
           {
-            "label": "DPO与对齐新路线",
+            "label": "DPO 与对齐新路线",
             "slug": "vol2-algorithms/ch04-llm/09-dpo"
           },
           {
@@ -333,7 +333,7 @@ export const sidebar = [
         "collapsed": false,
         "items": [
           {
-            "label": "第5章 因果推断",
+            "label": "章导读",
             "slug": "vol2-algorithms/ch05-causal"
           },
           {
@@ -408,7 +408,7 @@ export const sidebar = [
         "collapsed": false,
         "items": [
           {
-            "label": "第6章 搜广推",
+            "label": "章导读",
             "slug": "vol3-applications/ch06-ads-rec"
           },
           {
@@ -468,15 +468,15 @@ export const sidebar = [
             "slug": "vol3-applications/ch06-ads-rec/14-auction-ecpm"
           },
           {
-            "label": "oCPC智能出价与成本控制",
+            "label": "oCPC 智能出价与成本控制",
             "slug": "vol3-applications/ch06-ads-rec/15-ocpc"
           },
           {
-            "label": "预算平滑pacing",
+            "label": "预算平滑 pacing",
             "slug": "vol3-applications/ch06-ads-rec/16-pacing"
           },
           {
-            "label": "RTA投放",
+            "label": "RTA 投放",
             "slug": "vol3-applications/ch06-ads-rec/17-rta"
           },
           {
@@ -500,7 +500,7 @@ export const sidebar = [
             "slug": "vol3-applications/ch06-ads-rec/22-online-learning"
           },
           {
-            "label": "冷启动与EE探索",
+            "label": "冷启动与 EE 探索",
             "slug": "vol3-applications/ch06-ads-rec/23-coldstart-ee"
           },
           {
@@ -508,7 +508,7 @@ export const sidebar = [
             "slug": "vol3-applications/ch06-ads-rec/24-offline-online"
           },
           {
-            "label": "广告AB实验",
+            "label": "广告 AB 实验",
             "slug": "vol3-applications/ch06-ads-rec/25-ads-ab"
           },
           {
@@ -522,7 +522,7 @@ export const sidebar = [
         "collapsed": false,
         "items": [
           {
-            "label": "第7章 用户增长",
+            "label": "章导读",
             "slug": "vol3-applications/ch07-growth"
           },
           {
@@ -530,7 +530,7 @@ export const sidebar = [
             "slug": "vol3-applications/ch07-growth/01-north-star"
           },
           {
-            "label": "增长模型：AARRR家族",
+            "label": "增长模型：AARRR 家族",
             "slug": "vol3-applications/ch07-growth/02-growth-models"
           },
           {
@@ -550,11 +550,11 @@ export const sidebar = [
             "slug": "vol3-applications/ch07-growth/06-onboarding"
           },
           {
-            "label": "补贴策略与ROI",
+            "label": "补贴策略与 ROI",
             "slug": "vol3-applications/ch07-growth/07-subsidy"
           },
           {
-            "label": "LTV建模",
+            "label": "LTV 建模",
             "slug": "vol3-applications/ch07-growth/08-ltv"
           },
           {
@@ -568,31 +568,31 @@ export const sidebar = [
         ]
       },
       {
-        "label": "第8章 LLM应用与Agent",
+        "label": "第8章 LLM 应用与 Agent",
         "collapsed": false,
         "items": [
           {
-            "label": "第8章 LLM应用与Agent",
+            "label": "章导读",
             "slug": "vol3-applications/ch08-agent"
           },
           {
-            "label": "Prompt工程",
+            "label": "Prompt 工程",
             "slug": "vol3-applications/ch08-agent/01-prompt-engineering"
           },
           {
-            "label": "RAG全链路",
+            "label": "RAG 全链路",
             "slug": "vol3-applications/ch08-agent/02-rag"
           },
           {
-            "label": "结构化输出与Function Calling",
+            "label": "结构化输出与 Function Calling",
             "slug": "vol3-applications/ch08-agent/03-function-calling"
           },
           {
-            "label": "MCP与工具生态",
+            "label": "MCP 与工具生态",
             "slug": "vol3-applications/ch08-agent/04-mcp"
           },
           {
-            "label": "Agent范式与ReAct",
+            "label": "Agent 范式与 ReAct",
             "slug": "vol3-applications/ch08-agent/05-agent-paradigm"
           },
           {
@@ -600,7 +600,7 @@ export const sidebar = [
             "slug": "vol3-applications/ch08-agent/06-planning-memory"
           },
           {
-            "label": "多Agent协作",
+            "label": "多 Agent 协作",
             "slug": "vol3-applications/ch08-agent/07-multi-agent"
           },
           {
@@ -612,7 +612,7 @@ export const sidebar = [
             "slug": "vol3-applications/ch08-agent/09-production"
           },
           {
-            "label": "案例复盘：三个生产级LLM系统",
+            "label": "案例复盘：三个生产级 LLM 系统",
             "slug": "vol3-applications/ch08-agent/10-case-studies"
           },
           {
@@ -620,7 +620,7 @@ export const sidebar = [
             "slug": "vol3-applications/ch08-agent/11-model-routing"
           },
           {
-            "label": "Agent工程师能力矩阵",
+            "label": "Agent 工程师能力矩阵",
             "slug": "vol3-applications/ch08-agent/12-career"
           }
         ]
