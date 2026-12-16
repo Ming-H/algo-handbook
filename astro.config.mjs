@@ -33,7 +33,7 @@ export default defineConfig({
       pagination: true,
       lastUpdated: false,
       components: {
-        Header: './src/components/TopNav.astro',
+        Header: './src/components/Header.astro',
       },
       sidebar,
     }),
