@@ -1,21 +1,22 @@
 ---
 // 顶部导航组件——替代左侧边栏，显示三卷八章的横向导航
+const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 const chapters = [
-  { vol: '卷一 · 地基', ch: '第1章 数据结构与算法', href: '/vol1-basics/ch01-dsa/', icon: 'terminal' },
-  { vol: '卷二 · 算法知识', ch: '第2章 机器学习', href: '/vol2-algorithms/ch02-ml/', icon: 'book' },
-  { vol: null, ch: '第3章 深度学习', href: '/vol2-algorithms/ch03-dl/', icon: null },
-  { vol: null, ch: '第4章 大模型原理', href: '/vol2-algorithms/ch04-llm/', icon: null },
-  { vol: null, ch: '第5章 因果推断', href: '/vol2-algorithms/ch05-causal/', icon: null },
-  { vol: '卷三 · 应用', ch: '第6章 搜广推', href: '/vol3-applications/ch06-ads-rec/', icon: null },
-  { vol: null, ch: '第7章 用户增长', href: '/vol3-applications/ch07-growth/', icon: null },
-  { vol: null, ch: '第8章 LLM应用与Agent', href: '/vol3-applications/ch08-agent/', icon: null },
+  { vol: '卷一 · 地基', ch: '第1章 数据结构与算法', href: `${BASE}vol1-basics/ch01-dsa/` },
+  { vol: '卷二 · 算法知识', ch: '第2章 机器学习', href: `${BASE}vol2-algorithms/ch02-ml/` },
+  { vol: null, ch: '第3章 深度学习', href: `${BASE}vol2-algorithms/ch03-dl/` },
+  { vol: null, ch: '第4章 大模型原理', href: `${BASE}vol2-algorithms/ch04-llm/` },
+  { vol: null, ch: '第5章 因果推断', href: `${BASE}vol2-algorithms/ch05-causal/` },
+  { vol: '卷三 · 应用', ch: '第6章 搜广推', href: `${BASE}vol3-applications/ch06-ads-rec/` },
+  { vol: null, ch: '第7章 用户增长', href: `${BASE}vol3-applications/ch07-growth/` },
+  { vol: null, ch: '第8章 LLM应用与Agent', href: `${BASE}vol3-applications/ch08-agent/` },
 ];
-const currentPath = Astro.url.pathname.replace('/algo-handbook', '');
+const currentPath = Astro.url.pathname;
 ---
 
 <nav class="top-nav" aria-label="主导航">
   <div class="top-nav-inner">
-    <a href="/algo-handbook/" class="top-nav-logo">
+    <a href={BASE} class="top-nav-logo">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
       </svg>
@@ -23,7 +24,7 @@ const currentPath = Astro.url.pathname.replace('/algo-handbook', '');
     </a>
     <div class="top-nav-links">
       {chapters.map((c) => {
-        const isActive = currentPath.startsWith(c.href.replace('/algo-handbook', ''));
+        const isActive = currentPath.startsWith(c.href);
         return (
           <a
             href={c.href}
