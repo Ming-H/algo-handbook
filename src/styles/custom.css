@@ -1,162 +1,135 @@
 @import 'katex/dist/katex.min.css';
 
 /* ============================================================
-   算法手册 · Notion/Craft 风格完全重构
+   算法手册 · 顶级知识站风格重构（参考 Linear / Stripe / Mintlify）
    ============================================================ */
 
 /* ---------- 色彩系统 ---------- */
 :root {
-  --sl-font: 'Inter', 'PingFang SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
-  --custom-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
-  --custom-text: #37352F;
-  --custom-text-secondary: #787774;
-  --custom-text-tertiary: #9B9A97;
-  --custom-bg: #FFFFFF;
-  --custom-bg-secondary: #F7F7F5;
-  --custom-bg-tertiary: #EFEFED;
-  --custom-border: #E9E9E7;
-  --custom-border-light: #F0F0EE;
-  --custom-accent: #2383E2;
-  --custom-accent-soft: #E8F0FE;
-  --custom-code-bg: #F7F7F5;
-  --custom-hover: #EFEFED;
+  --sl-font: 'Inter var', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Source Han Sans SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --custom-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Menlo', monospace;
+  --custom-text: #1a1a1e;
+  --custom-text-secondary: #6e6e73;
+  --custom-text-tertiary: #aeaeb2;
+  --custom-bg: #ffffff;
+  --custom-bg-secondary: #f5f5f7;
+  --custom-bg-tertiary: #ebebf0;
+  --custom-border: #e5e5ea;
+  --custom-border-light: #f0f0f2;
+  --custom-accent: #5E5CE6;
+  --custom-accent-hover: #7B79EA;
+  --custom-accent-soft: #F0EFFE;
+  --custom-code-bg: #f5f5f7;
+  --custom-hover: #f5f5f7;
+  --custom-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+  --custom-shadow-lg: 0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
 }
 
-/* 暗色模式 */
 [data-theme='dark'] {
-  --custom-text: #E9E9E7;
-  --custom-text-secondary: #9B9A97;
-  --custom-bg: #191919;
-  --custom-bg-secondary: #252525;
-  --custom-bg-tertiary: #2F2F2F;
-  --custom-border: #333333;
-  --custom-border-light: #2A2A2A;
-  --custom-accent: #529CCA;
-  --custom-accent-soft: #1D3348;
-  --custom-code-bg: #252525;
-  --custom-hover: #2F2F2F;
+  --custom-text: #e5e5e7;
+  --custom-text-secondary: #98989d;
+  --custom-text-tertiary: #636366;
+  --custom-bg: #0c0c0e;
+  --custom-bg-secondary: #1a1a1e;
+  --custom-bg-tertiary: #2a2a2e;
+  --custom-border: #2a2a2e;
+  --custom-border-light: #1e1e22;
+  --custom-accent: #7B79EA;
+  --custom-accent-hover: #9391F0;
+  --custom-accent-soft: #1E1D38;
+  --custom-code-bg: #1a1a1e;
+  --custom-hover: #1a1a1e;
+  --custom-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --custom-shadow-lg: 0 4px 12px rgba(0,0,0,0.4);
 }
 
-/* ---------- 全局重置 ---------- */
+/* ---------- 全局 ---------- */
 * {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
 }
 
 body {
   font-family: var(--sl-font) !important;
   color: var(--custom-text);
   background: var(--custom-bg);
-  letter-spacing: -0.005em;
-}
-
-/* ---------- 页头（Notion风：极简，去掉重色块） ---------- */
-header[data-header] {
-  background: transparent !important;
-  border-bottom: none;
-  backdrop-filter: none;
-  padding: 12px 0;
-}
-
-header[data-header] .site-title {
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--custom-text);
   letter-spacing: -0.01em;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
 }
 
-/* 搜索按钮 Notion 风 */
-header .search-form {
-  background: var(--custom-bg-secondary) !important;
-  border: 1px solid var(--custom-border) !important;
-  border-radius: 6px !important;
-  padding: 4px 10px !important;
-  font-size: 0.85rem !important;
-  color: var(--custom-text-secondary) !important;
-  transition: all 0.15s ease;
+::selection {
+  background: var(--custom-accent-soft);
+  color: var(--custom-accent);
 }
 
-header .search-form:hover {
-  background: var(--custom-bg-tertiary) !important;
-  border-color: var(--custom-text-tertiary) !important;
+/* ---------- 隐藏默认 header 和 sidebar，改用 TopNav ---------- */
+header[data-header],
+.site-title {
+  display: none !important;
 }
 
-/* ---------- 侧边栏（Notion风） ---------- */
 .sidebar {
-  background: var(--custom-bg) !important;
-  border-right: 1px solid var(--custom-border-light);
-  padding: 20px 8px 20px 0;
+  display: none !important;
 }
 
-/* 卷标题 */
-.sidebar .sidebar-group-label,
-.sidebar-group > summary {
-  font-weight: 600 !important;
-  font-size: 0.72rem !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
-  color: var(--custom-text-tertiary) !important;
-  padding: 0 12px;
-  margin: 24px 0 6px;
-}
-
-/* 第一组去掉上间距 */
-.sidebar .sidebar-group:first-child > summary,
-.sidebar .sidebar-group-label:first-child {
-  margin-top: 0;
-}
-
-/* 章组标题 */
-.sidebar details summary {
-  font-weight: 500 !important;
-  font-size: 0.88rem !important;
-  color: var(--custom-text) !important;
-  padding: 3px 12px;
-  border-radius: 4px;
-  letter-spacing: -0.005em;
-}
-
-.sidebar details summary:hover {
-  background: var(--custom-hover) !important;
-}
-
-/* 目录项 */
-.sidebar a {
-  font-size: 0.85rem !important;
-  color: var(--custom-text-secondary) !important;
-  padding: 3px 12px 3px 28px !important;
-  border-radius: 4px;
-  transition: background 0.1s ease, color 0.1s ease;
-  letter-spacing: -0.003em;
-}
-
-.sidebar a:hover {
-  background: var(--custom-hover) !important;
-  color: var(--custom-text) !important;
-}
-
-/* 当前页高亮 */
-.sidebar a[aria-current='page'],
-.sidebar .active {
-  background: var(--custom-bg-tertiary) !important;
-  color: var(--custom-text) !important;
-  font-weight: 500 !important;
-}
-
-/* ---------- 主内容区 ---------- */
+/* ---------- 布局：中宽内容 + 右侧 TOC ---------- */
 .main-pane {
-  background: var(--custom-bg);
-  padding: 40px 56px;
-  max-width: 780px;
+  max-width: 880px;
   margin: 0 auto;
+  padding: 48px 48px 80px;
+  width: 100%;
 }
 
-/* 正文 */
+/* 让右侧 TOC 正常显示 */
+.right-sidebar {
+  display: block !important;
+}
+
+.right-sidebar-panel {
+  border-left: 1px solid var(--custom-border-light);
+  padding-left: 24px;
+  padding-right: 16px;
+}
+
+.right-sidebar-panel .right-sidebar-panel-title {
+  font-size: 0.68rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em !important;
+  color: var(--custom-text-tertiary) !important;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.right-sidebar-panel a {
+  font-size: 0.8rem !important;
+  color: var(--custom-text-tertiary) !important;
+  padding: 2px 0;
+  display: block;
+  transition: color 0.1s ease;
+}
+
+.right-sidebar-panel a:hover {
+  color: var(--custom-text) !important;
+}
+
+.right-sidebar-panel a.active {
+  color: var(--custom-accent) !important;
+}
+
+/* ---------- 正文排版 ---------- */
 .main-pane .prose {
-  line-height: 1.85;
+  line-height: 1.8;
   font-size: 0.95rem;
   color: var(--custom-text);
-  letter-spacing: -0.003em;
+  letter-spacing: -0.005em;
+  max-width: 100%;
 }
 
 .main-pane .prose p {
@@ -164,22 +137,28 @@ header .search-form:hover {
   margin-bottom: 0.75em;
 }
 
-/* ---------- 标题系统（Notion风） ---------- */
-.main-pane h1 {
-  font-weight: 700;
-  font-size: 2.2rem;
-  letter-spacing: -0.03em;
+/* 强调 */
+.main-pane .prose strong {
+  font-weight: 600;
   color: var(--custom-text);
-  margin-bottom: 0.4em;
+}
+
+/* ---------- 标题系统 ---------- */
+.main-pane h1 {
+  font-weight: 750;
+  font-size: 2rem;
+  letter-spacing: -0.035em;
+  color: var(--custom-text);
+  margin-bottom: 0.3em;
   padding-bottom: 0;
   border-bottom: none;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .main-pane h2 {
   font-weight: 650;
-  font-size: 1.35rem;
-  letter-spacing: -0.02em;
+  font-size: 1.3rem;
+  letter-spacing: -0.025em;
   color: var(--custom-text);
   margin-top: 2.2em;
   margin-bottom: 0.6em;
@@ -190,8 +169,8 @@ header .search-form:hover {
 
 .main-pane h3 {
   font-weight: 600;
-  font-size: 1.1rem;
-  letter-spacing: -0.01em;
+  font-size: 1.05rem;
+  letter-spacing: -0.015em;
   color: var(--custom-text);
   margin-top: 1.8em;
   margin-bottom: 0.5em;
@@ -199,45 +178,48 @@ header .search-form:hover {
 
 .main-pane h4 {
   font-weight: 600;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   color: var(--custom-text);
   margin-top: 1.4em;
   margin-bottom: 0.4em;
 }
 
-/* ---------- 引用块（Notion callout 风） ---------- */
+/* ---------- 引用块 / Callout ---------- */
 .main-pane blockquote {
   border-left: 3px solid var(--custom-accent);
-  background: var(--custom-bg-secondary);
+  background: var(--custom-accent-soft);
   padding: 14px 18px;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 8px 8px 0;
   margin: 1.2em 0;
   color: var(--custom-text);
 }
 
 [data-theme='dark'] .main-pane blockquote {
-  background: var(--custom-bg-secondary);
+  background: var(--custom-accent-soft);
+  border-left-color: var(--custom-accent);
 }
 
-/* ---------- 表格（Notion 数据库风） ---------- */
+/* ---------- 表格 ---------- */
 .main-pane table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: 100%;
   margin: 1.5em 0;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   border: 1px solid var(--custom-border);
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
+  box-shadow: var(--custom-shadow);
 }
 
 .main-pane th {
   font-weight: 600;
   text-align: left;
-  padding: 8px 14px;
+  padding: 9px 14px;
   background: var(--custom-bg-secondary);
   border-bottom: 1px solid var(--custom-border);
   color: var(--custom-text);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   letter-spacing: -0.005em;
 }
 
@@ -245,6 +227,7 @@ header .search-form:hover {
   padding: 8px 14px;
   border-bottom: 1px solid var(--custom-border-light);
   color: var(--custom-text);
+  line-height: 1.55;
 }
 
 .main-pane tr:last-child td {
@@ -259,14 +242,15 @@ header .search-form:hover {
   background: var(--custom-bg-tertiary);
 }
 
-/* ---------- 代码块（Notion code 风） ---------- */
+/* ---------- 代码块 ---------- */
 .main-pane pre {
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 14px 18px;
-  font-size: 0.85em;
+  font-size: 0.84em;
   line-height: 1.65;
   border: 1px solid var(--custom-border);
   background: var(--custom-code-bg) !important;
+  box-shadow: var(--custom-shadow);
   overflow-x: auto;
 }
 
@@ -277,24 +261,24 @@ header .search-form:hover {
 /* 行内代码 */
 .main-pane :not(pre) > code {
   font-family: var(--custom-mono);
-  padding: 0.1em 0.35em;
-  border-radius: 3px;
-  font-size: 0.87em;
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  font-size: 0.86em;
   background: var(--custom-code-bg);
   border: 1px solid var(--custom-border-light);
-  color: #EB5757;
+  color: #C41E3A;
 }
 
 [data-theme='dark'] .main-pane :not(pre) > code {
-  color: #FF7369;
+  color: #FF6B6B;
 }
 
 /* ---------- 数学公式 ---------- */
 .katex-display {
-  margin: 1.3em 0;
+  margin: 1.4em 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.15em 0;
+  padding: 0.2em 0;
 }
 
 [data-theme='dark'] .katex {
@@ -303,66 +287,62 @@ header .search-form:hover {
 
 .katex-display .tag {
   margin-left: 1em;
-  opacity: 0.5;
-  font-size: 0.9em;
+  opacity: 0.4;
+  font-size: 0.85em;
 }
 
-[data-theme='dark'] .katex-display {
-  background: transparent;
-  border-radius: 0;
-}
-
-/* ---------- 图片（Notion 风） ---------- */
+/* ---------- 图片 ---------- */
 .main-pane img {
-  border-radius: 4px;
-  margin: 1.5em auto;
+  border-radius: 8px;
+  margin: 1.6em auto;
   max-width: 100%;
   height: auto;
+  box-shadow: var(--custom-shadow);
+  display: block;
+}
+
+/* ---------- 列表 ---------- */
+.main-pane .prose ul,
+.main-pane .prose ol {
+  padding-left: 1.4em;
+  margin-top: 0.6em;
+  margin-bottom: 0.6em;
+}
+
+.main-pane .prose li {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+  line-height: 1.75;
+}
+
+.main-pane .prose li::marker {
+  color: var(--custom-text-tertiary);
 }
 
 /* ---------- 上下篇导航 ---------- */
 .pagination-links a {
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid var(--custom-border) !important;
   transition: all 0.15s ease;
-  padding: 10px 16px;
+  padding: 12px 18px;
+  background: var(--custom-bg);
+  box-shadow: var(--custom-shadow);
 }
 
 .pagination-links a:hover {
   background: var(--custom-bg-secondary) !important;
   border-color: var(--custom-text-tertiary) !important;
-}
-
-/* ---------- 右侧 TOC（Notion outline 风） ---------- */
-.right-sidebar-panel {
-  border-left: none;
-  padding-left: 20px;
-}
-
-.right-sidebar-panel .right-sidebar-panel-title {
-  font-size: 0.72rem !important;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--custom-text-tertiary) !important;
-  font-weight: 600;
-}
-
-.right-sidebar-panel a {
-  font-size: 0.82rem !important;
-  color: var(--custom-text-tertiary) !important;
-}
-
-.right-sidebar-panel a:hover {
-  color: var(--custom-text) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--custom-shadow-lg);
 }
 
 /* ---------- 页面 Footer ---------- */
 footer {
   background: transparent !important;
-  border-top: none;
+  border-top: 1px solid var(--custom-border-light);
   color: var(--custom-text-tertiary);
   font-size: 0.8rem;
-  padding: 24px 56px;
+  padding: 20px 48px;
 }
 
 footer a {
@@ -371,28 +351,76 @@ footer a {
 
 /* ---------- 滚动条 ---------- */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D3D1CB;
+  background: #D1D1D6;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #AEACA6;
+  background: #AEAEB2;
 }
 
 [data-theme='dark'] ::-webkit-scrollbar-thumb {
-  background: #3A3A3A;
+  background: #3A3A3E;
 }
 
 /* ---------- 打印 ---------- */
 @media print {
-  .sidebar, header, .pagination-links, .right-sidebar-panel {
+  .sidebar, header, .pagination-links, .right-sidebar, .top-nav {
     display: none !important;
   }
   .main-pane { width: 100% !important; padding: 0 !important; }
+}
+
+/* ---------- 移动端优化 ---------- */
+@media (max-width: 768px) {
+  .main-pane {
+    padding: 24px 20px 60px;
+  }
+
+  .main-pane h1 {
+    font-size: 1.6rem;
+  }
+
+  .main-pane h2 {
+    font-size: 1.15rem;
+  }
+
+  .main-pane h3 {
+    font-size: 1rem;
+  }
+
+  .main-pane .prose {
+    font-size: 0.92rem;
+    line-height: 1.8;
+  }
+
+  .right-sidebar {
+    display: none !important;
+  }
+
+  .main-pane table {
+    font-size: 0.8rem;
+  }
+
+  .main-pane pre {
+    font-size: 0.8em;
+    padding: 12px 14px;
+  }
+
+  footer {
+    padding: 16px 20px;
+  }
+}
+
+/* ---------- 平板优化 ---------- */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .main-pane {
+    padding: 36px 32px 60px;
+  }
 }
