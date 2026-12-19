@@ -1,0 +1,120 @@
+/* ============================================================
+   交互演示样式 —— 移植自《算法图鉴》site.css 的步进演示 / 视角切换段
+   全部以 .demo 作用域；取色并轨站点 token；无 JS / 打印时优雅降级。
+   改这里 = 全站演示生效。演示私有的高亮写在各组件 SVG 的 class 里。
+   ============================================================ */
+
+/* ---------- 演示调色板（SVG 三色系 + 边线 + 标记），明暗两套 ---------- */
+.demo {
+  --d-a-bg: #e0f2f1; --d-a-ink: #00695c;    /* 青：离线 / 主路径 / Thought */
+  --d-b-bg: #e0f7fa; --d-b-ink: #00838f;    /* 蓝：在线 / 次路径 / Observation */
+  --d-c-bg: #fff3e0; --d-c-ink: #ef6c00;    /* 橙：结果 / 高亮 / Action */
+  --d-edge: #90a4ae; --d-mark: #2e7d32; --d-btn-ink: #ffffff;
+}
+[data-theme='dark'] .demo {
+  --d-a-bg: #1f3a36; --d-a-ink: #4db6ac;
+  --d-b-bg: #14333b; --d-b-ink: #4dd0e1;
+  --d-c-bg: #3a2e19; --d-c-ink: #ffb74d;
+  --d-edge: #546b76; --d-mark: #81c784; --d-btn-ink: #0b201d;
+}
+
+/* ---------- 容器 ---------- */
+.demo {
+  margin: 1.25rem 0;
+  padding: 8px 12px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-sub);
+}
+.demo:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+
+/* ---------- 优雅降级：控件 / 变量面板 / 解说条默认隐藏，引擎加 .on 后显示 ---------- */
+.demo .ctrl, .demo .vars, .demo .dnote { display: none; }
+.demo.on .ctrl { display: flex; }
+.demo.on .vars { display: grid; }
+.demo.on .dnote { display: block; }
+
+/* ---------- 控件条 ---------- */
+.demo .ctrl { align-items: center; gap: 10px; margin: 4px 0 6px; flex-wrap: wrap; }
+.demo .dlab { font-size: 11px; font-weight: 700; color: var(--sl-color-accent); letter-spacing: .06em; }
+.demo .dbtn {
+  font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--bg);
+  color: var(--text); border-radius: 5px; padding: 3px 10px; cursor: pointer;
+}
+.demo .dbtn:hover:not(:disabled) { border-color: var(--sl-color-accent); color: var(--sl-color-accent); }
+.demo .dbtn:disabled { opacity: .4; cursor: default; }
+.demo .dots { display: flex; gap: 7px; align-items: center; margin: 0 2px; }
+.demo .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint);
+  cursor: pointer; border: none; padding: 0; transition: .2s;
+}
+.demo .dot.on { background: var(--sl-color-accent); transform: scale(1.3); }
+
+/* ---------- 变量面板 ---------- */
+.demo .vars { grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 2px; }
+.demo .vars.c3 { grid-template-columns: repeat(3, 1fr); }
+.demo .vars .v {
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; background: var(--bg);
+  min-width: 0; transition: border-color .2s;
+}
+.demo .vars .v.changed { border-color: var(--sl-color-accent); }
+.demo .vars i { display: block; font-style: normal; font-size: 10.5px; color: var(--text-sub); font-family: var(--sl-font-mono); }
+.demo .vars b {
+  display: block; font-family: var(--sl-font-mono); font-size: 13px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.demo .vars .v.changed b { color: var(--sl-color-accent); }
+
+/* ---------- 解说条 ---------- */
+.demo .dnote { font-size: 12.5px; color: var(--text-sub); margin-top: 6px; min-height: 1.5em; }
+.demo .dnote b { color: var(--sl-color-accent); font-weight: 600; }
+
+/* ---------- SVG 画布：桌面铺满，窄屏横向滚动 ---------- */
+.demo .svgwrap { overflow-x: auto; }
+.demo .svgwrap svg { display: block; }
+@media screen and (min-width: 50rem) { .demo svg { min-width: 680px; } }
+
+/* ---------- SVG 配色类（三色系 + 边线 + 箭头 + 标注） ---------- */
+.demo svg text { font-family: var(--sl-font); }
+.demo .fa { fill: var(--d-a-bg); } .demo .sa { stroke: var(--d-a-ink); } .demo .ta { fill: var(--d-a-ink); }
+.demo .fb { fill: var(--d-b-bg); } .demo .sb { stroke: var(--d-b-ink); } .demo .tb { fill: var(--d-b-ink); }
+.demo .fc { fill: var(--d-c-bg); } .demo .sc { stroke: var(--d-c-ink); } .demo .tc { fill: var(--d-c-ink); }
+.demo .ed { stroke: var(--d-edge); fill: none; }
+.demo .ac { stroke: var(--sl-color-accent); fill: none; } .demo .acf { fill: var(--sl-color-accent); }
+.demo .cap { fill: var(--text-sub); } .demo .an { fill: var(--text-sub); }
+.demo .mk { stroke: var(--d-mark); fill: none; } .demo .mkt { fill: var(--d-mark); }
+
+/* ---------- 节点 / 单元格 / 边 的步进高亮 ---------- */
+g.node rect, g.node text, g.cell rect, g.cell text, g.tn circle, g.tn text, path.ed, g.row rect, g.row text { transition: opacity .25s, stroke-width .2s, fill .25s; }
+g.node.seen rect, g.tn.seen circle, g.row.seen rect { stroke-width: 2.2; }
+g.node.cur rect, g.tn.cur circle, g.row.cur rect { stroke-width: 2.8; filter: drop-shadow(0 0 5px rgba(0, 105, 92, .45)); }
+g.node.cur text, g.tn.visited text, g.row.cur text { font-weight: 700; }
+path.ed.lit { stroke: var(--sl-color-accent); stroke-width: 2; }
+g.cell.dim { opacity: .32; }
+g.cell.cur rect, g.cell.cur2 rect { fill: var(--sl-color-accent); stroke: var(--sl-color-accent); }
+g.cell.cur text, g.cell.cur2 text { fill: var(--d-btn-ink); font-weight: 700; }
+g.cell.seen2 rect { stroke-width: 2; }
+
+/* ---------- 视角透镜：JS 下聚焦一层、其余压暗；无 JS / 打印时全部可见 ---------- */
+.demo .lens { transition: opacity .35s; }
+.demo.on .lens:not(.show) { opacity: .22; }
+.demo.on .lens.show { opacity: 1; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 640px) {
+  .demo .vars, .demo .vars.c3 { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- 系统偏好：减少动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .demo * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- 打印：隐藏控件，图完整铺开，透镜全显 ---------- */
+@media print {
+  .demo { background: #fff; border-color: #ccc; }
+  .demo .ctrl, .demo .vars, .demo .dnote, .demo .dbtn, .demo .dot { display: none !important; }
+  .demo svg { min-width: 0 !important; }
+  .demo .svgwrap { overflow: visible; }
+  .demo.on .lens:not(.show) { opacity: 1; }
+}

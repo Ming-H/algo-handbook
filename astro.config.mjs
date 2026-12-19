@@ -23,7 +23,7 @@ export default defineConfig({
           href: 'https://github.com/Ming-H/algo-handbook',
         },
       ],
-      customCss: ['./src/styles/custom.css'],
+      customCss: ['./src/styles/custom.css', './src/styles/demos.css'],
       editLink: {
         baseUrl: 'https://github.com/Ming-H/algo-handbook/edit/main/src/content/docs',
       },
