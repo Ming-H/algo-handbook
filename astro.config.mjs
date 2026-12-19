@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -37,6 +38,8 @@ export default defineConfig({
       },
       sidebar,
     }),
+    // 必须排在 starlight() 之后：Starlight 内置的 astro-expressive-code 要求先于 mdx() 注册
+    mdx(),
   ],
   markdown: {
     processor: unified({
