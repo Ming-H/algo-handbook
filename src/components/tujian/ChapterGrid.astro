@@ -1,0 +1,34 @@
+---
+// 图鉴章节页的核心区：章节进度卡 + 知识点卡片网格（每节一卡：标题 + 一句话 + 进度条 + 已上线）
+import { getCollection } from 'astro:content';
+import { tree } from './nav.js';
+
+const { chapter } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const T = tree();
+const vol = T.find((v) => v.chapters.some((c) => c.slug.includes(`/${chapter}/`)));
+const ch = vol?.chapters.find((c) => c.slug.includes(`/${chapter}/`));
+if (!ch) throw new Error(`ChapterGrid: 找不到章 ${chapter}`);
+
+const docs = await getCollection('docs', ({ id }) => id.startsWith(ch.slug));
+const desc = new Map(docs.map((d) => [d.id.replace(/\.mdx?$/, ''), d.data.description || '']));
+// description 取第一句（到「——」或句号为止），控制在卡片可读长度
+const brief = (s) => { const t = s.split(/——|。/)[0] || s; return t.length > 64 ? t.slice(0, 63) + '…' : t; };
+const n = ch.sections.length;
+---
+<div class="cardrow">
+  <div class="ccard"><div class="cl">知识点</div><div class="cv">{n} / {n}</div><div class="cd">全部上线</div></div>
+  <div class="ccard"><div class="cl">所属</div><div class="cv" style="font-size:15px">{vol.label}</div><div class="cd">{ch.label}</div></div>
+  <div class="ccard"><div class="cl">阅读方式</div><div class="cv" style="font-size:15px">按序 →</div><div class="cd">读完一节用 ← / → 顺序翻页；面试前按下方「阅读方式」定向复习</div></div>
+</div>
+
+<h2>知识点</h2>
+<div class="chapgrid">
+  {ch.sections.map((s, i) => (
+    <a class="chapcard" href={`${base}/${s.slug}/`}>
+      <div class="ct"><span class="stdot"></span>{String(i + 1).padStart(2, '0')} {s.label}</div>
+      <div class="cd2">{brief(desc.get(s.slug) || '')}</div>
+      <div class="cmeta"><span class="pbar"><i style="width:100%"></i></span><span>知识页 · 已上线</span></div>
+    </a>
+  ))}
+</div>
