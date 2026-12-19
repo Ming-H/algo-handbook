@@ -65,7 +65,7 @@ function createPlayer(root, { steps, paint, labels, interval }) {
         const box = el && el.closest('[data-k]');
         if (box) box.classList.toggle('changed', v !== undefined && v !== null && v !== prevVars[key]);
       });
-      if (note) note.innerHTML = `${labels.stepLabel} ${cur + 1} / ${steps.length} · ${s.note}`;
+      if (note) note.innerHTML = `${labels.stepLabel} ${cur + 1} / ${steps.length} · ${steps[cur].note}`;
     } else {
       Object.keys(varEls).forEach((key) => {
         const el = varEls[key];

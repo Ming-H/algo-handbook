@@ -69,10 +69,10 @@
 .demo .dnote { font-size: 12.5px; color: var(--text-sub); margin-top: 6px; min-height: 1.5em; }
 .demo .dnote b { color: var(--sl-color-accent); font-weight: 600; }
 
-/* ---------- SVG 画布：桌面铺满，窄屏横向滚动 ---------- */
+/* ---------- SVG 画布：保持可读尺寸，窄屏在框内横向滚动（图鉴同款策略） ---------- */
 .demo .svgwrap { overflow-x: auto; }
 .demo .svgwrap svg { display: block; }
-@media screen and (min-width: 50rem) { .demo svg { min-width: 680px; } }
+@media screen { .demo svg { min-width: 680px; } }
 
 /* ---------- SVG 配色类（三色系 + 边线 + 箭头 + 标注） ---------- */
 .demo svg text { font-family: var(--sl-font); }
