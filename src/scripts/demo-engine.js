@@ -12,7 +12,7 @@
    paint(step | null, k)                    自定义 SVG 高亮；k = -1 表示复位
    ============================================================ */
 
-function createPlayer(root, { steps, paint, labels, interval }) {
+function createPlayer(root, { steps, paint, labels, interval, initial = -1 }) {
   const $ = (sel) => root.querySelector(sel);
   const prev = $('[data-prev]');
   const next = $('[data-next]');
@@ -109,7 +109,7 @@ function createPlayer(root, { steps, paint, labels, interval }) {
 
   // 系统偏好「减少动效」由 demos.css 关闭过渡；自动播放仍可用
   root.classList.add('on');                    // 反转降级：显示控件 / 启用透镜
-  if (prev) prev.disabled = true;
+  render(initial);                             // 步进：复位态；视角：直接聚焦第一视角（否则全暗）
 }
 
 /* 步进演示：按顺序逐个点亮 */
@@ -121,11 +121,12 @@ export function createStepper(root, opts = {}) {
   });
 }
 
-/* 视角切换：同一张图，多个透镜层轮流聚焦（无 JS / 打印时全部可见） */
+/* 视角切换：同一张图，多个透镜层轮流聚焦（无 JS / 打印时全部可见）；初始即聚焦第一视角 */
 export function createLens(root, opts = {}) {
   createPlayer(root, {
     interval: 2200,
     ...opts,
+    initial: 0,
     labels: { unit: '视角', stepLabel: '视角', play: '自动切换', pause: '暂停', ...(opts.labels || {}) },
   });
 }
