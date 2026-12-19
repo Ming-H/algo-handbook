@@ -1,0 +1,109 @@
+---
+// 图鉴首页：hero + 全站知识地图（三列 = 三卷，章标题节点 + 各节小卡片，全部一击可达——
+// 图鉴没有侧栏树，这张地图就是全站的主导航面）+ 三卷卡片 + 最近更新 + 从这里开始
+import { tree } from './nav.js';
+
+const T = tree();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const VOL_DESC = {
+  0: '数据结构与算法（含概率统计 / SQL 与大数据）。笔试手撕的弹药库——每节含模板、题面信号映射与可手算的数值演算。',
+  1: '机器学习、深度学习、大模型原理、因果推断。完整推导链 + 定义/命题/算法环境 + 55 张可复现插图。',
+  2: '搜广推、用户增长、LLM 应用与 Agent。真实模拟实验 + 三案例复盘 + 大小模型协同 + 方法选型决策图。',
+};
+
+// ── 地图布局：viewBox 920 宽，三列各 290 ──
+const COL_X = [15, 315, 615], COL_W = 290, PAD = 12, INNER = COL_W - PAD * 2;
+const CHIP_H = 18, CHIP_GAP_X = 4, CHIP_GAP_Y = 3, CH_H = 24, CH_GAP = 9, TOP = 80;
+const CHIP_W = (INNER - CHIP_GAP_X) / 2;
+const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+const cols = T.map((vol, vi) => {
+  const rows = [];
+  let y = TOP;
+  for (const ch of vol.chapters) {
+    rows.push({ kind: 'ch', y, href: `${base}/${ch.slug}`, label: `${ch.label} · ${ch.sections.length} 节`, short: ch.short });
+    y += CH_H + CHIP_GAP_Y;
+    for (let i = 0; i < ch.sections.length; i += 2) {
+      const pair = ch.sections.slice(i, i + 2).map((s, j) => ({
+        x: COL_X[vi] + PAD + j * (CHIP_W + CHIP_GAP_X), href: `${base}/${s.slug}/`, label: s.label,
+      }));
+      rows.push({ kind: 'chips', y, items: pair });
+      y += CHIP_H + CHIP_GAP_Y;
+    }
+    y += CH_GAP - CHIP_GAP_Y;
+  }
+  return { vol, x: COL_X[vi], rows, bottom: y };
+});
+const H = Math.max(...cols.map((c) => c.bottom)) + 14;
+const total = T.reduce((s, v) => s + v.chapters.reduce((a, c) => a + c.sections.length, 0), 0);
+---
+
+<div class="hero">
+  <div class="sname">算法手册</div>
+  <div class="slogan">近十年算法工程师的知识体系 · 把散落的知识，连成一张能走的图</div>
+  <div class="domains">
+    <b>Ⅰ 地基基础</b>（数据结构与算法）· <b>Ⅱ 算法知识</b>（ML / DL / 大模型 / 因果）· <b>Ⅲ 应用与经验</b>（搜广推 / 增长 / Agent）
+  </div>
+  <div class="pillrow">
+    <a class="pill" href={`${base}/${T[0].chapters[0].slug}`}>从第一卷开始</a>
+    <a class="pill" href={`${base}/${T[1].chapters[0].slug}`}>机器学习</a>
+    <a class="pill" href={`${base}/${T[1].chapters[2].slug}`}>大模型原理</a>
+    <a class="pill" href={`${base}/${T[2].chapters[0].slug}`}>搜广推</a>
+    <a class="pill" href={`${base}/${T[2].chapters[2].slug}`}>LLM 与 Agent</a>
+    <a class="pill" href={`${base}/about/`}>关于本站</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <h2>全站知识地图</h2>
+  <p class="sub">三卷八章 {total} 节全部上线——<b>地图即导航</b>：章标题进章导读，小卡片直达任意一节。右上角可全文搜索。</p>
+
+  <div class="fig">
+    <div class="svgwrap">
+      <svg viewBox={`0 0 920 ${H}`} width="100%" role="img" style="min-width:760px" aria-label="算法手册全站知识地图：三卷八章">
+        <title>算法手册全站知识地图：三卷八章 {total} 节</title>
+        {cols.map((c, vi) => (
+          <>
+            <rect x={c.x} y="18" width={COL_W} height={H - 36} rx="10" class="mapcol"/>
+            <text x={c.x + 18} y="44" class="mapcolh">{c.vol.roman} · {c.vol.short}</text>
+            <text x={c.x + 18} y="62" class="mapsub">{c.vol.chapters.length} 章 · {c.vol.chapters.reduce((a, ch) => a + ch.sections.length, 0)} 节</text>
+            {c.rows.map((row) => (
+              row.kind === 'ch' ? (
+                <a href={row.href} class="mapnode ch"><rect x={c.x + PAD} y={row.y} width={INNER} height={CH_H} rx="5"/><text x={c.x + PAD + 10} y={row.y + 16}>{row.label}</text></a>
+              ) : (
+                <>
+                {row.items.map((it) => (
+                  <a href={it.href} class="mapnode chip"><title>{it.label}</title><rect x={it.x} y={row.y} width={CHIP_W} height={CHIP_H} rx="4"/><text x={it.x + 7} y={row.y + 12.5}>{trunc(it.label, 13)}</text></a>
+                ))}
+                </>
+              )
+            ))}
+          </>
+        ))}
+      </svg>
+    </div>
+    <p class="sub" style="padding:2px 4px 6px">■ <span style="color:var(--accent);font-weight:600">章标题 = 章导读</span>（学习路径 + 全部小节）· ▢ <span style="color:var(--ink)">小卡片 = 直达该节</span> · ← / → 键顺序翻页</p>
+  </div>
+
+  <h2>三卷结构</h2>
+  <div class="partrow">
+    {T.map((vol, vi) => (
+      <a class="partcard" href={`${base}/${vol.chapters[0].slug}`}>
+        <div class="pn2">{vol.roman} · {vol.label.replace(/^第[一二三]卷\s*·\s*/, '')}</div>
+        <div class="pt">{vol.short}</div>
+        <div class="pd2">{VOL_DESC[vi]}</div>
+        <div class="pm"><b>{vol.chapters.reduce((a, c) => a + c.sections.length, 0)}</b> 节 / {vol.chapters.length} 章</div>
+      </a>
+    ))}
+  </div>
+
+  <h2>最近更新</h2>
+  <ul class="news">
+    <li><span class="nd">1219</span><span>全站换皮：完整采用《算法图鉴》设计语言——单栏、面包屑导航、知识地图即导航、图鉴排版与明暗双模</span></li>
+    <li><span class="nd">1219</span><span>第 8 章上线 5 个交互演示：RAG 流水线、FC 循环、ReAct 轨迹、大小模型四模式、多 Agent 四拓扑（步进 / 视角切换）</span></li>
+    <li><span class="nd">1215</span><span>全书八章 131 节教科书化重写完成：完整推导 + 公式编号 + 数值演算 + 习题 + 参考文献，55 张可复现插图</span></li>
+  </ul>
+
+  <h2>从这里开始</h2>
+  <div class="tip"><b>第一次来：</b>从 <a href={`${base}/${T[0].chapters[0].slug}`}>第一卷 · 章导读</a> 进，按地图顺序读。<b>面试前：</b>按各章导读的「阅读方式」定向复习，第 1 章的「高频手撕题清单」考前一夜过一遍。<b>日常查概念：</b>右上角全文搜索直达任意一节；读到底用 ← / → 顺序翻页。</div>
+</div>
