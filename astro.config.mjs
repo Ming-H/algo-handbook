@@ -4,7 +4,7 @@ import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { sidebar } from './sidebar.generated.mjs';
+import { sidebar } from './src/sidebar.generated.mjs';
 
 export default defineConfig({
   site: 'https://ming-h.github.io',
@@ -33,8 +33,14 @@ export default defineConfig({
       },
       pagination: true,
       lastUpdated: false,
+      // 骨架整体换成《算法图鉴》结构：单栏 + 面包屑导航 + .hd 页头 + .pn/.ft 页脚
       components: {
-        Header: './src/components/Header.astro',
+        PageFrame: './src/components/tujian/PageFrame.astro',
+        TwoColumnContent: './src/components/tujian/TwoColumnContent.astro',
+        ContentPanel: './src/components/tujian/ContentPanel.astro',
+        PageTitle: './src/components/tujian/PageTitle.astro',
+        Footer: './src/components/tujian/Footer.astro',
+        ThemeProvider: './src/components/tujian/ThemeProvider.astro',
       },
       sidebar,
     }),

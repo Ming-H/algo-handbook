@@ -121,6 +121,7 @@ p{margin:6px 0;}
 .tip b{color:var(--accent);}
 .key{background:var(--warn-bg); border-radius:6px; padding:8px 12px; margin:8px 0; font-size:13px; border-left:3px solid var(--warn);}
 code{font-family:var(--sl-font-mono); font-size:.86em; background:var(--code-bg); color:var(--code-ink); padding:1px 5px; border-radius:3px;}
+pre code, .expressive-code code{background:none; color:inherit; padding:0; border-radius:0; font-size:inherit;}   /* 块内代码不套行内样式 */
 .mono{background:var(--mono-bg); border-radius:8px; padding:12px 14px; margin:8px 0; overflow-x:auto; position:relative;}
 .mono::before{content:attr(data-lang); position:absolute; top:7px; left:11px; font-size:11px;
   color:#78909c; font-family:var(--sl-font-mono); letter-spacing:.05em;}
@@ -227,7 +228,7 @@ footer.sl-flex{margin:0; padding:0;}
 .sl-markdown-content{font-size:15px; line-height:1.8; color:var(--ink); letter-spacing:-0.002em; max-width:100%;}
 .sl-markdown-content > :first-child{margin-top:0;}
 .sl-markdown-content h2{font-size:16px; margin:2em 0 .5em; scroll-margin-top:64px;}
-.sl-markdown-content h2 .anchor-link{display:none;}
+.sl-markdown-content h2 .anchor-link, .sl-markdown-content .sl-anchor-link{display:none;}   /* 图鉴不做标题锚点浮标 */
 .sl-markdown-content h3{font-size:15px; margin:1.5em 0 .4em;}
 .sl-markdown-content h4{font-size:14px; margin:1.2em 0 .3em; color:var(--hd-ink);}
 .sl-markdown-content h2 + :is(ul, ol), .sl-markdown-content h3 + :is(ul, ol){margin-top:.3em;}
@@ -263,25 +264,27 @@ footer.sl-flex{margin:0; padding:0;}
 .starlight-aside__content p{margin:.2em 0; display:inline;}
 .starlight-aside__content p + p{display:block; margin-top:.4em;}
 
-/* Expressive Code → 图鉴 .mono 暗色块(复制按钮沿用其自带) */
+/* Expressive Code → 图鉴 .mono 暗色块。其主题变量定义在 ec.css 的 :root 上（layered），
+   在 .expressive-code 元素级覆盖即可压过继承值；复制按钮沿用其自带。 */
 .expressive-code{
-  --ec-Bg:var(--mono-bg); --ec-Fg:var(--mono-ink); --ec-brd:var(--mono-bg);
-  --ec-selBg:rgba(255,255,255,.16); --ec-tmBg:var(--mono-bg); --ec-tmBrd:var(--mono-bg);
-  --ec-codeFont:var(--sl-font-mono); --ec-uiFont:var(--sl-font-mono); --ec-lgFont:var(--sl-font-mono);
-  margin:8px 0; font-size:12.5px; border-radius:8px; overflow:hidden;}
-.expressive-code .frame{box-shadow:none; border:none; border-radius:8px; padding:12px 14px; background:var(--mono-bg);}
-.expressive-code .frame::before, .expressive-code .frame::after{display:none;}
-.expressive-code .header{background:var(--mono-bg); border-bottom:none; padding:0 0 6px; margin:0;
-  font-family:var(--sl-font-mono); font-size:11px; color:#78909c; letter-spacing:.05em; position:static; min-height:0;}
-.expressive-code .header .title, .expressive-code .header .label{color:#78909c; font-size:11px;}
-.expressive-code pre{background:none; margin:0; padding:0; font-size:12.5px; line-height:1.55; color:var(--mono-ink);}
-.expressive-code .ec-line{padding:0;}
-.expressive-code .copy{font-family:var(--sl-font-mono); font-size:11px; color:#90a4ae; background:none;
-  border:1px solid #455a64; border-radius:4px; padding:1px 9px; opacity:0; transition:opacity .15s;}
-.expressive-code:hover .copy{opacity:1;}
-.expressive-code .copy:hover{color:var(--mono-ink); border-color:#90a4ae;}
-.expressive-code .copy:not(button){display:none;}
-.expressive-code .code{text-align:left;}
+  --ec-codeBg:var(--mono-bg); --ec-codeFg:var(--mono-ink); --ec-codeFontFml:var(--sl-font-mono); --ec-codeFontSize:12.5px;
+  --ec-codeSelBg:rgba(255,255,255,.16); --ec-uiSelBg:rgba(255,255,255,.16);
+  --ec-frm-edBg:var(--mono-bg); --ec-frm-trmBg:var(--mono-bg); --ec-frm-frameBoxShdCssVal:none;
+  --ec-frm-BrdWd:0px; --ec-frm-BrdCol:var(--mono-bg); --ec-frm-Rds:8px;
+  --ec-frm-PadBlk:12px; --ec-frm-PadInl:14px;
+  --ec-frm-trmTtbFg:#78909c; --ec-frm-trmIcon:#78909c; --ec-frm-trmTtbDotsFg:#78909c;
+  --ec-frm-inlBtnFg:#90a4ae; --ec-frm-inlBtnBrd:#455a64; --ec-frm-inlBtnBg:#263238;
+  --ec-frm-tooltipSuccessBg:#2e7d32; --ec-frm-tooltipSuccessFg:#fff;
+  --ec-uiFontFml:var(--sl-font-mono); --ec-uiFontSize:11px;
+  --ec-sbThumbCol:#455a64; --ec-sbThumbHoverCol:#607d8b;
+  --ec-gtrFg:#78909c;
+  margin:8px 0; font-size:12.5px; border-radius:8px;}
+.expressive-code .header, .expressive-code .tab-bar, .expressive-code .trm-title-bar{font-family:var(--sl-font-mono); font-size:11px; color:#78909c; letter-spacing:.05em;}
+.expressive-code pre{margin:0; font-size:12.5px; line-height:1.55;}
+/* 图鉴 .mono 两种模式下都是暗块：token 始终取暗色主题那组（--0），不随页面明暗切换 */
+.expressive-code .ec-line :where(span[style^='--']:not([class])){
+  color:var(--0, inherit); background-color:var(--0bg, transparent);
+  font-style:var(--0fs, inherit); font-weight:var(--0fw, inherit); text-decoration:var(--0td, inherit);}
 
 /* ── 响应式 ── */
 @media (max-width:640px){

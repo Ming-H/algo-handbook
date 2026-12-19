@@ -1,0 +1,18 @@
+---
+// 图鉴页脚：.pn（上一页 ← | 回章/回首页 | → 下一页）+ .ft
+import { resolve } from './nav.js';
+
+const sr = Astro.locals.starlightRoute;
+const r = resolve(sr.id);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const prev = sr.pagination?.prev;
+const next = sr.pagination?.next;
+const midHref = r.kind === 'section' || r.kind === 'chapter' ? `${base}/${r.chSlug}` : `${base}/`;
+const midText = r.kind === 'section' ? `回 ${r.chShort} 章节` : r.kind === 'chapter' ? `回首页 · 全部章目` : '回首页';
+---
+<div class="pn">
+  {prev ? <a class="prev" href={prev.href} rel="prev">&larr; {prev.label}</a> : <span></span>}
+  <a class="mid" href={midHref}>{midText}</a>
+  {next ? <a class="next" href={next.href} rel="next">{next.label} &rarr;</a> : <span></span>}
+</div>
+<div class="ft">算法手册 · 近十年算法工程师的知识体系 · <a href={`${base}/about/`}>关于本站</a></div>

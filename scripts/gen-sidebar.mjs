@@ -64,7 +64,7 @@ const out = `// 由 scripts/gen-sidebar.mjs 生成，勿手改；内容变动后
 export const sidebar = ${JSON.stringify(sidebar, null, 2)};
 `;
 
-fs.writeFileSync(path.join(root, 'sidebar.generated.mjs'), out);
+fs.writeFileSync(path.join(root, 'src/sidebar.generated.mjs'), out);
 const total = sidebar.reduce((s, v) => s + v.items.reduce((a, c) => a + c.items.length, 0), 0);
 console.log(`sidebar.generated.mjs 已生成：${sidebar.length} 卷 / ${total} 页`);
 sidebar.forEach((v) => console.log(`  ${v.label}: ${v.items.length} 章`));

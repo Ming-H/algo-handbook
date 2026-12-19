@@ -1,0 +1,23 @@
+---
+// 图鉴页头 .hd：衬线大编号 + 标题 + 级别徽章行 + tags
+import { resolve } from './nav.js';
+
+const sr = Astro.locals.starlightRoute;
+const r = resolve(sr.id);
+const title = sr.entry.data.title;
+// 徽章行：节页 → 所属章名；章导读 → 节数；首页 → 一句话定位
+const zh =
+  r.kind === 'section' ? r.chLabel :
+  r.kind === 'chapter' ? `${r.count} 节 · 章导读` :
+  r.kind === 'home' ? '近十年算法工程师的知识体系' : '';
+---
+<div class="hd">
+  <span class="no">{r.no}</span>
+  <div class="tstack">
+    <h1 id="_top">{title}</h1>
+    <div class="zh">
+      <span class={`lv ${r.badge}`}>{r.badgeText}</span>
+      {zh && <span>{zh}</span>}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+{/* 图鉴主题防闪脚本：localStorage 优先，否则跟随系统。存储键沿用 Starlight 的 starlight-theme，避免两套脚本打架。 */}
+<script is:inline>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('starlight-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
