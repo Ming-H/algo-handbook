@@ -44,6 +44,7 @@ export function resolve(id = '') {
   const base = { volLabel: '', volShort: '', chLabel: '', chShort: '', chSlug: '', tags: '', count: 0 };
 
   if (parts.length === 0) return { ...base, kind: 'home', no: '◆', badge: 'ch', badgeText: '全站地图' };
+  if (parts[0] === '404') return { ...base, kind: 'other', no: '404', badge: 'ch', badgeText: '404' };
 
   const vol = T.find((v) => parts[0] && v.chapters.some((c) => c.slug.startsWith(parts[0] + '/')));
   if (!vol) return { ...base, kind: 'other', no: '◆', badge: 'ch', badgeText: '关于页' };
