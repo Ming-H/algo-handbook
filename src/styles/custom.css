@@ -16,8 +16,8 @@
   --text-faint: #A8A29E;
   --border: #E7E5E4;
   --border-light: #F0EFED;
-  --accent: #2563EB;
-  --accent-bg: #EFF6FF;
+  --accent: #00695c;
+  --accent-bg: #e0f2f1;
   --code-bg: #1E1E2E;
   --code-text: #CDD6F4;
   --shadow: 0 1px 2px rgba(0,0,0,0.03);
@@ -35,10 +35,24 @@
   --text-faint: #57534E;
   --border: #2E2E32;
   --border-light: #1E1E22;
-  --accent: #60A5FA;
-  --accent-bg: #172554;
+  --accent: #4db6ac;
+  --accent-bg: #203a35;
   --code-bg: #111113;
   --shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* ---------- Starlight 内部 accent 换绑（青绿系，与《算法图鉴》认亲） ----------
+   custom.css 无 @layer，层叠上必胜 Starlight 的 @layer starlight.base 默认值；
+   因此亮/暗两套必须都显式给出。::backdrop 供搜索弹层背景使用。 */
+:root, ::backdrop {
+  --sl-color-accent-low: #14332e;
+  --sl-color-accent: #4db6ac;
+  --sl-color-accent-high: #b2dfda;
+}
+:root[data-theme='light'], [data-theme='light'] ::backdrop {
+  --sl-color-accent-low: #e0f2f1;
+  --sl-color-accent: #00695c;
+  --sl-color-accent-high: #004d43;
 }
 
 /* ---------- 基础 ---------- */
