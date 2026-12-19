@@ -8,6 +8,7 @@
      [data-vars] > [data-k] > b              变量面板（值写入 <b>，变化加 .changed）
      [data-note]                             解说条（idle 文案取自初始 textContent）
    steps: [{ vars: { key: value }, note: '含 <b> 的 html' }]
+            vars 未写的键继承上一步的值；显式 null 清空为「—」
    paint(step | null, k)                    自定义 SVG 高亮；k = -1 表示复位
    ============================================================ */
 
@@ -41,20 +42,28 @@ function createPlayer(root, { steps, paint, labels, interval }) {
   let cur = -1;
   let timer = null;
 
+  // 变量状态继承：某步未写的键沿用上一步的值（显式 null 才清空为「—」）——
+  // 演示数据只需写「这一步变了什么」，避免每步重复填写
+  function mergedVars(k) {
+    const out = {};
+    for (let i = 0; i <= k; i++) Object.assign(out, steps[i].vars);
+    return out;
+  }
+
   function render(k) {
     cur = Math.max(-1, Math.min(k, steps.length - 1));
-    const prevVars = cur > 0 ? steps[cur - 1].vars : {};
+    const prevVars = cur > 0 ? mergedVars(cur - 1) : {};
 
     dots.forEach((d, i) => d.classList.toggle('on', i <= cur));
 
     if (cur >= 0) {
-      const s = steps[cur];
+      const vars = mergedVars(cur);
       Object.keys(varEls).forEach((key) => {
-        const v = s.vars[key];
+        const v = vars[key];
         const el = varEls[key];
-        if (el) el.textContent = v === undefined ? '—' : v;
+        if (el) el.textContent = v === undefined || v === null ? '—' : v;
         const box = el && el.closest('[data-k]');
-        if (box) box.classList.toggle('changed', v !== undefined && v !== prevVars[key]);
+        if (box) box.classList.toggle('changed', v !== undefined && v !== null && v !== prevVars[key]);
       });
       if (note) note.innerHTML = `${labels.stepLabel} ${cur + 1} / ${steps.length} · ${s.note}`;
     } else {

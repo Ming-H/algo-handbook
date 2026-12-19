@@ -1,0 +1,121 @@
+<!-- ═══ 大小模型协同四模式 · 视角切换（成本-质量数据取自 §11.3）═══ -->
+<div class="demo" data-demo="model-routing" tabindex="0" role="group" aria-label="大小模型协同四种模式视角切换">
+  <div class="ctrl">
+    <span class="dlab">视角切换</span>
+    <button class="dbtn" type="button" data-prev>◀ 上一模式</button>
+    <span class="dots" data-dots></span>
+    <button class="dbtn" type="button" data-next>下一模式 ▶</button>
+    <button class="dbtn" type="button" data-play style="margin-left:auto">自动切换</button>
+  </div>
+
+  <div class="svgwrap">
+  <svg viewBox="0 0 780 242" width="100%" role="img" aria-label="同一个请求在四种协同模式下的流向：前置路由、级联、分工流水线、互验">
+    <defs>
+      <marker id="rt-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="acf"/>
+      </marker>
+    </defs>
+    <g font-size="10">
+
+      <!-- ① 前置路由 -->
+      <g class="lens" id="rt-l0">
+        <rect x="8" y="30" width="182" height="184" rx="8" class="lbox"/>
+        <text x="99" y="50" text-anchor="middle" class="cap" font-size="12" font-weight="700">① 前置路由</text>
+        <g class="nd"><rect x="63" y="60" width="72" height="22" rx="6" class="fb sb" stroke-width="1.2"/><text x="99" y="75" text-anchor="middle" class="tb">请求</text></g>
+        <path class="ed" d="M 99 82 L 99 100" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="49" y="102" width="100" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="99" y="118" text-anchor="middle" class="ta">路由器 · 规则/分类器</text></g>
+        <path class="ed" d="M 78 126 L 58 146" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <path class="ed" d="M 120 126 L 140 146" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <text x="52" y="140" text-anchor="end" class="an" font-size="9">70%</text>
+        <text x="146" y="140" class="an" font-size="9">30%</text>
+        <g class="nd"><rect x="20" y="148" width="74" height="24" rx="6" class="fb sb" stroke-width="1.2"/><text x="57" y="164" text-anchor="middle" class="tb">小模型</text></g>
+        <g class="nd"><rect x="104" y="148" width="74" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="141" y="164" text-anchor="middle" class="ta">大模型</text></g>
+        <path class="ed" d="M 57 172 L 85 186" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <path class="ed" d="M 141 172 L 113 186" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="63" y="186" width="72" height="22" rx="6" class="fc sc" stroke-width="1.2"/><text x="99" y="201" text-anchor="middle" class="tc">答案</text></g>
+        <text x="99" y="232" text-anchor="middle" class="mkt" font-size="10" font-weight="700">$4.85/M · 质量 7.75 · 省 68%</text>
+      </g>
+
+      <!-- ② 级联 -->
+      <g class="lens" id="rt-l1">
+        <rect x="202" y="30" width="182" height="184" rx="8" class="lbox"/>
+        <text x="293" y="50" text-anchor="middle" class="cap" font-size="12" font-weight="700">② 级联</text>
+        <g class="nd"><rect x="257" y="60" width="72" height="22" rx="6" class="fb sb" stroke-width="1.2"/><text x="293" y="75" text-anchor="middle" class="tb">请求</text></g>
+        <path class="ed" d="M 293 82 L 293 96" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="257" y="98" width="72" height="24" rx="6" class="fb sb" stroke-width="1.2"/><text x="293" y="114" text-anchor="middle" class="tb">小模型先答</text></g>
+        <path class="ed" d="M 293 122 L 293 134" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="243" y="136" width="100" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="293" y="152" text-anchor="middle" class="ta">置信度评估（裁判）</text></g>
+        <path class="ed" d="M 272 160 L 252 174" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <path class="ed" d="M 314 160 L 334 174" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="214" y="176" width="74" height="24" rx="6" class="fc sc" stroke-width="1.2"/><text x="251" y="192" text-anchor="middle" class="tc">直出 78%</text></g>
+        <g class="nd"><rect x="298" y="176" width="74" height="24" rx="6" class="fc sc" stroke-width="1.2"/><text x="335" y="192" text-anchor="middle" class="tc">升级 22%</text></g>
+        <text x="293" y="232" text-anchor="middle" class="mkt" font-size="10" font-weight="700">$4.09/M · 质量 8.0</text>
+      </g>
+
+      <!-- ③ 分工流水线 -->
+      <g class="lens" id="rt-l2">
+        <rect x="396" y="30" width="182" height="184" rx="8" class="lbox"/>
+        <text x="487" y="50" text-anchor="middle" class="cap" font-size="12" font-weight="700">③ 分工流水线</text>
+        <g class="nd"><rect x="451" y="60" width="72" height="22" rx="6" class="fb sb" stroke-width="1.2"/><text x="487" y="75" text-anchor="middle" class="tb">请求</text></g>
+        <path class="ed" d="M 487 82 L 487 96" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="433" y="98" width="108" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="487" y="114" text-anchor="middle" class="ta">大模型 · 出策略/框架</text></g>
+        <path class="ed" d="M 487 122 L 487 134" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="433" y="136" width="108" height="24" rx="6" class="fb sb" stroke-width="1.2"/><text x="487" y="152" text-anchor="middle" class="tb">小模型 · 填内容</text></g>
+        <path class="ed" d="M 487 160 L 487 174" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="451" y="176" width="72" height="22" rx="6" class="fc sc" stroke-width="1.2"/><text x="487" y="191" text-anchor="middle" class="tc">答案</text></g>
+        <text x="487" y="232" text-anchor="middle" class="mkt" font-size="10" font-weight="700">大出策略 · 小填内容</text>
+      </g>
+
+      <!-- ④ 互验 -->
+      <g class="lens" id="rt-l3">
+        <rect x="590" y="30" width="182" height="184" rx="8" class="lbox"/>
+        <text x="681" y="50" text-anchor="middle" class="cap" font-size="12" font-weight="700">④ 互验</text>
+        <g class="nd"><rect x="645" y="60" width="72" height="22" rx="6" class="fb sb" stroke-width="1.2"/><text x="681" y="75" text-anchor="middle" class="tb">请求</text></g>
+        <path class="ed" d="M 669 82 L 649 98" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <path class="ed" d="M 693 82 L 713 98" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="612" y="100" width="74" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="649" y="116" text-anchor="middle" class="ta">模型 A</text></g>
+        <g class="nd"><rect x="676" y="100" width="74" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="713" y="116" text-anchor="middle" class="ta">模型 B</text></g>
+        <text x="681" y="138" text-anchor="middle" class="an" font-size="9">独立作答</text>
+        <path class="ed" d="M 649 124 L 669 140" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <path class="ed" d="M 713 124 L 693 140" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="645" y="142" width="72" height="24" rx="6" class="fb sb" stroke-width="1.2"/><text x="681" y="158" text-anchor="middle" class="tb">第三方裁判</text></g>
+        <path class="ed" d="M 681 166 L 681 180" stroke-width="1.2" marker-end="url(#rt-ar)"/>
+        <g class="nd"><rect x="645" y="182" width="72" height="22" rx="6" class="fc sc" stroke-width="1.2"/><text x="681" y="197" text-anchor="middle" class="tc">答案</text></g>
+        <text x="681" y="232" text-anchor="middle" class="mkt" font-size="10" font-weight="700">高可靠 · 成本 ×2+</text>
+      </g>
+    </g>
+  </svg>
+  </div>
+
+  <div class="vars" data-vars>
+    <div class="v" data-k="mode"><i>模式</i><b>—</b></div>
+    <div class="v" data-k="cost"><i>综合成本 /M token</i><b>—</b></div>
+    <div class="v" data-k="quality"><i>质量盲评</i><b>—</b></div>
+    <div class="v" data-k="trade"><i>关键取舍</i><b>—</b></div>
+  </div>
+  <div class="dnote" data-note>点击「下一模式」切换 · 演示区内可用 ← / → 键</div>
+</div>
+
+<script>
+  import { createLens, mount } from '../../scripts/demo-engine.js';
+
+  // 数据来自正文 §11.3：分档 $4.85/M·7.75·省 68%；级联 $4.09/M·8.0
+  const STEPS = [
+    { vars: { mode: '前置路由', cost: '$4.85/M', quality: '7.75', trade: '快，路由错全错' },
+      note: '<b>前置路由</b>：小分类器/规则先判难度再分档投递——最快，但路由错全错。分档的账：70% 走小档（$0.5/M）、30% 升级（$15/M）→ 综合 <b>$4.85/M、质量 7.75</b>，比全大模型省 68%——帕累托改进' },
+    { vars: { mode: '级联', cost: '$4.09/M', quality: '8.0', trade: '更准一点、贵一点' },
+      note: '<b>级联</b>：小模型先答 + 裁判模型评置信——0.78 的请求高分直出（小 + 裁判 ≈ $0.8/M 折算），0.22 升级大模型 → 综合 <b>$4.09/M、质量 8.0</b>——比前置路由更准一点、贵一点；延迟双倍风险要缓存兜底' },
+    { vars: { mode: '分工流水线', cost: '框架贵·内容便宜', quality: '≈ 大模型', trade: '案例三的用法' },
+      note: '<b>分工流水线</b>：大模型出策略/框架、小模型填内容——案例三「大生成小判别」的方法论化；或大模型当 teacher 蒸馏小模型。成本按框架/内容的 token 配比摊薄' },
+    { vars: { mode: '互验', cost: '×2+', quality: '高可靠', trade: '第三方裁一致' },
+      note: '<b>互验</b>：双模型独立答 + 第三方裁一致——高可靠场景（关键数据抽取）的取舍：成本 ×2+，换一致性保障' },
+  ];
+
+  mount('[data-demo="model-routing"]', (root) => {
+    const L = ['rt-l0', 'rt-l1', 'rt-l2', 'rt-l3'].map((id) => root.querySelector(`#${id}`));
+    createLens(root, {
+      steps: STEPS,
+      paint(step, k) { L.forEach((g, i) => g.classList.toggle('show', i === k)); },
+    });
+  });
+</script>

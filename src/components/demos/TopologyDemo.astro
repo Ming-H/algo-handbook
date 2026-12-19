@@ -1,0 +1,132 @@
+<!-- ═══ 多 Agent 四种拓扑 · 视角切换（收益与税的数据取自 §7.3/§7.4）═══ -->
+<div class="demo" data-demo="topology" tabindex="0" role="group" aria-label="多 Agent 四种拓扑视角切换">
+  <div class="ctrl">
+    <span class="dlab">视角切换</span>
+    <button class="dbtn" type="button" data-prev>◀ 上一拓扑</button>
+    <span class="dots" data-dots></span>
+    <button class="dbtn" type="button" data-next>下一拓扑 ▶</button>
+    <button class="dbtn" type="button" data-play style="margin-left:auto">自动切换</button>
+  </div>
+
+  <div class="svgwrap">
+  <svg viewBox="0 0 780 242" width="100%" role="img" aria-label="同一组 Agent 的四种拓扑：Supervisor、层级、流水线、辩论">
+    <defs>
+      <marker id="tp-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="acf"/>
+      </marker>
+    </defs>
+    <g font-size="10">
+
+      <!-- ① Supervisor -->
+      <g class="lens" id="tp-l0">
+        <rect x="8" y="30" width="182" height="184" rx="8" class="lbox"/>
+        <text x="99" y="50" text-anchor="middle" class="cap" font-size="12" font-weight="700">① Supervisor</text>
+        <g class="nd"><rect x="76" y="58" width="46" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="99" y="74" text-anchor="middle" class="ta" font-weight="700">主管 S</text></g>
+        <path class="ed" d="M 90 82 L 50 126" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 99 82 L 99 126" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 108 82 L 150 126" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="18" y="128" width="48" height="24" rx="6" class="fb sb" stroke-width="1.2"/><text x="42" y="144" text-anchor="middle" class="tb">A1 人群</text></g>
+        <g class="nd"><rect x="76" y="128" width="48" height="24" rx="6" class="fb sb" stroke-width="1.2"/><text x="100" y="144" text-anchor="middle" class="tb">A2 文案</text></g>
+        <g class="nd"><rect x="134" y="128" width="48" height="24" rx="6" class="fb sb" stroke-width="1.2"/><text x="158" y="144" text-anchor="middle" class="tb">A3 合规</text></g>
+        <text x="71" y="122" text-anchor="middle" class="an" font-size="8.5">∥ 并行</text>
+        <text x="150" y="122" text-anchor="middle" class="an" font-size="8.5">等两者</text>
+        <path class="ed" d="M 42 152 L 90 178" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 100 152 L 100 176" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 158 152 L 110 178" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="76" y="178" width="46" height="22" rx="6" class="fc sc" stroke-width="1.2"/><text x="99" y="193" text-anchor="middle" class="tc">汇总</text></g>
+        <text x="99" y="232" text-anchor="middle" class="mkt" font-size="10" font-weight="700">最常用 · 并行省 40% 墙钟</text>
+      </g>
+
+      <!-- ② 层级 -->
+      <g class="lens" id="tp-l1">
+        <rect x="202" y="30" width="182" height="184" rx="8" class="lbox"/>
+        <text x="293" y="50" text-anchor="middle" class="cap" font-size="12" font-weight="700">② 层级</text>
+        <g class="nd"><rect x="270" y="56" width="46" height="22" rx="6" class="fa sa" stroke-width="1.2"/><text x="293" y="71" text-anchor="middle" class="ta" font-weight="700">S</text></g>
+        <path class="ed" d="M 285 78 L 252 94" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 301 78 L 334 94" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="226" y="96" width="46" height="22" rx="6" class="fa sa" stroke-width="1.2"/><text x="249" y="111" text-anchor="middle" class="ta" font-weight="700">S1</text></g>
+        <g class="nd"><rect x="314" y="96" width="46" height="22" rx="6" class="fa sa" stroke-width="1.2"/><text x="337" y="111" text-anchor="middle" class="ta" font-weight="700">S2</text></g>
+        <path class="ed" d="M 240 118 L 232 136" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 258 118 L 266 136" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 328 118 L 320 136" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 346 118 L 354 136" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="210" y="138" width="40" height="22" rx="6" class="fb sb" stroke-width="1.2"/><text x="230" y="153" text-anchor="middle" class="tb">A</text></g>
+        <g class="nd"><rect x="254" y="138" width="40" height="22" rx="6" class="fb sb" stroke-width="1.2"/><text x="274" y="153" text-anchor="middle" class="tb">A</text></g>
+        <g class="nd"><rect x="292" y="138" width="40" height="22" rx="6" class="fb sb" stroke-width="1.2"/><text x="312" y="153" text-anchor="middle" class="tb">A</text></g>
+        <g class="nd"><rect x="336" y="138" width="40" height="22" rx="6" class="fb sb" stroke-width="1.2"/><text x="356" y="153" text-anchor="middle" class="tb">A</text></g>
+        <text x="293" y="184" text-anchor="middle" class="an" font-size="9.5">每多一层，多一次摘要交接（≈500 token）</text>
+        <text x="293" y="232" text-anchor="middle" class="mkt" font-size="10" font-weight="700">组织式伸缩 · 层数即延迟</text>
+      </g>
+
+      <!-- ③ 流水线 -->
+      <g class="lens" id="tp-l2">
+        <rect x="396" y="30" width="182" height="184" rx="8" class="lbox"/>
+        <text x="487" y="50" text-anchor="middle" class="cap" font-size="12" font-weight="700">③ 流水线</text>
+        <text x="422" y="98" text-anchor="middle" class="an" font-size="8.5">拆解</text>
+        <text x="470" y="98" text-anchor="middle" class="an" font-size="8.5">清洗</text>
+        <text x="518" y="98" text-anchor="middle" class="an" font-size="8.5">汇总</text>
+        <text x="566" y="98" text-anchor="middle" class="an" font-size="8.5">报告</text>
+        <g class="nd"><rect x="404" y="104" width="36" height="28" rx="6" class="fa sa" stroke-width="1.2"/><text x="422" y="122" text-anchor="middle" class="ta" font-weight="700">A1</text></g>
+        <path class="ed" d="M 442 118 L 450 118" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="452" y="104" width="36" height="28" rx="6" class="fa sa" stroke-width="1.2"/><text x="470" y="122" text-anchor="middle" class="ta" font-weight="700">A2</text></g>
+        <path class="ed" d="M 490 118 L 498 118" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="500" y="104" width="36" height="28" rx="6" class="fa sa" stroke-width="1.2"/><text x="518" y="122" text-anchor="middle" class="ta" font-weight="700">A3</text></g>
+        <path class="ed" d="M 538 118 L 546 118" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="548" y="104" width="36" height="28" rx="6" class="fc sc" stroke-width="1.2"/><text x="566" y="122" text-anchor="middle" class="tc" font-weight="700">A4</text></g>
+        <text x="487" y="166" text-anchor="middle" class="an" font-size="9.5">上游产出 = 下游输入</text>
+        <text x="487" y="184" text-anchor="middle" class="an" font-size="9.5">每段上下文 &lt; 15K · 遵循率 85%+</text>
+        <text x="487" y="232" text-anchor="middle" class="mkt" font-size="10" font-weight="700">确定性流程首选 · 串行延迟叠加</text>
+      </g>
+
+      <!-- ④ 辩论 / 对评 -->
+      <g class="lens" id="tp-l3">
+        <rect x="590" y="30" width="182" height="184" rx="8" class="lbox"/>
+        <text x="681" y="50" text-anchor="middle" class="cap" font-size="12" font-weight="700">④ 辩论 / 对评</text>
+        <g class="nd"><rect x="604" y="96" width="64" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="636" y="112" text-anchor="middle" class="ta" font-weight="700">正方 A</text></g>
+        <g class="nd"><rect x="694" y="96" width="64" height="24" rx="6" class="fa sa" stroke-width="1.2"/><text x="726" y="112" text-anchor="middle" class="ta" font-weight="700">反方 B</text></g>
+        <path class="ed" d="M 670 102 L 692 102" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 692 114 L 670 114" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <text x="681" y="90" text-anchor="middle" class="an" font-size="8.5">互驳</text>
+        <path class="ed" d="M 636 120 L 668 142" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <path class="ed" d="M 726 120 L 694 142" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="645" y="144" width="72" height="24" rx="6" class="fb sb" stroke-width="1.2"/><text x="681" y="160" text-anchor="middle" class="tb">裁判 · 收敛</text></g>
+        <path class="ed" d="M 681 168 L 681 182" stroke-width="1.2" marker-end="url(#tp-ar)"/>
+        <g class="nd"><rect x="645" y="184" width="72" height="22" rx="6" class="fc sc" stroke-width="1.2"/><text x="681" y="199" text-anchor="middle" class="tc">结论</text></g>
+        <text x="681" y="232" text-anchor="middle" class="mkt" font-size="10" font-weight="700">高判断密度 · token × Agent 数</text>
+      </g>
+    </g>
+  </svg>
+  </div>
+
+  <div class="vars" data-vars>
+    <div class="v" data-k="topo"><i>拓扑</i><b>—</b></div>
+    <div class="v" data-k="struct"><i>结构</i><b>—</b></div>
+    <div class="v" data-k="fit"><i>适合</i><b>—</b></div>
+    <div class="v" data-k="tax"><i>复杂度税</i><b>—</b></div>
+  </div>
+  <div class="dnote" data-note>点击「下一拓扑」切换 · 演示区内可用 ← / → 键</div>
+</div>
+
+<script>
+  import { createLens, mount } from '../../scripts/demo-engine.js';
+
+  // 数据来自正文 §7.3 收益四项/成本四项 与 §7.4：上下文隔离 60K→<15K、遵循率 55%→85%、并行省 40% 墙钟
+  const STEPS = [
+    { vars: { topo: 'Supervisor', struct: '主管分发 + 汇总', fit: '最常用最清晰', tax: '中央瓶颈' },
+      note: '<b>Supervisor</b>：主管分发 + 汇总——最常用最清晰。§7.4 的一步：任务「生成营销方案」分发 [人群分析 A1 ∥ 文案 A2；合规 A3 等两者完成]——<b>并行省 40% 墙钟</b>' },
+    { vars: { topo: '层级', struct: 'S 套 S · 分层', fit: '组织式伸缩', tax: '每层一次摘要交接' },
+      note: '<b>层级</b>：supervisor 套 supervisor——组织式伸缩；每多一层多一次摘要交接（每次约 500 token 的组织开销）' },
+    { vars: { topo: '流水线', struct: '上游产出→下游输入', fit: '确定性流程', tax: '串行延迟叠加' },
+      note: '<b>流水线</b>：上游产出是下游输入——确定性流程首选。上下文隔离的账：单 Agent 8 步累积 60K、遵循率掉到 55%；三段各自 &lt;15K、遵循率 85%+——<b>隔离买回 30 个点</b>（比任何模型升级都多）' },
+    { vars: { topo: '辩论 / 对评', struct: '互驳 → 裁判收敛', fit: '高判断密度任务', tax: 'token × Agent 数' },
+      note: '<b>辩论 / 对评</b>：互驳收敛——高判断密度任务的质检；token × Agent 数，通信开销是隐藏项（500 token × 6 次交接 = 3000 token 组织开销）。口诀：<b>单 Agent + 好工具 + 清晰上下文能解决的，绝不加第二个</b>' },
+  ];
+
+  mount('[data-demo="topology"]', (root) => {
+    const L = ['tp-l0', 'tp-l1', 'tp-l2', 'tp-l3'].map((id) => root.querySelector(`#${id}`));
+    createLens(root, {
+      steps: STEPS,
+      paint(step, k) { L.forEach((g, i) => g.classList.toggle('show', i === k)); },
+    });
+  });
+</script>

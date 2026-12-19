@@ -82,7 +82,14 @@
 .demo .ed { stroke: var(--d-edge); fill: none; }
 .demo .ac { stroke: var(--sl-color-accent); fill: none; } .demo .acf { fill: var(--sl-color-accent); }
 .demo .cap { fill: var(--text-sub); } .demo .an { fill: var(--text-sub); }
+.demo .lbox { fill: var(--bg); stroke: var(--border); }          /* 视角面板底 */
 .demo .mk { stroke: var(--d-mark); fill: none; } .demo .mkt { fill: var(--d-mark); }
+.demo .ink { fill: var(--text); }
+.demo .okf { fill: var(--d-mark); stroke: var(--d-mark); } .demo .okt { fill: #fff; font-weight: 700; }
+.demo .mono { font-family: var(--sl-font-mono); }
+
+/* 轨迹类演示：JS 下尚未到达的行压暗，走过的行全亮；无 JS 时全部可见 */
+.demo.on g.row:not(.seen):not(.cur) { opacity: .3; }
 
 /* ---------- 节点 / 单元格 / 边 的步进高亮 ---------- */
 g.node rect, g.node text, g.cell rect, g.cell text, g.tn circle, g.tn text, path.ed, g.row rect, g.row text { transition: opacity .25s, stroke-width .2s, fill .25s; }

@@ -1,0 +1,93 @@
+<!-- ═══ ReAct 轨迹 · 步进演示（§5.4「查 A 客户上月消费并发邮件」四步三工具）═══ -->
+<div class="demo" data-demo="react-trace" tabindex="0" role="group" aria-label="ReAct 轨迹步进演示">
+  <div class="ctrl">
+    <span class="dlab">步进演示</span>
+    <button class="dbtn" type="button" data-prev>◀ 上一步</button>
+    <span class="dots" data-dots></span>
+    <button class="dbtn" type="button" data-next>下一步 ▶</button>
+    <button class="dbtn" type="button" data-play style="margin-left:auto">自动播放</button>
+  </div>
+
+  <div class="svgwrap">
+  <svg viewBox="0 0 780 298" width="100%" role="img" aria-label="ReAct 循环：思考 → 行动 → 观察，直到满足终止条件；下方为四步三工具的完整轨迹">
+    <defs>
+      <marker id="ra-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="acf"/>
+      </marker>
+    </defs>
+
+    <!-- ── 循环骨架 ── -->
+    <text x="360" y="14" text-anchor="middle" class="an" font-size="10">while · 直到满足终止条件才退出</text>
+    <path class="ed" d="M 580 42 C 560 2, 160 2, 142 42" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#ra-ar)"/>
+    <g class="node" id="ra-T"><rect x="80" y="44" width="120" height="44" rx="8" class="fa sa" stroke-width="1.4"/><text x="140" y="63" text-anchor="middle" class="ta" font-size="12" font-weight="700">思考 Thought</text><text x="140" y="78" text-anchor="middle" class="an" font-size="9.5">下一步做什么、为什么</text></g>
+    <path class="ed" d="M 202 66 L 296 66" stroke-width="1.3" marker-end="url(#ra-ar)"/>
+    <g class="node" id="ra-A"><rect x="300" y="44" width="120" height="44" rx="8" class="fc sc" stroke-width="1.4"/><text x="360" y="63" text-anchor="middle" class="tc" font-size="12" font-weight="700">行动 Action</text><text x="360" y="78" text-anchor="middle" class="an" font-size="9.5">调工具 · 模型只填单</text></g>
+    <path class="ed" d="M 422 66 L 516 66" stroke-width="1.3" marker-end="url(#ra-ar)"/>
+    <g class="node" id="ra-O"><rect x="520" y="44" width="120" height="44" rx="8" class="fb sb" stroke-width="1.4"/><text x="580" y="63" text-anchor="middle" class="tb" font-size="12" font-weight="700">观察 Observation</text><text x="580" y="78" text-anchor="middle" class="an" font-size="9.5">工具结果回填上下文</text></g>
+    <path class="ed" d="M 642 66 L 690 66" stroke-width="1.3" marker-end="url(#ra-ar)"/>
+    <text x="666" y="58" text-anchor="middle" class="an" font-size="9.5">终止?</text>
+    <g class="node" id="ra-D"><rect x="694" y="48" width="78" height="36" rx="8" class="okf" stroke-width="1.4"/><text x="733" y="71" text-anchor="middle" class="okt" font-size="12">Done</text></g>
+
+    <!-- ── 轨迹日志：9 行，逐行点亮 ── -->
+    <g font-size="11">
+      <g class="row" id="ra-r0"><rect x="40" y="104" width="28" height="17" rx="4" class="fa sa" stroke-width="1.2"/><text x="54" y="116.5" text-anchor="middle" class="ta" font-size="10.5" font-weight="700">T</text><text x="80" y="117" class="ink">Thought 1 · 先查 A 客户上月消费</text></g>
+      <g class="row" id="ra-r1"><rect x="40" y="125" width="28" height="17" rx="4" class="fc sc" stroke-width="1.2"/><text x="54" y="137.5" text-anchor="middle" class="tc" font-size="10.5" font-weight="700">A</text><text x="80" y="138" class="ink mono">query_orders("A", "上月")</text></g>
+      <g class="row" id="ra-r2"><rect x="40" y="146" width="28" height="17" rx="4" class="fb sb" stroke-width="1.2"/><text x="54" y="158.5" text-anchor="middle" class="tb" font-size="10.5" font-weight="700">O</text><text x="80" y="159" class="ink mono">[3 笔订单，共 1200 元]</text></g>
+      <g class="row" id="ra-r3"><rect x="40" y="167" width="28" height="17" rx="4" class="fa sa" stroke-width="1.2"/><text x="54" y="179.5" text-anchor="middle" class="ta" font-size="10.5" font-weight="700">T</text><text x="80" y="180" class="ink">Thought 2 · 目标还差邮件地址</text></g>
+      <g class="row" id="ra-r4"><rect x="40" y="188" width="28" height="17" rx="4" class="fc sc" stroke-width="1.2"/><text x="54" y="200.5" text-anchor="middle" class="tc" font-size="10.5" font-weight="700">A</text><text x="80" y="201" class="ink mono">get_profile("A")</text></g>
+      <g class="row" id="ra-r5"><rect x="40" y="209" width="28" height="17" rx="4" class="fb sb" stroke-width="1.2"/><text x="54" y="221.5" text-anchor="middle" class="tb" font-size="10.5" font-weight="700">O</text><text x="80" y="222" class="ink mono">a@x.com</text></g>
+      <g class="row" id="ra-r6"><rect x="40" y="230" width="28" height="17" rx="4" class="fa sa" stroke-width="1.2"/><text x="54" y="242.5" text-anchor="middle" class="ta" font-size="10.5" font-weight="700">T</text><text x="80" y="243" class="ink">Thought 3 · 信息齐了，发邮件</text></g>
+      <g class="row" id="ra-r7"><rect x="40" y="251" width="28" height="17" rx="4" class="fc sc" stroke-width="1.2"/><text x="54" y="263.5" text-anchor="middle" class="tc" font-size="10.5" font-weight="700">A</text><text x="80" y="264" class="ink mono">send_email(to="a@x.com", …)</text></g>
+      <g class="row" id="ra-r8"><rect x="40" y="272" width="28" height="17" rx="4" class="okf" stroke-width="1.2"/><text x="54" y="284.5" text-anchor="middle" class="okt" font-size="10.5">✓</text><text x="80" y="285" class="ink"><tspan font-weight="700">Done</tspan> · 四步三工具，循环正常终止</text></g>
+    </g>
+    <!-- 右侧：步数刻度 -->
+    <text x="760" y="117" text-anchor="end" class="an" font-size="9.5">第 1 轮</text>
+    <text x="760" y="180" text-anchor="end" class="an" font-size="9.5">第 2 轮</text>
+    <text x="760" y="243" text-anchor="end" class="an" font-size="9.5">第 3 轮</text>
+  </svg>
+  </div>
+
+  <div class="vars" data-vars>
+    <div class="v" data-k="phase"><i>当前阶段</i><b>—</b></div>
+    <div class="v" data-k="tools"><i>工具调用</i><b>—</b></div>
+    <div class="v" data-k="msgs"><i>上下文消息</i><b>—</b></div>
+    <div class="v" data-k="guard"><i>终止保护</i><b>—</b></div>
+  </div>
+  <div class="dnote" data-note>点击「下一步」开始 · 演示区内可用 ← / → 键单步</div>
+</div>
+
+<script>
+  import { createStepper, mount } from '../../scripts/demo-engine.js';
+
+  // 轨迹来自正文 §5.4；终止的账：无保护 47 步 vs 加「连续 3 步无进展强制终止」后最坏 12 步
+  const G = '未触发';
+  const STEPS = [
+    { vars: { phase: '思考', tools: 0, msgs: 1, guard: G }, note: '<b>Thought 1</b>：显式写出下一步要干什么——「先查 A 客户上月消费」。思考显式化让行动质量与「想清楚再动」强相关，且过程可读可 debug' },
+    { vars: { phase: '行动', tools: 1, msgs: 2 }, note: '<b>Action</b>：query_orders("A", "上月")——模型只填单，工具真正执行（第 3 节的 FC 机制）' },
+    { vars: { phase: '观察', msgs: 3 }, note: '<b>Observation</b>：工具返回 3 笔共 1200 元，回填进上下文——Agent 的「看结果」。第一轮循环走完，回到 Thought' },
+    { vars: { phase: '思考', msgs: 4 }, note: '<b>Thought 2</b>：对照目标发现还差邮件地址——推理出下一步该调 get_profile' },
+    { vars: { phase: '行动', tools: 2, msgs: 5 }, note: '<b>Action</b>：get_profile("A")——第二个工具' },
+    { vars: { phase: '观察', msgs: 6 }, note: '<b>Observation</b>：a@x.com——第二次「看结果」' },
+    { vars: { phase: '思考', msgs: 7 }, note: '<b>Thought 3</b>：信息齐了，决定发邮件——路径不确定的探索型任务，正是 ReAct 的主场' },
+    { vars: { phase: '行动', tools: 3, msgs: 8 }, note: '<b>Action</b>：send_email(...)——第三个工具' },
+    { vars: { phase: '完成', guard: 'Done ✓ 正常终止' }, note: '<b>Done</b>：四步三工具，循环正常终止。对照 Plan-and-Execute 版：先出计划再执行——少两轮 Thought 的 token、多一份可能过时的计划。<b>终止的账</b>：无保护的 Agent 在某死循环任务烧了 47 步；加「连续 3 步无进展强制终止」后最坏 12 步——一行条款省 75% 最坏成本' },
+  ];
+
+  mount('[data-demo="react-trace"]', (root) => {
+    const q = (s) => root.querySelector(s);
+    const LOOP = { 思考: q('#ra-T'), 行动: q('#ra-A'), 观察: q('#ra-O'), 完成: q('#ra-D') };
+    const R = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => q(`#ra-r${i}`));
+
+    createStepper(root, {
+      steps: STEPS,
+      interval: 1700,
+      paint(step, k) {
+        Object.values(LOOP).forEach((n) => n.classList.remove('cur', 'seen'));
+        if (step) { const n = LOOP[step.vars.phase]; if (n) n.classList.add('cur'); }
+        // 走过的阶段也标记为 seen（加粗），当前的 cur 高亮
+        for (let i = 0; i < k; i++) { const n = LOOP[STEPS[i].vars.phase]; if (n && !n.classList.contains('cur')) n.classList.add('seen'); }
+        R.forEach((r, i) => { r.classList.toggle('seen', i < k); r.classList.toggle('cur', i === k); });
+      },
+    });
+  });
+</script>

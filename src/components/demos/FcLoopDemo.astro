@@ -1,0 +1,125 @@
+<!-- ═══ Function Calling 填单-执行-回填循环 · 步进演示（含读错重试分支，数据取自 §3.4）═══ -->
+<div class="demo" data-demo="fc-loop" tabindex="0" role="group" aria-label="Function Calling 循环步进演示">
+  <div class="ctrl">
+    <span class="dlab">步进演示</span>
+    <button class="dbtn" type="button" data-prev>◀ 上一步</button>
+    <span class="dots" data-dots></span>
+    <button class="dbtn" type="button" data-next>下一步 ▶</button>
+    <button class="dbtn" type="button" data-play style="margin-left:auto">自动播放</button>
+  </div>
+
+  <div class="svgwrap">
+  <svg viewBox="0 0 780 256" width="100%" role="img" aria-label="Function Calling 循环：用户请求 → 模型填单 → 工具报错 → 模型读错重填 → 工具成功回填 → 模型终答">
+    <defs>
+      <marker id="fc-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="acf"/>
+      </marker>
+    </defs>
+
+    <!-- 泳道标注 -->
+    <text x="16" y="36" class="cap" font-size="11" font-weight="700" letter-spacing=".06em">模型 · 只填单 / 生成（不执行任何东西）</text>
+    <text x="16" y="164" class="cap" font-size="11" font-weight="700" letter-spacing=".06em">运行时 + 工具 · 真正执行</text>
+    <text x="16" y="146" class="an" font-size="10.5">循环：填单 → 执行 → 回填 → 再生成</text>
+
+    <!-- 上下文箭头（消息序列） -->
+    <path class="ed" id="fc-a0" d="M 136 80 L 140 80" stroke-width="1.3" marker-end="url(#fc-ar)"/>
+    <path class="ed" id="fc-a1" d="M 204 118 L 330 168" stroke-width="1.3" marker-end="url(#fc-ar)"/>
+    <path class="ed" id="fc-a2" d="M 334 168 L 460 118" stroke-width="1.3" marker-end="url(#fc-ar)"/>
+    <path class="ed" id="fc-a3" d="M 460 118 L 586 168" stroke-width="1.3" marker-end="url(#fc-ar)"/>
+    <path class="ed" id="fc-a4" d="M 590 168 L 716 118" stroke-width="1.3" marker-end="url(#fc-ar)"/>
+
+    <!-- ── 上泳道：模型 ── -->
+    <g class="node" id="fc-m0">
+      <rect x="16" y="44" width="120" height="72" rx="8" class="fb sb" stroke-width="1.4"/>
+      <text x="76" y="60" text-anchor="middle" class="tb" font-size="11" font-weight="700">用户 → 模型</text>
+      <text x="76" y="73" text-anchor="middle" class="an" font-size="9.5">请求</text>
+      <text x="76" y="90" text-anchor="middle" class="ink mono" font-size="9.5">「查 C001</text>
+      <text x="76" y="104" text-anchor="middle" class="ink mono" font-size="9.5">上月订单」</text>
+    </g>
+    <g class="node" id="fc-m1">
+      <rect x="144" y="44" width="120" height="72" rx="8" class="fa sa" stroke-width="1.4"/>
+      <text x="204" y="60" text-anchor="middle" class="ta" font-size="11" font-weight="700">模型 · 填单</text>
+      <text x="204" y="73" text-anchor="middle" class="an" font-size="9.5">只输出调用意图</text>
+      <text x="204" y="87" text-anchor="middle" class="ink mono" font-size="9.5">search(</text>
+      <text x="204" y="98" text-anchor="middle" class="ink mono" font-size="9.5">  customer_id=</text>
+      <text x="204" y="109" text-anchor="middle" class="ink mono" font-size="9.5">  "C001")</text>
+    </g>
+    <g class="node" id="fc-m3">
+      <rect x="400" y="44" width="120" height="72" rx="8" class="fa sa" stroke-width="1.4"/>
+      <text x="460" y="60" text-anchor="middle" class="ta" font-size="11" font-weight="700">模型 · 读错重填</text>
+      <text x="460" y="73" text-anchor="middle" class="an" font-size="9.5">错误 = 下一个 Prompt</text>
+      <text x="460" y="87" text-anchor="middle" class="ink mono" font-size="9.5">search(</text>
+      <text x="460" y="98" text-anchor="middle" class="ink mono" font-size="9.5">  customer_id=</text>
+      <text x="460" y="109" text-anchor="middle" class="ink mono" font-size="9.5">  "C0000001")</text>
+    </g>
+    <g class="node" id="fc-m5">
+      <rect x="656" y="44" width="120" height="72" rx="8" class="fa sa" stroke-width="1.4"/>
+      <text x="716" y="60" text-anchor="middle" class="ta" font-size="11" font-weight="700">模型 · 终答</text>
+      <text x="716" y="73" text-anchor="middle" class="an" font-size="9.5">基于结果继续生成</text>
+      <text x="716" y="90" text-anchor="middle" class="ink mono" font-size="9.5">「上月 3 笔订单</text>
+      <text x="716" y="104" text-anchor="middle" class="ink mono" font-size="9.5">共 1200 元」</text>
+    </g>
+
+    <!-- ── 下泳道：运行时 + 工具 ── -->
+    <g class="node" id="fc-m2">
+      <rect x="272" y="172" width="120" height="72" rx="8" class="fc sc" stroke-width="1.4"/>
+      <text x="332" y="188" text-anchor="middle" class="tc" font-size="11" font-weight="700">工具 · 执行失败</text>
+      <text x="332" y="201" text-anchor="middle" class="an" font-size="9.5">返回模型可读错误</text>
+      <text x="332" y="215" text-anchor="middle" class="ink mono" font-size="9.5">&#123;"error":</text>
+      <text x="332" y="227" text-anchor="middle" class="ink mono" font-size="9.5"> "customer_id 格式</text>
+      <text x="332" y="239" text-anchor="middle" class="ink mono" font-size="9.5"> 应为 C 开头 8 位"&#125;</text>
+    </g>
+    <g class="node" id="fc-m4">
+      <rect x="528" y="172" width="120" height="72" rx="8" class="fc sc" stroke-width="1.4"/>
+      <text x="588" y="188" text-anchor="middle" class="tc" font-size="11" font-weight="700">工具 · 执行成功</text>
+      <text x="588" y="201" text-anchor="middle" class="an" font-size="9.5">结果作为 tool 消息回填</text>
+      <text x="588" y="218" text-anchor="middle" class="ink mono" font-size="9.5">[3 笔订单，</text>
+      <text x="588" y="232" text-anchor="middle" class="ink mono" font-size="9.5"> 共 1200 元]</text>
+    </g>
+  </svg>
+  </div>
+
+  <div class="vars" data-vars>
+    <div class="v" data-k="msgs"><i>上下文消息数</i><b>—</b></div>
+    <div class="v" data-k="calls"><i>工具调用次数</i><b>—</b></div>
+    <div class="v" data-k="retry"><i>读错重试</i><b>—</b></div>
+    <div class="v" data-k="outcome"><i>本轮结果</i><b>—</b></div>
+  </div>
+  <div class="dnote" data-note>点击「下一步」开始 · 演示区内可用 ← / → 键单步</div>
+</div>
+
+<script>
+  import { createStepper, mount } from '../../scripts/demo-engine.js';
+
+  // 数据来自正文 §3.4：可读错误 vs 堆栈的重试成功率差 40 点；description 说明书杠杆 78%→94%
+  const STEPS = [
+    { vars: { msgs: 1, calls: 0, retry: undefined, outcome: '—' },
+      note: '<b>用户请求</b>：「查 C001 上月订单」进入上下文——此刻只有 1 条消息，模型还没动手' },
+    { vars: { msgs: 2, calls: 1, outcome: '待执行' },
+      note: '<b>模型填单</b>：模型不执行任何东西，只输出调用意图 <code>search(customer_id="C001")</code>——安全边界在此。工具 description 的质量直接决定填得对不对（<b>78% → 94%</b>）' },
+    { vars: { msgs: 3, outcome: '失败' },
+      note: '<b>工具执行失败</b>：真实函数发现 customer_id 格式不对，返回<b>模型可读</b>的错误 <code>{"error":"customer_id 格式应为 C 开头 8 位"}</code>——而不是堆栈跟踪（模型读不懂）' },
+    { vars: { msgs: 4, calls: 2, retry: 1, outcome: '待执行' },
+      note: '<b>模型读错重试</b>：错误信息就是给模型的下一个 Prompt——它读懂格式要求，修正为 <code>"C0000001"</code> 重新填单。可读错误比堆栈的重试成功率高 <b>40 个点</b>' },
+    { vars: { msgs: 5, outcome: '成功' },
+      note: '<b>执行成功 → 回填</b>：运行时执行真正的函数，结果作为 tool 消息回填上下文——模型这时才「看到」3 笔订单' },
+    { vars: { msgs: 6, outcome: '完成' },
+      note: '<b>终答</b>：模型基于工具结果继续生成——填单-执行-回填循环走完一圈。模型全程没有执行过任何函数：FC 是<b>机制</b>（单次调用），Agent 是<b>策略</b>（多步规划着用）' },
+  ];
+
+  mount('[data-demo="fc-loop"]', (root) => {
+    const q = (s) => root.querySelector(s);
+    // 消息按时间顺序：m0 m1 m2 m3 m4 m5；边 a_i 在第 i+1 步点亮
+    const M = ['fc-m0', 'fc-m1', 'fc-m2', 'fc-m3', 'fc-m4', 'fc-m5'].map((id) => q(`#${id}`));
+    const A = ['fc-a0', 'fc-a1', 'fc-a2', 'fc-a3', 'fc-a4'].map((id) => q(`#${id}`));
+
+    createStepper(root, {
+      steps: STEPS,
+      interval: 1800,
+      paint(_step, k) {
+        M.forEach((m, i) => { m.classList.toggle('seen', i < k); m.classList.toggle('cur', i === k); });
+        A.forEach((a, i) => a.classList.toggle('lit', k >= i + 1));
+      },
+    });
+  });
+</script>
