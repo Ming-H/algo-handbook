@@ -36,15 +36,6 @@ description: 两大偏置的深度战争——TARNet 的共享表征与 IPM 对�
 
 深度 uplift 的全部演化压缩在两张战报表：表征对齐打混杂（IPM/三头/剔除）、结构设计打归纳（共享塔/可加分解/连续头）；从 TARNet 到 DFCL，重心从“估得准”移向“决策好”。与元学习的分工收一句：**积木版灵活、深度版高维、树系版可解释**——三族在工业里按数据形态与延迟预算各就各位。下一节解决所有 CATE 模型的共同考题：**没有真值的模型怎么评**。
 
-## 习题
-
-1. 写出 TARNet/CFR 的完整损失（三项：两头的监督 + IPM 正则），并推导“IPM 系数为零退化为 TARNet、两头独立退化近似 T-learner”的两个极限。
-2. 数值演示 DragonNet 的噪声剔除：构造 $X = (X_{rel}, X_{irr})$（前者影响 T 与 Y、后者只影响 Y），训练后比较两部分表征的信息量（线性探针精度）。
-3. 实现 FlexTENet 的简化版（共享塔 + 私有塔拼接），在“两组规律相近/相异”两份数据上比较其共享占比的自适应变化。
-4. DRNet 的分档与 VCNet 的可变头在剂量-响应曲线上的拟合对比：以真实的非线性曲线（如 $\tau(d) = d\cdot e^{-d}$）为靶，量化两法的逼近误差。
-5. 推导 EUEN 的 logit 可加分解为何保证数值域（给出概率域直接相加的反例），并说明 EEUEN 曝光子网如何改变 estimand（从“发券增量”到“看到券的增量”）。
-6. 实践题：在含文本/图像特征的营销数据上对比 X-boost 与一个简化的 DragonNet（表特征版），高维表征带来的增益在什么样本量下显现？给出两法的 Qini-样本量曲线。
-
 ## 参考文献
 
 1. Shalit U, Johansson F, Sontag D. Estimating individual treatment effects: generalization bounds and algorithms[C]//Proceedings of the 34th International Conference on Machine Learning. Sydney: PMLR, 2017, 70: 4135-4144.

@@ -28,15 +28,6 @@ PPO 训练时**四个模型同时在显存**：策略、参考（算 KL）、RM�
 
 RLHF 以排序标注教品味（BT 损失）、以 PPO 追高分（KL 拴缰绳）——InstructGPT 的经典配方与"四模型炼丹"的工程痛点。下一节：把两步压成一步的 DPO——它的动机全部来自本节的两处痛点。
 
-## 习题
-
-1. 推导 Bradley-Terry 损失与 Plackett-Luce（全排序）的关系；标注不一致（环状偏好）时的鲁棒处理。
-2. 模拟 reward hacking：构造一个有漏洞的 RM（偏好长回答），展示无 KL 时策略的退化轨迹与 KL 项的抑制。
-3. 价值函数（critic）的收敛性分析：GAE 的偏差-方差参数扫描，对训练稳定性的影响。
-4. RM 的规模实验：RM 与策略同量级 vs 小 RM——打分质量与 hack 风险的联合变化。
-5. 四模型的显存优化设计：哪些可共享权重/冻结/offload——给出一套显存减半的部署方案。
-6. 实践题：以小型模型复现三阶段 RLHF（含简化 PPO），对比 {纯 SFT, +RLHF} 的人类偏好胜率与 reward hacking 的发生频率（故意削弱 RM）。
-
 ## 参考文献
 
 1. Ouyang, L., et al. Training language models to follow instructions with human feedback (InstructGPT). NeurIPS 2022.

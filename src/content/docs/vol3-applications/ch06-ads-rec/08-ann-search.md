@@ -36,15 +36,6 @@ description: 亿级向量的毫秒近邻——精确路线的维度灾难、近�
 
 精确路线死于维度灾难；近似三路线各占一生态位（IVF 可调、Annoy 可共享、HNSW 高性能）、PQ 管内存——召回率-QPS 曲线是选型的唯一裁判。至此召回篇（第 4–8 节）闭环；下一节进入排序篇：特征交叉的军备赛。
 
-## 习题
-
-1. 实现简化 IVF（K-means 分桶 + nprobe 扫描），扫描 nprobe 画召回率-QPS 曲线；说明桶数 K 与 nprobe 的联合调法（K 大桶细 vs K 小桶粗）。
-2. 说明 KD-Tree 高维退化的机制：构造 128 维的随机数据，实测 KD-Tree 与线性扫描的查询比随维度的变化。
-3. 实现 HNSW 的插入与查询（或调 hnswlib），扫描 M 与 efSearch 两参数，报告召回率-延迟曲线与内存占用；解释 M 与 ef 的分工。
-4. 复现 PQ 的压缩失真：对真实嵌入做 8/16/32 段切分，计算距离的相对误差分布与 Recall@10 的衰减。
-5. LSH 的多桶"与/或"策略实验：随机投影哈希族下，两种组合的 precision-recall 交换；说明为何实践输给图方法。
-6. 实践题：为千万级物料向量设计检索方案——内存预算、更新频率、延迟 SLA 三约束下的索引选型与参数，输出完整的部署文档。
-
 ## 参考文献
 
 1. Johnson, J., Douze, M., Jégou, H. Billion-scale Similarity Search with GPUs（Faiss）. IEEE Trans. Big Data, 2017.

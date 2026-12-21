@@ -27,15 +27,6 @@ description: 切香肠的三种刀法——BPE 频率合并的构建、WordPiece
 
 Tokenizer 是模型的输入边界：BPE 频率合并给"子词=压缩最优"的合法性，谱系各占一生态位，词表大小是参数-容量的汇率，中文与数字是切法敏感的两类内容。它决定模型"看见什么"——下一节讲模型怎么从这些 token 学出两种截然不同的能力形态（Bert 与 GPT）。
 
-## 习题
-
-1. 手工跑 BPE 五轮（自选微型语料），写出每轮的最高频对与合并结果；对比不同停止阈值下的词表。
-2. 用 tiktoken/transformers 对中英对照文档实测 token 数比值；扫描不同词表大小（同模型蒸馏版），报告比值变化。
-3. 分析 WordPiece 与 BPE 在同一语料上的合并差异（似然 vs 频率），构造两者产出不同切分的具体词。
-4. 数字 tokenization 对算术的影响实验：整存 vs 逐位拆分下同模型的加法准确率对比，并解释链式推理的作用。
-5. 说明 BBPE 为何消灭 OOV（字节兜底），以及由此引入的新问题（同一汉字的多字节表示冲突）。
-6. 实践题：以 SentencePiece 在领域语料训一个 32k 中文词表，与通用词表对比领域文本的压缩率与下游分类微调效果。
-
 ## 参考文献
 
 1. Sennrich, R., et al. Neural Machine Translation of Rare Words with Subword Units (BPE). ACL 2016.

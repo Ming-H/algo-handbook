@@ -27,15 +27,6 @@ description: 批处理性能圣经——RDD 血统与 Stage 划分（宽依赖�
 
 血统与 Stage 的懒执行框架；shuffle 是写盘 + 网络的双重代价（一切调优的原点）；九式五条 + 七参数 + 倾斜六连 = 手撕 Spark 调优的全部骨架。第 1 章至此收束——笔试第一环节的弹药全部就位。
 
-## 习题
-
-1. 手画血统图并划分 Stage（含 union 与 join 的混合 DAG）；标注每个 stage 的分区数。
-2. reduceByKey vs groupByKey 的网络量对比实验（模拟数据实测传输字节数）；map 端聚合的收益量化。
-3. 持久化的级别选择（MEMORY_ONLY vs MEMORY_AND_DISK vs 序列化）与 spill 的触发条件。
-4. 倾斜六连的适用矩阵：每种解法的触发条件、代价与相互组合——写出决策树。
-5. 资源参数的调优实验：扫 executor-cores（1/2/4）与 parallelism 的联合网格——找吞吐拐点。
-6. 实践题：为日常 Spark 任务建性能档案——血统图、shuffle 量、倾斜诊断与六连应用记录、优化前后时长账本。
-
 ## 参考文献
 
 1. 《Spark 性能调优实战》.

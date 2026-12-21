@@ -42,15 +42,6 @@ import RagPipelineDemo from '../../../../components/demos/RagPipelineDemo.astro'
 
 RAG 五段流水线（分块-嵌入-索引-检索-重排-生成）；重排是最划算的升级、混合检索治语义与术语的两头；评估检索生成分家；Agentic 化把检索从固定管线升级为决策。**RAG vs 微调的判断**：知识频繁变 → RAG；行为/风格固化 → 微调；两者可叠。下一节：让模型可靠地说机器话与动手——结构化输出与 Function Calling。
 
-## 习题
-
-1. 分块策略的对比实验：\{定长, 递归, 结构, 结构+overlap\} 四版的检索 Recall@10 与下游答案正确率——验证"切对地方"的收益。
-2. 实现混合检索（向量 + BM25 + RRF 融合），扫融合权重画 Recall 曲线；给出两者互补的定量分析（命中集的差集）。
-3. 重排的收益分解：bi-encoder 召回 vs +cross-encoder 重排 vs +LLM 重排的三级对比（质量-延迟-成本三维）。
-4. 忠实度评估的实现：引用回溯（答案句 → 块 ID 的对齐）自动化——与人工标注的一致性校准。
-5. query 改写的消融：\{原 query, 口语规范化, HyDE（假设文档）, 多查询扩展\} 四版的召回率对比。
-6. 实践题：为领域文档建生产级 RAG——分块方案、嵌入选型、混合检索、重排、引用生成、golden 集 100 条与月度回归——完整工程文档。
-
 ## 参考文献
 
 1. Lewis, P., et al. Retrieval-Augmented Generation. NeurIPS 2020.
