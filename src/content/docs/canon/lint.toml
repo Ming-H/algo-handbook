@@ -6,9 +6,14 @@
 
 [structure]
 required_sections = ["小结", "习题", "参考文献"]
+# 结构性小节可不编号（章导读的篇/阅读方式/接口/配套等）
+unnumbered_headings = ["学习目标", "小结", "习题", "参考文献", "延伸阅读", "附录", "导读", "阅读方式", "与其他各卷的接口", "配套资源", "配套书", "思想篇", "方法篇", "应用篇", "实验篇", "落地篇", "原理篇", "对齐篇", "推理篇"]
 
 [register]
-allowed_en_extra = ["Huber", "AdaBoost", "SVM", "Gibbs", "Laplace", "Markov", "focal", "margin", "shrinkage", "ranking", "surrogate", "gap", "loss", "pacing", "bidding", "auction", "lookalike", "uplift", "bandit", "embedding", "retention", "funnel", "cohort", "attribution", "recall", "rerank", "calibration"]
+allowed_en_extra = ["Huber", "AdaBoost", "SVM", "Gibbs", "Laplace", "Markov", "focal", "margin", "shrinkage", "ranking", "surrogate", "gap", "loss", "pacing", "bidding", "auction", "lookalike", "uplift", "bandit", "embedding", "retention", "funnel", "cohort", "attribution", "recall", "rerank", "calibration",
+    "SUTVA", "estimand", "X-learner", "T-learner", "DR-learner", "R-learner", "switchback", "Cross-fitting",
+    "Rubin", "Pearl", "Neyman", "Holland", "Rosenbaum", "McCrary", "Horvitz", "Thompson", "Robins", "Imbens",
+    "DragonNet", "TARNet", "FlexTENet", "DESCN", "ESCM", "NOTEARS", "CES", "do", "pre", "post"]
 
 [cjk]
 quote_style = "curly"
