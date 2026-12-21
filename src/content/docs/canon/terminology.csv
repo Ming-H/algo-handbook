@@ -1,0 +1,11 @@
+zh,en,aliases,forbidden,note
+代理损失,surrogate loss,,"替代损失|代替损失|代偿损失",0-1 损失的凸上界或光滑替代，统一译作「代理损失」
+0-1 损失,0-1 loss,零一损失,"01 损失|0—1 损失|0–1 损失",半角连字符；不用全角或破折号
+hinge 损失,hinge loss,铰链损失,铰链损失,保留英文 hinge；首次出现写「hinge 损失」
+对数损失,log loss,,逻辑损失,本页专指 ln(1+e^{−z})；交叉熵作为其概率形式另行说明
+经验风险最小化,ERM,,经验风险最小化原则,正文用中文全称，括注 (ERM)
+结构风险最小化,SRM,,,
+交叉熵,cross entropy,交叉嫡,交叉嫡,「嫡」为错字
+KL 散度,KL divergence,KL散度;相对熵,"KL散度",英文缩写与中文之间留空格
+期望风险,expected risk,,,
+极大似然估计,maximum likelihood estimation,最大似然估计,最大似然估计,全书统一「极大似然」

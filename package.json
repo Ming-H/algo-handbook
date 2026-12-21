@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "gen:sidebar": "node scripts/gen-sidebar.mjs"
+    "gen:sidebar": "node scripts/gen-sidebar.mjs",
+    "lint:content": "python3 \"${LINT_HOME:-../../my-skills/tech-book-conventions}/scripts/lint_handbook.py\" src/content/docs --quiet"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

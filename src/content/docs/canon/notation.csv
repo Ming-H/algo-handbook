@@ -1,0 +1,49 @@
+symbol,meaning,aliases,forbid_regex,note
+\boldsymbol{x},样本特征向量（粗体小写）,"\mathbf{x};\vec{x}",,全书向量用 \boldsymbol；标量用普通斜体
+x,特征标量 / 输入随机变量的取值,,,随上下文；向量一律 \boldsymbol{x}
+y,标签 / 真实值,,,
+\hat{y},模型预测值,,,
+\hat{f},经验风险最小化得到的模型,,,
+z,间隔 z = y f(\boldsymbol{x}),,,仅分类损失一节使用
+f,模型 / 预测函数 f(\boldsymbol{x}),,,函数用普通斜体
+L,"损失函数 L(y, f(\boldsymbol{x}))",,L\(\s*\\theta,"损失以 (y, f(x)) 为自变量；似然与对数似然用 P(θ)、ℓ(θ)，勿写 L(θ)"
+\ell,对数似然 ℓ(θ),,,
+\theta,参数向量,,,
+\hat{\theta},参数的估计,,,
+\pi,先验分布 π(θ),,,
+P,概率 / 似然 P(y | x; θ),,,
+p,数据的真实分布,,,与 q 成对出现
+q,模型分布,,,与 p 成对出现
+\hat{p},预测概率,,,
+N,样本数（标量大写）,,,
+n,样本数或维度（视章节约定）,,,
+i,样本下标,,,
+k,类别数 / 指数参数,,,
+d,特征维数（R^d 的指数）,,,
+r,残差 r = y − f(\boldsymbol{x}),,,
+e,自然常数,,,不用作误差；误差用 ε
+\delta,Huber 损失切换点,,,本页专用；他页用 δ 表示 Dirac 时须在页首声明
+\lambda,正则系数,,,
+\Omega,模型复杂度项 Ω(f),,,假设空间用 \mathcal{F} 或 \mathcal{H}，勿复用 Ω
+H,熵 H(p) 与交叉熵 H(p, q),,第一个参数为真分布
+R,"风险 R(θ) = E[L]",,,期望风险
+\hat{R},经验风险,,,写作 \hat{R}（不加括号 \hat R 也可，但全书统一）
+X,输入随机变量（大写）,,,
+Y,输出随机变量（大写）,,,
+D,数据集,,,也可用 \mathcal{D}
+\mathcal{X},输入空间,,,
+\mathcal{Y},标签空间,,,
+\mathcal{F},假设空间,,,
+\boldsymbol{w},权重向量（粗体小写）,,,
+\boldsymbol{y},标签向量,,,
+\hat{\boldsymbol{w}},参数估计,,,
+X,设计矩阵（大写）,,,
+U,左奇异向量矩阵,,,
+V,右奇异向量矩阵,,,
+\Sigma,奇异值对角阵,,,
+\sigma,奇异值,,,
+I,单位矩阵,,,
+j,分量下标,,,
+\mathbb{R},实数集,,,
+\mathbb{E},期望算子,,,
+\mathbb{1},指示函数,\mathbf{1};\mathbb{I},,

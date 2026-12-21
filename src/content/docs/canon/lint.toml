@@ -1,0 +1,14 @@
+# 《算法手册》书级体例配置 —— tech-book-conventions linter 自动发现
+# 完整默认值：python3 ~/…/tech-book-conventions/scripts/lint_handbook.py --dump-config
+
+[meta]
+# section_count / chapter_count 不写：由文件路径自动推导（每章节数不同）
+
+[structure]
+required_sections = ["小结", "习题", "参考文献"]
+
+[register]
+allowed_en_extra = ["Huber", "AdaBoost", "SVM", "Gibbs", "Laplace", "Markov", "focal", "margin", "shrinkage", "ranking", "surrogate", "gap", "loss", "pacing", "bidding", "auction", "lookalike", "uplift", "bandit", "embedding", "retention", "funnel", "cohort", "attribution", "recall", "rerank", "calibration"]
+
+[cjk]
+quote_style = "curly"
