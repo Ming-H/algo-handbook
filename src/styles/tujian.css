@@ -182,23 +182,30 @@ svg text{font-family:var(--sl-font);}
 .ccardrow{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0;}
 
 /* ── 首页 ── */
-.hero{padding:40px 34px 26px; text-align:center;}
-.hero .sname{font-family:Georgia,"Times New Roman","PingFang SC",serif; font-size:34px; font-weight:700; color:var(--hd-ink); letter-spacing:.04em;}
-.hero .slogan{font-size:15px; color:var(--accent); font-weight:600; margin-top:8px;}
-.hero .domains{font-size:12px; color:var(--sub); margin-top:10px; line-height:1.9;}
-.hero .domains b{color:var(--crumb-b); font-weight:600;}
-.pillrow{display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap;}
-.pill{border:1px solid var(--tag-bd); border-radius:16px; padding:2px 12px; font-size:11.5px; color:var(--sub); text-decoration:none;}
-.pill:hover{border-color:var(--accent); color:var(--accent);}
-.partrow{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:10px 0;}
-.partcard{border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:10px;
-  padding:12px 15px; background:var(--card); text-decoration:none; display:block; color:var(--ink);}
-.partcard:hover{border-color:var(--accent); border-left-color:var(--accent);}
+.hero{padding:48px 34px 32px; text-align:center;}
+.hero .sname{font-family:Georgia,"Times New Roman","PingFang SC",serif; font-size:42px; font-weight:700; color:var(--hd-ink); letter-spacing:.04em;}
+.hero .slogan{font-size:16px; color:var(--accent); font-weight:600; margin-top:10px;}
+.pillrow{display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;}
+.pill{border:1px solid var(--tag-bd); border-radius:16px; padding:4px 16px; font-size:13px; color:var(--sub); text-decoration:none;}
+.pill:hover{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+.partrow{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin:14px 0;}
+.partcard{border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px;
+  padding:14px 16px; background:var(--card); text-decoration:none; display:block; color:var(--ink);}
+.partcard:hover{border-color:var(--accent); border-left-color:var(--accent); box-shadow:0 2px 8px rgba(0,105,92,.08);}
 .partcard .pn2{font-size:11px; font-weight:700; color:var(--accent); letter-spacing:.08em;}
-.partcard .pt{font-size:15px; font-weight:700; margin-top:2px; color:var(--hd-ink);}
-.partcard .pd2{font-size:12px; color:var(--sub); margin-top:4px; line-height:1.55;}
-.partcard .pm{font-size:11px; color:var(--sub); margin-top:8px;}
-.partcard .pm b{color:var(--accent); font-weight:700;}
+.partcard .pt{font-size:17px; font-weight:700; margin-top:4px; color:var(--hd-ink);}
+.partcard .pd2{font-size:12.5px; color:var(--sub); margin-top:6px; line-height:1.55;}
+.partcard .pm{font-size:11px; color:var(--sub); margin-top:10px;}
+.partcard .pm b{color:var(--accent); font-weight:700; font-size:14px;}
+/* 八章概览网格（2×4 或 4×2，紧凑） */
+.chapgrid8{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0;}
+.chapgrid8 .chapcard{border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:var(--card);
+  text-decoration:none; color:var(--ink); display:block; transition:border-color .15s;}
+.chapgrid8 .chapcard:hover{border-color:var(--accent);}
+.chapgrid8 .chapcard .ct{font-size:13px; font-weight:700; color:var(--accent); display:flex; align-items:center; gap:6px;}
+.chapgrid8 .chapcard .cd2{font-size:11px; color:var(--sub); margin-top:4px; line-height:1.45;
+  overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+.chapgrid8 .chapcard .cmeta{display:flex; align-items:center; gap:6px; margin-top:6px; font-size:10px; color:var(--sub);}
 .news{list-style:none; margin:6px 0; padding:0;}
 .news li{display:flex; gap:10px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:13px; align-items:baseline;}
 .news .nd{flex:none; font-family:var(--sl-font-mono); font-size:11.5px; color:var(--accent); font-weight:700;}
@@ -303,6 +310,7 @@ footer.sl-flex{margin:0; padding:0;}
   .hero{padding:28px 16px 18px;}
   .hero .sname{font-size:27px;}
   .partrow{grid-template-columns:1fr;}
+  .chapgrid8{grid-template-columns:1fr 1fr;}
   .chapgrid{grid-template-columns:1fr;}
   .sl-markdown-content{font-size:14.5px;}
 }
