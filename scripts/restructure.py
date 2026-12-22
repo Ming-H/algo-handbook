@@ -36,13 +36,7 @@ def in_spans(pos, spans):
     return any(a <= pos < b for a, b in spans)
 
 # ── 规则 1: 分号枚举 → 列表 ──
-ENUM_INTRO = re.compile(
-    r'([{CJK}）\]]（?'                            # 前文结尾
-    r'(?:三|四|五|两|\d+|其)[条种个点位步面线环节]'   # 数量词
-    r'[{CJK]：]\s*'                                # 冒号
-    r')'
-    r'(.+)'                                         # 枚举内容
-).format(CJK=CJK)
+CJK_PAT = r'[一-鿿]'
 
 def try_enumerate_to_list(line):
     """尝试把 'XX三条：A；B；C' 转为 'XX三条：\\n\\n- **A**\\n- **B**\\n- **C**'
@@ -96,7 +90,7 @@ def try_split_paragraph(para, min_len=150, min_sentences=3):
     return '\n\n'.join(sentences)
 
 # ── 规则 3: 粗体概念分段 ──
-BOLD_CONCEPT = re.compile(r'\*\*[{CJK}A-Za-z][{CJK}A-Za-z0-9\s×÷+/()（）]*\*\*[（(]')
+BOLD_CONCEPT = re.compile(r'\*\*[一-鿿A-Za-z][一-鿿A-Za-z0-9\s×÷+/()（）]*\*\*[（(]')
 
 def try_bold_concept_split(para):
     """如果段落中有 2+ 个 '**概念名**（' 开头的独立论述，在每个概念前分段"""

@@ -7,14 +7,20 @@ description: 训练随机失活、推理全员的完整机制——Inverted 式�
 
 ## 15.1 机制与缩放
 
-训练时每步对激活施加伯努利掩码 $\boldsymbol{m}\sim\mathrm{Bern}(1-p)$（以 $p$ 概率置零）；推理时不掩码。**期望对齐**是训推一致的核心：失活使下层输入期望缩至 $(1-p)$ 倍，必须在某侧补偿。**Inverted Dropout**（现代默认）在**训练侧**除以 $(1-p)$，推理侧零改动：
+训练时每步对激活施加伯努利掩码 $\boldsymbol{m}\sim\mathrm{Bern}(1-p)$（以 $p$ 概率置零）；推理时不掩码。
+
+**期望对齐**是训推一致的核心：失活使下层输入期望缩至 $(1-p)$ 倍，必须在某侧补偿。
+
+**Inverted Dropout**（现代默认）在**训练侧**除以 $(1-p)$，推理侧零改动：
 
 $$
 \tilde{\boldsymbol{a}} = \frac{\boldsymbol{m}\odot\boldsymbol{a}}{1-p} \quad(\text{训练}), \qquad \boldsymbol{a}\quad(\text{推理，原样}).
 \tag{15.1}
 $$
 
-缩放的推导一行：$\mathbb{E}[\boldsymbol{m}\odot\boldsymbol{a}/(1-p)] = (1-p)\boldsymbol{a}/(1-p) = \boldsymbol{a}$：掩码的期望恰为 $1-p$，除回去恢复期望。旧式（推理侧乘 $1-p$）等价但把代价塞进了部署侧，已被淘汰。
+缩放的推导一行：$\mathbb{E}[\boldsymbol{m}\odot\boldsymbol{a}/(1-p)] = (1-p)\boldsymbol{a}/(1-p) = \boldsymbol{a}$：掩码的期望恰为 $1-p$，除回去恢复期望。
+
+旧式（推理侧乘 $1-p$）等价但把代价塞进了部署侧，已被淘汰。
 
 ## 15.2 两个解释
 

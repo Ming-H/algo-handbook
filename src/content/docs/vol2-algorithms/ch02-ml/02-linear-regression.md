@@ -76,7 +76,9 @@ $$
 \tag{2.6}
 $$
 
-对固定的 $\sigma^2$，前两项与 $\tilde{\boldsymbol{w}}$ 无关，第三项的系数 $-\tfrac{1}{2\sigma^2}$ 为负，故**极大化对数似然等价于极小化残差平方和**，即最小二乘。反过来，$\sigma^2$ 的极大似然估计为 $\hat\sigma^2 = \tfrac{1}{N}\|\boldsymbol{y}-\boldsymbol{X}\hat{\tilde{\boldsymbol{w}}}\|^2$（残差平方的均值）。
+对固定的 $\sigma^2$，前两项与 $\tilde{\boldsymbol{w}}$ 无关，第三项的系数 $-\tfrac{1}{2\sigma^2}$ 为负，故**极大化对数似然等价于极小化残差平方和**，即最小二乘。
+
+反过来，$\sigma^2$ 的极大似然估计为 $\hat\sigma^2 = \tfrac{1}{N}\|\boldsymbol{y}-\boldsymbol{X}\hat{\tilde{\boldsymbol{w}}}\|^2$（残差平方的均值）。
 
 这一推导是第 1 节命题 1.2 的第一个实例：**高斯噪声 → MSE**。它同时给出最小二乘的适用边界：噪声须近似高斯（对称、薄尾）、同方差。重尾噪声下平方惩罚对离群点过度敏感，修正方向即第 1 节的 Huber 损失；异方差场合则应加权最小二乘（以 $1/\sigma_i^2$ 为权重）。
 
@@ -84,13 +86,17 @@ $$
 
 ## 2.4 几何视角：正交投影
 
-将 $\boldsymbol{y}\in\mathbb{R}^N$ 视为 $N$ 维空间中的向量，$\boldsymbol{X}$ 的列张成 $d+1$ 维子空间 $\mathrm{col}(\boldsymbol{X})$。线性模型能输出的全部预测构成 $\{\boldsymbol{X}\tilde{\boldsymbol{w}}\} = \mathrm{col}(\boldsymbol{X})$，即**最小二乘就是在这个子空间里找离 $\boldsymbol{y}$ 最近的点**。
+将 $\boldsymbol{y}\in\mathbb{R}^N$ 视为 $N$ 维空间中的向量，$\boldsymbol{X}$ 的列张成 $d+1$ 维子空间 $\mathrm{col}(\boldsymbol{X})$。
+
+线性模型能输出的全部预测构成 $\{\boldsymbol{X}\tilde{\boldsymbol{w}}\} = \mathrm{col}(\boldsymbol{X})$，即**最小二乘就是在这个子空间里找离 $\boldsymbol{y}$ 最近的点**。
 
 > **命题 2.2** $\hat{\boldsymbol{y}} = \boldsymbol{X}\tilde{\boldsymbol{w}}^{*}$ 是 $\boldsymbol{y}$ 在 $\mathrm{col}(\boldsymbol{X})$ 上的正交投影；等价地，残差向量 $\boldsymbol{e} = \boldsymbol{y} - \hat{\boldsymbol{y}}$ 与 $\boldsymbol{X}$ 的每一列正交：$\boldsymbol{X}^{\mathsf{T}}\boldsymbol{e} = \boldsymbol{0}$。
 >
 > **证明** 正规方程 (2.3) 即 $\boldsymbol{X}^{\mathsf{T}}(\boldsymbol{y} - \boldsymbol{X}\tilde{\boldsymbol{w}}^{*}) = \boldsymbol{X}^{\mathsf{T}}\boldsymbol{e} = \boldsymbol{0}$，此为正交性。若存在 $\boldsymbol{u}\in\mathrm{col}(\boldsymbol{X})$ 更近，则 $\|\boldsymbol{y}-\boldsymbol{u}\|^2 = \|\boldsymbol{y}-\hat{\boldsymbol{y}}\|^2 + \|\hat{\boldsymbol{y}}-\boldsymbol{u}\|^2$（勾股定理，因 $\boldsymbol{y}-\hat{\boldsymbol{y}}$ 垂直于子空间而 $\hat{\boldsymbol{y}}-\boldsymbol{u}$ 属于子空间），故 $\hat{\boldsymbol{y}}$ 为最近点。投影矩阵 $\boldsymbol{P} = \boldsymbol{X}(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})^{-1}\boldsymbol{X}^{\mathsf{T}}$ 满足 $\boldsymbol{P}^{\mathsf{T}}=\boldsymbol{P}$、$\boldsymbol{P}^2=\boldsymbol{P}$。$\blacksquare$
 
-“残差与每个特征正交”是极重要的诊断语言：最小二乘把 $\boldsymbol{y}$ 中**能被特征线性表出的部分**全部吸收进拟合值，剩下的残差与特征零相关。由此立得误差分解：$\|\boldsymbol{y}\|^2 = \|\hat{\boldsymbol{y}}\|^2 + \|\boldsymbol{e}\|^2$——总平方和 = 回归平方和 + 残差平方和，判定系数 $R^2$ 由此定义。
+“残差与每个特征正交”是极重要的诊断语言：最小二乘把 $\boldsymbol{y}$ 中**能被特征线性表出的部分**全部吸收进拟合值，剩下的残差与特征零相关。
+
+由此立得误差分解：$\|\boldsymbol{y}\|^2 = \|\hat{\boldsymbol{y}}\|^2 + \|\boldsymbol{e}\|^2$——总平方和 = 回归平方和 + 残差平方和，判定系数 $R^2$ 由此定义。
 
 ![图 2-4 最小二乘拟合与残差](./assets/ols-fit.svg)
 
@@ -118,7 +124,9 @@ $$
 | 2 | 2 | 5/3 ≈ 1.667 | +1/3 |
 | 3 | 2 | 13/6 ≈ 2.167 | −1/6 |
 
-验证正交性（命题 2.2 的实例）：$\sum_i e_i = -\tfrac16+\tfrac13-\tfrac16 = 0$（残差与常数列正交），$\sum_i x_i e_i = -\tfrac16+\tfrac23-\tfrac12 = 0$（残差与 $x$ 列正交），两条正交条件逐项吻合。残差平方和 $\|\boldsymbol{e}\|^2 = \tfrac1{36}+\tfrac19+\tfrac1{36} = \tfrac{1}{6}$；且可验证任意微调 $(w,b)$ 都使该值增大。
+验证正交性（命题 2.2 的实例）：$\sum_i e_i = -\tfrac16+\tfrac13-\tfrac16 = 0$（残差与常数列正交），$\sum_i x_i e_i = -\tfrac16+\tfrac23-\tfrac12 = 0$（残差与 $x$ 列正交），两条正交条件逐项吻合。
+
+残差平方和 $\|\boldsymbol{e}\|^2 = \tfrac1{36}+\tfrac19+\tfrac1{36} = \tfrac{1}{6}$；且可验证任意微调 $(w,b)$ 都使该值增大。
 
 ## 2.6 正规方程的三个病态情形与补救
 
@@ -127,7 +135,9 @@ $$
 三类补救各有对应：**岭回归**（第 16 节）以 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X} + \lambda\boldsymbol{I}$ 替代，恒正定，同时治理情形一与情形二，代价是有偏；**梯度下降类一阶方法**绕开求逆，治理情形三；**数值线性代数路线**以 QR 分解或 SVD 求解最小二乘（`lstsq` 的内部实现），不显式形成正规方程，条件数从 $\kappa(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})=\kappa(\boldsymbol{X})^2$ 改善为 $\kappa(\boldsymbol{X})$，是数值上的标准做法。
 
 :::caution[工程提醒]
-高维数据上手写 $(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})^{-1}$ 是常见的初学者事故：条件数平方级恶化 + $O(d^3)$ 成本。工程默认应走 SVD/QR 路径（`numpy.linalg.lstsq`、`sklearn.LinearRegression` 均如此），显式正规方程只用于教学与小规模推导。
+高维数据上手写 $(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})^{-1}$ 是常见的初学者事故：条件数平方级恶化 + $O(d^3)$ 成本。
+
+工程默认应走 SVD/QR 路径（`numpy.linalg.lstsq`、`sklearn.LinearRegression` 均如此），显式正规方程只用于教学与小规模推导。
 :::
 
 ## 2.7 与逻辑回归的对照
