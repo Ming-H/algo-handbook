@@ -62,7 +62,7 @@ y = \boldsymbol{w}^{\mathsf{T}}\boldsymbol{x} + b + \varepsilon, \qquad \varepsi
 \tag{2.4}
 $$
 
-即 $y\mid\boldsymbol{x} \sim \mathcal{N}(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b,\ \sigma^2)$（图 2-2 给出直观：均值直线之上，每个位置叠一个等方差的高斯摆动）。似然函数为
+即 $y\mid\boldsymbol{x} \sim \mathcal{N}(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}+b,\ \sigma^2)$（图 2-4 给出直观：均值直线之上，每个位置叠一个等方差的高斯摆动）。似然函数为
 
 $$
 L(\tilde{\boldsymbol{w}}, \sigma^2) = \prod_{i=1}^{N}\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\Big(-\frac{(y_i - \tilde{\boldsymbol{w}}^{\mathsf{T}}\tilde{\boldsymbol{x}}_i)^2}{2\sigma^2}\Big).
@@ -80,7 +80,7 @@ $$
 
 这一推导是第 1 节命题 1.2 的第一个实例：**高斯噪声 → MSE**。它同时给出最小二乘的适用边界：噪声须近似高斯（对称、薄尾）、同方差。重尾噪声下平方惩罚对离群点过度敏感——修正方向即 Huber（§1.2.2）；异方差场合则应加权最小二乘（以 $1/\sigma_i^2$ 为权重）。
 
-![图 2-2 高斯噪声假设下的似然视角](./assets/gauss-likelihood.svg)
+![图 2-4 高斯噪声假设下的似然视角](./assets/gauss-likelihood.svg)
 
 ## 2.4 几何视角：正交投影
 
@@ -92,7 +92,7 @@ $$
 
 "残差与每个特征正交"是极重要的诊断语言：最小二乘把 $\boldsymbol{y}$ 中**能被特征线性表出的部分**全部吸收进拟合值，剩下的残差与特征零相关。由此立得误差分解：$\|\boldsymbol{y}\|^2 = \|\hat{\boldsymbol{y}}\|^2 + \|\boldsymbol{e}\|^2$——总平方和 = 回归平方和 + 残差平方和，判定系数 $R^2$ 由此定义。
 
-![图 2-1 最小二乘拟合与残差](./assets/ols-fit.svg)
+![图 2-3 最小二乘拟合与残差](./assets/ols-fit.svg)
 
 ## 2.5 数值演算示例
 

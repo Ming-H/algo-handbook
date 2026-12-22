@@ -21,7 +21,7 @@ $$
 \tag{6.2}
 $$
 
-注意到 $(\boldsymbol{w}, b)$ 可整体缩放而不改变超平面与距离，取规范化 $\min_i y_i(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}_i+b) = 1$（最近的样本恰好落在函数间隔为 1 处，见图 6-1 的两条虚线），则式 (6.2) 化为 $\max\ 1/\|\boldsymbol{w}\|$，等价于其凸的倒数形式：
+注意到 $(\boldsymbol{w}, b)$ 可整体缩放而不改变超平面与距离，取规范化 $\min_i y_i(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}_i+b) = 1$（最近的样本恰好落在函数间隔为 1 处，见图 2-11 的两条虚线），则式 (6.2) 化为 $\max\ 1/\|\boldsymbol{w}\|$，等价于其凸的倒数形式：
 
 $$
 \min_{\boldsymbol{w}, b}\ \tfrac{1}{2}\|\boldsymbol{w}\|^2 \quad \text{s.t.}\quad y_i(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}_i + b) \ge 1,\ \ i=1,\dots,N.
@@ -30,7 +30,7 @@ $$
 
 这是带线性不等式约束的凸二次规划——目标凸、约束线性，局部最优即全局最优。**间隔的显式值**：在规范化下 $\gamma = 1/\|\boldsymbol{w}\|$，总间隔（两边界间宽度）为 $2/\|\boldsymbol{w}\|$。
 
-![图 6-1 最大间隔与支持向量](./assets/svm-margin.svg)
+![图 2-11 最大间隔与支持向量](./assets/svm-margin.svg)
 
 ## 6.2 拉格朗日对偶
 
@@ -71,7 +71,7 @@ $$
 - $\alpha_i > 0 \Rightarrow y_i(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}_i+b) = 1$——**该样本恰好落在间隔边界上**，称为**支持向量**；
 - $y_i(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{x}_i+b) > 1 \Rightarrow \alpha_i = 0$——间隔之外的样本对解零贡献。
 
-结合式 (6.5)，$\boldsymbol{w} = \sum_i \alpha_iy_i\boldsymbol{x}_i$ 只由支持向量加权组成：**删掉所有非支持向量重新训练，解不变**（图 6-1 中被圈出的点即全部信息）。预测函数同样稀疏：$f(\boldsymbol{x}) = \sum_{i\in SV}\alpha_iy_i\boldsymbol{x}_i^{\mathsf{T}}\boldsymbol{x} + b$，只需对支持向量算内积。与逻辑回归"人人贡献梯度"形成对照：hinge 损失的间隔不敏感区（第 1 节图 1-1）在对偶解里兑现为系数的稀疏性。
+结合式 (6.5)，$\boldsymbol{w} = \sum_i \alpha_iy_i\boldsymbol{x}_i$ 只由支持向量加权组成：**删掉所有非支持向量重新训练，解不变**（图 2-11 中被圈出的点即全部信息）。预测函数同样稀疏：$f(\boldsymbol{x}) = \sum_{i\in SV}\alpha_iy_i\boldsymbol{x}_i^{\mathsf{T}}\boldsymbol{x} + b$，只需对支持向量算内积。与逻辑回归"人人贡献梯度"形成对照：hinge 损失的间隔不敏感区（第 1 节图 2-1）在对偶解里兑现为系数的稀疏性。
 
 ## 6.4 核技巧
 

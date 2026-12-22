@@ -32,7 +32,7 @@ ax.annotate("饱和区：$\\sigma'\\to 0$", xy=(6.4, 0.02), xytext=(3.1, 0.28),
 ax.annotate("", xy=(-6.4, 0.02), xytext=(-5.2, 0.30),
             arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("z（线性输出）"); ax.set_ylabel("函数值")
-ax.set_title("图 3-1  sigmoid 函数及其导数")
+ax.set_title("图 2-5  sigmoid 函数及其导数")
 ax.legend(loc="upper left")
 fig.tight_layout(); fig.savefig(f"{OUT}/sigmoid.svg"); plt.close(fig)
 
@@ -53,7 +53,7 @@ ax.scatter(x1n, x2n, s=18, c="darkblue", edgecolors="white", lw=0.5, label="负�
 ax.annotate("决策边界 $w^Tx+b=0$\n（等概率线 $P=0.5$）", xy=(0.15, 0.15), xytext=(1.2, -3.6),
             fontsize=11, arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$")
-ax.set_title("图 3-2  逻辑回归的概率输出与线性决策边界")
+ax.set_title("图 2-6  逻辑回归的概率输出与线性决策边界")
 ax.legend(loc="upper left")
 fig.tight_layout(); fig.savefig(f"{OUT}/decision-boundary.svg"); plt.close(fig)
 
@@ -76,7 +76,7 @@ axes[1].annotate("被 $\\sigma'$ 压制的梯度\n（学习停滞区）", xy=(0.
 axes[1].set_xlabel("预测概率 $\\hat p$（真实 $y=1$）"); axes[1].set_ylabel("关于 $z$ 的梯度幅值")
 axes[1].set_title("(b) 梯度幅值：MSE 在高置信错误区消失")
 axes[1].legend()
-fig.suptitle("图 3-3  交叉熵与均方误差的损失及梯度对比", y=1.02)
+fig.suptitle("图 2-7  交叉熵与均方误差的损失及梯度对比", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/ce-vs-mse.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图4：数值例子的迭代轨迹 ----------
@@ -95,7 +95,7 @@ ax.axhline(ws[-1], color="gray", ls=":", lw=1)
 ax.annotate(f"收敛至 w ≈ {ws[-1]:.3f}", xy=(25, ws[-1]), xytext=(13, -0.30),
             arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("迭代轮数 t"); ax.set_ylabel("参数 w")
-ax.set_title("图 3-4  数值演算示例：梯度下降的迭代轨迹")
+ax.set_title("图 2-8  数值演算示例：梯度下降的迭代轨迹")
 fig.tight_layout(); fig.savefig(f"{OUT}/gd-trajectory.svg"); plt.close(fig)
 
 # ---------- 图1-1：分类损失关于 margin 的曲线族 ----------
@@ -115,7 +115,7 @@ ax.annotate("间隔带 $0<z<1$：\n分类对但置信不足，\nhinge 仍施惩�
             fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("margin $z = y\,f(x)$（分类得分×真实标签）")
 ax.set_ylabel("损失")
-ax.set_title("图 1-1  分类损失的代理族：0-1 损失及其凸上界")
+ax.set_title("图 2-1  分类损失的代理族：0-1 损失及其凸上界")
 ax.legend(loc="upper right")
 fig.tight_layout(); fig.savefig(f"{OUT}/loss-family.svg"); plt.close(fig)
 
@@ -134,7 +134,7 @@ ax.annotate("δ 控制二次段与线性段的切换点：\n小 δ 更接近 MAE
             arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("残差 $r = y - \\hat{y}$")
 ax.set_ylabel("损失")
-ax.set_title("图 1-2  回归损失族：MAE、MSE 与 Huber 的插值")
+ax.set_title("图 2-2  回归损失族：MAE、MSE 与 Huber 的插值")
 ax.legend(loc="upper center")
 fig.tight_layout(); fig.savefig(f"{OUT}/regression-losses.svg"); plt.close(fig)
 
@@ -154,7 +154,7 @@ for x, y in zip(xs, ys):
 ax.annotate("残差 $e_i = y_i - \\hat y_i$\n（竖直虚线，可正可负）", xy=(4.0, 3.45), xytext=(1.2, 3.9),
             fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("x"); ax.set_ylabel("y")
-ax.set_title("图 2-1  最小二乘：最小化残差平方和的直线")
+ax.set_title("图 2-3  最小二乘：最小化残差平方和的直线")
 ax.legend(loc="lower right")
 fig.tight_layout(); fig.savefig(f"{OUT}/ols-fit.svg"); plt.close(fig)
 
@@ -171,7 +171,7 @@ ax.plot(xx2, w_ls * xx2 + b_ls, lw=2, color="tab:gray", label="均值直线 $E[y
 ax.scatter([], [], s=35, color="tab:red", label="观测值")
 ax.plot([], [], color="tab:blue", lw=1.0, label="各点噪声的高斯密度（同方差）")
 ax.set_xlabel("x"); ax.set_ylabel("y")
-ax.set_title("图 2-2  高斯噪声假设：$y = w^{T}x + b + \\varepsilon,\\ \\varepsilon\\sim\\mathcal{N}(0,\\sigma^2)$")
+ax.set_title("图 2-4  高斯噪声假设：$y = w^{T}x + b + \\varepsilon,\\ \\varepsilon\\sim\\mathcal{N}(0,\\sigma^2)$")
 ax.legend(loc="upper left")
 fig.tight_layout(); fig.savefig(f"{OUT}/gauss-likelihood.svg"); plt.close(fig)
 
@@ -198,7 +198,7 @@ axes[1].annotate(f"$\\langle v_a,v_b\\rangle\\approx{np.dot(v_a,v_b):.2f}$（大
 axes[1].annotate(f"$\\langle v_a,v_c\\rangle\\approx{np.dot(v_a,v_c):.2f}$（小：无关）", xy=(-0.62, -0.32), fontsize=10.5)
 axes[1].set_xlim(-1, 1.15); axes[1].set_ylim(-0.55, 0.95)
 axes[1].set_title("(b) 隐向量内积 = 交叉系数")
-fig.suptitle("图 4-1  FM 的两个收益：参数量坍缩与隐向量泛化", y=1.02)
+fig.suptitle("图 2-9  FM 的两个收益：参数量坍缩与隐向量泛化", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/fm-params.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图5-1：kNN 决策边界随 k 变化 ----------
@@ -219,7 +219,7 @@ for ax, K, ttl in [(axes[0], 1, "(a) 1-NN：边界碎、方差大"), (axes[1], 1
     ax.scatter(nA[:, 0], nA[:, 1], s=16, c="tab:blue", edgecolors="white", lw=0.4)
     ax.scatter(nB[:, 0], nB[:, 1], s=16, c="tab:red", edgecolors="white", lw=0.4)
     ax.set_title(ttl); ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$")
-fig.suptitle("图 5-1  k 近邻：k 是偏差与方差的旋钮", y=1.02)
+fig.suptitle("图 2-10  k 近邻：k 是偏差与方差的旋钮", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/knn-k.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图6-1：最大间隔与支持向量 ----------
@@ -246,7 +246,7 @@ ax.annotate("被圈样本：支持向量\n（落在间隔边界上，\n决定解
             fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlim(-4.2, 4.2); ax.set_ylim(-3.6, 3.6)
 ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$")
-ax.set_title("图 6-1  最大间隔分离：只有支持向量说了算")
+ax.set_title("图 2-11  最大间隔分离：只有支持向量说了算")
 ax.legend(loc="lower right", fontsize=10)
 fig.tight_layout(); fig.savefig(f"{OUT}/svm-margin.svg"); plt.close(fig)
 
@@ -263,7 +263,7 @@ ax.annotate("基尼 ≈ 熵的线性近似\n（$\\ln$ 在 $p=\\frac{1}{2}$ 处�
             fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("二分类正类概率 $p$")
 ax.set_ylabel("不纯度")
-ax.set_title("图 7-1  三种分裂准则的不纯度曲线：同构的钟形")
+ax.set_title("图 2-12  三种分裂准则的不纯度曲线：同构的钟形")
 ax.legend(loc="lower center")
 fig.tight_layout(); fig.savefig(f"{OUT}/impurity.svg"); plt.close(fig)
 
@@ -300,7 +300,7 @@ axes[1].set_xlabel("模型数 $B$ / 轮数")
 axes[1].set_ylabel("测试 MSE")
 axes[1].set_title("(b) 模拟：$y=\\sin(2x)+\\varepsilon$")
 axes[1].legend(fontsize=9.5)
-fig.suptitle("图 8-1  Bagging 与 Boosting 各治一种误差", y=1.02)
+fig.suptitle("图 2-13  Bagging 与 Boosting 各治一种误差", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/bagging-boosting.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图9-1：二阶泰勒的逼近质量 + 正则收缩 ----------
@@ -329,7 +329,7 @@ axes[1].set_xlabel("正则强度 $\\lambda$")
 axes[1].set_ylabel("最优叶权重 $w^{*}=-G/(H+\\lambda)$")
 axes[1].set_title("(b) $\\lambda$ 对叶权重的收缩")
 axes[1].legend()
-fig.suptitle("图 9-1  二阶泰勒与正则化的两个直观", y=1.02)
+fig.suptitle("图 2-14  二阶泰勒与正则化的两个直观", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/xgb-taylor.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图10-1：直方图算法 + 两种生长策略 ----------
@@ -362,7 +362,7 @@ def draw_tree(ax, mode):
     ax.axis("off")
     ax.set_title("(b) " + ("Level-wise 生长" if mode == "level" else "Leaf-wise 生长"))
 draw_tree(axes[1], "level")
-fig.suptitle("图 10-1  LightGBM 的两个核心改造", y=1.02)
+fig.suptitle("图 2-15  LightGBM 的两个核心改造", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/lgbm-hist.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图11-1：三种聚类算法对不同形状数据的适应性 ----------
@@ -395,7 +395,7 @@ for i, (name, X) in enumerate(data):
         ax.set_xticks([]); ax.set_yticks([])
         if i == 0: ax.set_title(aname, fontsize=12)
         if j == 0: ax.set_ylabel(name, fontsize=12)
-fig.suptitle("图 11-1  聚类算法 × 数据形状：凸簇 / 非凸 / 密度差异", y=0.995)
+fig.suptitle("图 2-16  聚类算法 × 数据形状：凸簇 / 非凸 / 密度差异", y=0.995)
 fig.tight_layout(); fig.savefig(f"{OUT}/clustering-shapes.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图12-1：PCA 主方向投影 + 方差解释率 ----------
@@ -429,7 +429,7 @@ axes[1].set_xticks([1, 2]); axes[1].set_xticklabels(["PC1", "PC2"])
 axes[1].set_ylabel("方差解释比例")
 axes[1].set_title("(b) 特征值即方差配额")
 axes[1].legend()
-fig.suptitle("图 12-1  PCA：最近重构与最大可分的同一解", y=1.02)
+fig.suptitle("图 2-17  PCA：最近重构与最大可分的同一解", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/pca-projection.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图13-1：ROC 与 PR 在不平衡数据下的对照 ----------
@@ -456,7 +456,7 @@ axes[1].fill_between(rec, pre, base, color="tab:red", alpha=0.10)
 axes[1].set_xlabel("Recall = TP / (TP+FN)"); axes[1].set_ylabel("Precision = TP / (TP+FP)")
 axes[1].set_title("(b) PR：对少数类严苛得多的账")
 axes[1].legend(loc="upper right")
-fig.suptitle("图 13-1  同一组分数：ROC 稳、PR 敏（不平衡场景）", y=1.02)
+fig.suptitle("图 2-18  同一组分数：ROC 稳、PR 敏（不平衡场景）", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/roc-pr.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图14-1：AUC 的排序视角 ----------
@@ -479,7 +479,7 @@ axes[1].plot([0, 1], [0, 1], ls=":", color="gray")
 axes[1].set_xlabel("FPR"); axes[1].set_ylabel("TPR")
 axes[1].set_title("(b) 分离度决定 ROC 拱高")
 axes[1].legend(loc="lower right", fontsize=10)
-fig.suptitle("图 14-1  AUC 的两种看法：阈值滑动与分布分离", y=1.02)
+fig.suptitle("图 2-19  AUC 的两种看法：阈值滑动与分布分离", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/auc-ranking.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图15-1：复杂度与数据量的误差形态 ----------
@@ -513,7 +513,7 @@ axes[1].set_xlabel("训练样本数 $N$")
 axes[1].set_ylabel("测试误差")
 axes[1].set_title("(b) 数据量轴：学习曲线")
 axes[1].legend(fontsize=9)
-fig.suptitle("图 15-1  偏差与方差的两个观察轴", y=1.02)
+fig.suptitle("图 2-20  偏差与方差的两个观察轴", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/bias-variance.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图16-1：L1 与 L2 的约束区域相切 ----------
@@ -538,7 +538,7 @@ for ax, kind in [(axes[0], "l1"), (axes[1], "l2")]:
     ax.axhline(0, color="gray", lw=0.6); ax.axvline(0, color="gray", lw=0.6)
     ax.set_xlim(-2.3, 2.3); ax.set_ylim(-1.9, 1.9)
     ax.legend(loc="lower right", fontsize=10)
-fig.suptitle("图 16-1  正则化的几何：等高线与约束区域的相遇方式决定稀疏性", y=1.02)
+fig.suptitle("图 2-21  正则化的几何：等高线与约束区域的相遇方式决定稀疏性", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/l1-l2-geometry.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图17-1：非单调关系分桶 + 长尾log变换 ----------
@@ -564,7 +564,7 @@ axes[1].set_title("(b) 长尾 → 对数变换")
 inset = axes[1].inset_axes([0.08, 0.55, 0.42, 0.42])
 inset.hist(np.log(tail), bins=60, color="tab:green", alpha=0.75)
 inset.set_title("log(x)", fontsize=9)
-fig.suptitle("图 17-1  离散化引入非线性 与 长尾变换", y=1.02)
+fig.suptitle("图 2-22  离散化引入非线性 与 长尾变换", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/feat-binning.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图18-1：树重要性的高基数偏差（真实模拟） ----------
@@ -588,7 +588,7 @@ ax.bar(xpos - wdt/2, imp, wdt, color="tab:blue", alpha=0.85, label="分裂增益
 ax.bar(xpos + wdt/2, perm, wdt, color="tab:orange", alpha=0.85, label="置换重要性（打乱后性能降幅）")
 ax.set_xticks(xpos); ax.set_xticklabels(["真信号", "高基数噪声（500 类）", "连续噪声"])
 ax.set_ylabel("重要性")
-ax.set_title("图 18-1  树重要性的高基数偏差：两种口径结论相反")
+ax.set_title("图 2-23  树重要性的高基数偏差：两种口径结论相反")
 ax.legend()
 fig.tight_layout(); fig.savefig(f"{OUT}/feat-importance.svg"); plt.close(fig)
 
@@ -613,7 +613,7 @@ for ax, X_, y_, ttl in [
     ax.scatter(X_[y_==1][:220, 0], X_[y_==1][:220, 1], s=22, c="tab:red", edgecolors="white", lw=0.4, label="少数类")
     ax.set_title(ttl); ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$")
 axes[1].legend(loc="lower right", fontsize=10)
-fig.suptitle("图 19-1  类别不平衡的边界病理与采样的矫正", y=1.02)
+fig.suptitle("图 2-24  类别不平衡的边界病理与采样的矫正", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/imbalance-boundary.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 图20-1：时间穿越 与 目标编码泄漏（真实模拟） ----------
@@ -649,7 +649,7 @@ axes[1].set_ylabel("交叉验证 AUC")
 axes[1].set_title("(b) 泄漏的威力（真实模拟）")
 axes[1].text(0, auc_leak+0.01, f"{auc_leak:.3f}", ha="center", color="tab:red", fontsize=11)
 axes[1].text(1, auc_honest+0.01, f"{auc_honest:.3f}", ha="center", color="tab:blue", fontsize=11)
-fig.suptitle("图 20-1  两类高发泄漏：时间穿越与目标编码", y=1.02)
+fig.suptitle("图 2-25  两类高发泄漏：时间穿越与目标编码", y=1.02)
 fig.tight_layout(); fig.savefig(f"{OUT}/leakage.svg", bbox_inches="tight"); plt.close(fig)
 
 # ---------- 第3章插图（ch03-dl/assets） ----------

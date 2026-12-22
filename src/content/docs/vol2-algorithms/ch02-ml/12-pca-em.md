@@ -22,9 +22,9 @@ $$
 >
 > **证明梗概**（动机二）：拉格朗日形式 $\max \boldsymbol{v}^{\mathsf{T}}\boldsymbol{\Sigma}\boldsymbol{v} - \lambda(\boldsymbol{v}^{\mathsf{T}}\boldsymbol{v}-1)$，驻点条件 $\boldsymbol{\Sigma}\boldsymbol{v} = \lambda\boldsymbol{v}$——候选方向必是特征向量，代入目标值为 $\lambda$，故取最大特征值者；逐维做时正交性由特征向量的正交性自动满足（动机一的证明用恒等式"总散度 = 重构部分 + 残差"：$\sum\|\boldsymbol{x}_i\|^2 = \sum\|\hat{\boldsymbol{x}}_i\|^2 + \sum\|\boldsymbol{x}_i-\hat{\boldsymbol{x}}_i\|^2$，最小化残差即最大化投影散度——两动机由勾股分解缝合，与第 2 节命题 2.2 的分解同构）。$\blacksquare$
 
-图 12-1(a) 展示二维的情形：$v_1$ 指向数据最分散的方向，一维投影点是"重构误差最小"的压缩表示；(b) 给出方差解释率——**特征值就是各主成分分到的方差配额**，降维损失了多少信息可精确报出（被丢弃的特征值之和）。
+图 2-17(a) 展示二维的情形：$v_1$ 指向数据最分散的方向，一维投影点是"重构误差最小"的压缩表示；(b) 给出方差解释率——**特征值就是各主成分分到的方差配额**，降维损失了多少信息可精确报出（被丢弃的特征值之和）。
 
-![图 12-1 PCA 主方向与方差解释率](./assets/pca-projection.svg)
+![图 2-17 PCA 主方向与方差解释率](./assets/pca-projection.svg)
 
 ## 12.2 算法与性质
 
