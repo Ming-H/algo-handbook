@@ -13,7 +13,10 @@ unnumbered_headings = ["学习目标", "小结", "习题", "参考文献", "延�
 allowed_en_extra = ["Huber", "AdaBoost", "SVM", "Gibbs", "Laplace", "Markov", "focal", "margin", "shrinkage", "ranking", "surrogate", "gap", "loss", "pacing", "bidding", "auction", "lookalike", "uplift", "bandit", "embedding", "retention", "funnel", "cohort", "attribution", "recall", "rerank", "calibration",
     "SUTVA", "estimand", "X-learner", "T-learner", "DR-learner", "R-learner", "switchback", "Cross-fitting",
     "Rubin", "Pearl", "Neyman", "Holland", "Rosenbaum", "McCrary", "Horvitz", "Thompson", "Robins", "Imbens",
-    "DragonNet", "TARNet", "FlexTENet", "DESCN", "ESCM", "NOTEARS", "CES", "do", "pre", "post"]
+    "DragonNet", "TARNet", "FlexTENet", "DESCN", "ESCM", "NOTEARS", "CES", "do", "pre", "post",
+    "logit", "one-hot", "tanh", "Lasso", "Ridge", "Poly2", "DeepFM", "field", "Criteo", "Avazu",
+    "Box-Cox", "Faiss", "FTRL-Proximal", "Voronoi", "Lidstone", "SMOTE", "EasyEnsemble",
+    "Borderline-SMOTE", "ADASYN", "GroupKFold", "CV-AUC", "TopK", "K-Means", "odds"]
 
 [cjk]
 quote_style = "curly"

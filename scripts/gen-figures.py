@@ -53,7 +53,7 @@ ax.scatter(x1n, x2n, s=18, c="darkblue", edgecolors="white", lw=0.5, label="负�
 ax.annotate("决策边界 $w^Tx+b=0$\n（等概率线 $P=0.5$）", xy=(0.15, 0.15), xytext=(1.2, -3.6),
             fontsize=11, arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("$x_1$"); ax.set_ylabel("$x_2$")
-ax.set_title("图 2-6  逻辑回归的概率输出与线性决策边界")
+ax.set_title("图 2-8  逻辑回归的概率输出与线性决策边界")
 ax.legend(loc="upper left")
 fig.tight_layout(); fig.savefig(f"{OUT}/decision-boundary.svg"); plt.close(fig)
 
@@ -95,7 +95,7 @@ ax.axhline(ws[-1], color="gray", ls=":", lw=1)
 ax.annotate(f"收敛至 w ≈ {ws[-1]:.3f}", xy=(25, ws[-1]), xytext=(13, -0.30),
             arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("迭代轮数 t"); ax.set_ylabel("参数 w")
-ax.set_title("图 2-8  数值演算示例：梯度下降的迭代轨迹")
+ax.set_title("图 2-6  数值演算示例：梯度下降的迭代轨迹")
 fig.tight_layout(); fig.savefig(f"{OUT}/gd-trajectory.svg"); plt.close(fig)
 
 # ---------- 图1-1：分类损失关于 margin 的曲线族 ----------
@@ -154,7 +154,7 @@ for x, y in zip(xs, ys):
 ax.annotate("残差 $e_i = y_i - \\hat y_i$\n（竖直虚线，可正可负）", xy=(4.0, 3.45), xytext=(1.2, 3.9),
             fontsize=10.5, arrowprops=dict(arrowstyle="->", lw=1))
 ax.set_xlabel("x"); ax.set_ylabel("y")
-ax.set_title("图 2-3  最小二乘：最小化残差平方和的直线")
+ax.set_title("图 2-4  最小二乘：最小化残差平方和的直线")
 ax.legend(loc="lower right")
 fig.tight_layout(); fig.savefig(f"{OUT}/ols-fit.svg"); plt.close(fig)
 
@@ -171,7 +171,7 @@ ax.plot(xx2, w_ls * xx2 + b_ls, lw=2, color="tab:gray", label="均值直线 $E[y
 ax.scatter([], [], s=35, color="tab:red", label="观测值")
 ax.plot([], [], color="tab:blue", lw=1.0, label="各点噪声的高斯密度（同方差）")
 ax.set_xlabel("x"); ax.set_ylabel("y")
-ax.set_title("图 2-4  高斯噪声假设：$y = w^{T}x + b + \\varepsilon,\\ \\varepsilon\\sim\\mathcal{N}(0,\\sigma^2)$")
+ax.set_title("图 2-3  高斯噪声假设：$y = w^{T}x + b + \\varepsilon,\\ \\varepsilon\\sim\\mathcal{N}(0,\\sigma^2)$")
 ax.legend(loc="upper left")
 fig.tight_layout(); fig.savefig(f"{OUT}/gauss-likelihood.svg"); plt.close(fig)
 

@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-22T12:22:44.623193</dc:date>
+    <dc:date>2026-12-22T12:49:43.665963</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -35,7 +35,7 @@ L 113.8176 133.2
 L 113.8176 81.12 
 L 48.5568 81.12 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 125.6832 133.2 
@@ -43,7 +43,7 @@ L 190.944 133.2
 L 190.944 81.12 
 L 125.6832 81.12 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 202.8096 133.2 
@@ -51,7 +51,7 @@ L 268.0704 133.2
 L 268.0704 81.12 
 L 202.8096 81.12 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 279.936 133.2 
@@ -59,7 +59,7 @@ L 345.1968 133.2
 L 345.1968 81.12 
 L 279.936 81.12 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 357.0624 133.2 
@@ -67,7 +67,7 @@ L 422.3232 133.2
 L 422.3232 81.12 
 L 357.0624 81.12 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 434.1888 133.2 
@@ -75,7 +75,7 @@ L 499.4496 133.2
 L 499.4496 81.12 
 L 434.1888 81.12 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 511.3152 133.2 
@@ -83,7 +83,7 @@ L 576.576 133.2
 L 576.576 81.12 
 L 511.3152 81.12 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 475.7184 172.26 
@@ -91,7 +91,7 @@ L 546.912 172.26
 L 546.912 135.804 
 L 475.7184 135.804 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 475.7184 213.924 
@@ -99,7 +99,7 @@ L 546.912 213.924
 L 546.912 177.468 
 L 475.7184 177.468 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_11">
     <path d="M 475.7184 255.588 
@@ -107,7 +107,7 @@ L 546.912 255.588
 L 546.912 219.132 
 L 475.7184 219.132 
 z
-" clip-path="url(#pdf880a4804)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p047fcbb29a)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- 73 -->
@@ -2844,7 +2844,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pdf880a4804">
+  <clipPath id="p047fcbb29a">
    <rect x="12.96" y="29.04" width="593.28" height="260.4"/>
   </clipPath>
  </defs>

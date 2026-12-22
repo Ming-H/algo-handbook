@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-22T12:22:43.165248</dc:date>
+    <dc:date>2026-12-22T12:49:42.213846</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -35,7 +35,7 @@ L 192.24 148.08
 L 192.24 86.16 
 L 68.88 86.16 
 z
-" clip-path="url(#p5d3d651807)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#pf5f5425525)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- 单一模型 -->
@@ -1554,7 +1554,7 @@ L 377.904 148.08
 L 377.904 86.16 
 L 279.216 86.16 
 z
-" clip-path="url(#p695a1bfeda)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p64c2272cd1)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 402.576 148.08 
@@ -1562,7 +1562,7 @@ L 501.264 148.08
 L 501.264 86.16 
 L 402.576 86.16 
 z
-" clip-path="url(#p695a1bfeda)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p64c2272cd1)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="text_4">
     <!-- 模型 $\mu_1$ -->
@@ -2318,7 +2318,7 @@ L 637.584 127.44
 L 637.584 77.904 
 L 538.896 77.904 
 z
-" clip-path="url(#pcaf38f7e70)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p123418c3a0)" style="fill: #fdeeea; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 662.256 127.44 
@@ -2326,7 +2326,7 @@ L 760.944 127.44
 L 760.944 77.904 
 L 662.256 77.904 
 z
-" clip-path="url(#pcaf38f7e70)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p123418c3a0)" style="fill: #eef3fb; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 575.904 201.744 
@@ -2334,7 +2334,7 @@ L 723.936 201.744
 L 723.936 156.336 
 L 575.904 156.336 
 z
-" clip-path="url(#pcaf38f7e70)" style="fill: #e8f5e9; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
+" clip-path="url(#p123418c3a0)" style="fill: #e8f5e9; stroke: #000000; stroke-width: 1.1; stroke-linejoin: miter"/>
    </g>
    <g id="text_8">
     <!-- $\mu_1$ 预测对照组 -->
@@ -4673,13 +4673,13 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p5d3d651807">
+  <clipPath id="pf5f5425525">
    <rect x="7.2" y="69.648" width="246.72" height="206.4"/>
   </clipPath>
-  <clipPath id="p695a1bfeda">
+  <clipPath id="p64c2272cd1">
    <rect x="266.88" y="69.648" width="246.72" height="206.4"/>
   </clipPath>
-  <clipPath id="pcaf38f7e70">
+  <clipPath id="p123418c3a0">
    <rect x="526.56" y="69.648" width="246.72" height="206.4"/>
   </clipPath>
  </defs>
