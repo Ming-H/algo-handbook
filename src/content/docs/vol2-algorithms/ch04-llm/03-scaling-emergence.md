@@ -7,26 +7,26 @@ description: 幂律的工程预算学——Kaplan 与 Chinchilla 的配方之争
 
 ## 3.1 两个配方
 
-**Kaplan（OpenAI 2020）**：$L \propto$ 各自幂律——给定算力时**优先堆参数**。**Chinchilla（DeepMind 2022）**：同等算力下**参数与数据等比放大**——约 **20 token/参数**；按 Kaplan 训的模型普遍"训练不足"（GPT-3 的 175B/300B token 严重欠水）。**推理成本时代的修正**：Llama-3 的 8B 用 15T token（远超 Chinchilla 配比）——**模型小点训久点部署便宜**：训练一次、推理千万次，账从训练侧挪到推理侧（第 3 卷第 17 节的规模化回声）。
+**Kaplan（OpenAI 2020）**：$L \propto$ 各自幂律：给定算力时**优先堆参数**。**Chinchilla（DeepMind 2022）**：同等算力下**参数与数据等比放大**：约 **20 token/参数**；按 Kaplan 训的模型普遍“训练不足”（GPT-3 的 175B/300B token 严重欠水）。**推理成本时代的修正**：Llama-3 的 8B 用 15T token（远超 Chinchilla 配比），**模型小点训久点部署便宜**：训练一次、推理千万次，账从训练侧挪到推理侧（第 3 章第 17 节的规模化回声）。
 
 ## 3.2 涌现与争议
 
-小模型随机、规模过阈值后能力跳变（多步推理/ICL）——机制解释：能力 = 多个子技能的合取，缺一环整体为零。**争议**（2023）：换连续指标（token 级准确率）后曲线平滑——**涌现部分是"不连续评估指标的伪影"**。务实结论：能力随规模渐变，评估方式决定它像跳变还是爬坡（面试提一句立刻显层次）。
+小模型随机、规模过阈值后能力跳变（多步推理/ICL），机制解释：能力 = 多个子技能的合取，缺一环整体为零。**争议**（2023）：换连续指标（token 级准确率）后曲线平滑：**涌现部分是“不连续评估指标的伪影”**。务实结论：能力随规模渐变，评估方式决定它像跳变还是爬坡（面试提一句立刻显层次）。
 
 ## 3.3 工程意义
 
-训练前用小模型族拟合幂律、外推大模型损失——**立项依据**；三者的预算分配有了理论；小模型 + 过量数据 + 蒸馏 = 性价比路线的合法性来源。
+训练前用小模型族拟合幂律、外推大模型损失：**立项依据**；三者的预算分配有了理论；小模型 + 过量数据 + 蒸馏 = 性价比路线的合法性来源。
 
 ## 3.4 数值演算示例
 
-**配比对照**：算力 $C$、按 Chinchilla 应训 $N^* \approx \sqrt{C/20\cdot c}$（简化）；GPT-3 量级 $C$ 下——Kaplan 给 175B/0.3T、Chinchilla 给 70B/1.4T：同算力损失更低约 4%（Chinchilla 论文实测）；Llama-3 的 8B/15T：**单位参数的 token 数 1875 = 配比的 94 倍**——推理时代的极致。**外推的一步**：3 组小模型 $(N, L)$ = $(1\text{B}, 2.5), (3\text{B}, 2.3), (7\text{B}, 2.15)$ 拟合 $\ln L = a - b\ln N$：斜率 $b \approx 0.15$ → 70B 的外推损失 $\approx 1.85$——**立项前把回报率算成一条线**。**涌现的指标实验**：同一模型族的 exact match（0/1）曲线在 10B 跳变、token accuracy 平滑上升——**换尺子换结论**。
+**配比对照**：算力 $C$、按 Chinchilla 应训 $N^* \approx \sqrt{C/20\cdot c}$（简化）；GPT-3 量级 $C$ 下：Kaplan 给 175B/0.3T、Chinchilla 给 70B/1.4T：同算力损失更低约 4%（Chinchilla 论文实测）；Llama-3 的 8B/15T：**单位参数的 token 数 1875 = 配比的 94 倍**：推理时代的极致。**外推的一步**：3 组小模型 $(N, L)$ = $(1\text{B}, 2.5), (3\text{B}, 2.3), (7\text{B}, 2.15)$ 拟合 $\ln L = a - b\ln N$：斜率 $b \approx 0.15$ → 70B 的外推损失 $\approx 1.85$，**立项前把回报率算成一条线**。**涌现的指标实验**：同一模型族的 exact match（0/1）曲线在 10B 跳变、token accuracy 平滑上升：**换尺子换结论**。
 
 ## 3.5 小结
 
-幂律给预算学（配比之争的本质是训练-推理的账本转移）；涌现描述现象但有指标伪影的争议——别当玄学。掌握"小模型外推大损失"的立项纪律。下一节：Transformer 的位置问题——RoPE 与外推。
+幂律给预算学（配比之争的本质是训练-推理的账本转移）；涌现描述现象但有指标伪影的争议：别当玄学。掌握“小模型外推大损失”的立项纪律。下一节：Transformer 的位置问题：RoPE 与外推。
 
 ## 参考文献
 
-1. Kaplan, J., et al. Scaling Laws for Neural Language Models. 2020.
-2. Hoffmann, J., et al. Training Compute-Optimal Large Language Models (Chinchilla). NeurIPS 2022.
-3. Schaeffer, R., et al. Are Emergent Abilities a Mirage? NeurIPS 2023.
+1. Kaplan J, McCandlish S, Henighan T, et al. Scaling laws for neural language models[EB/OL]. (2020-01-23)[2026-12-22]. https://arxiv.org/abs/2001.08361.
+2. Hoffmann J, Borgeaud S, Mensch A, et al. Training compute-optimal large language models[EB/OL]. (2022-03-29)[2026-12-22]. https://arxiv.org/abs/2203.15556.
+3. Schaeffer R, Miranda B, Koyejo S. Are emergent abilities of large language models a mirage?[C]//Advances in Neural Information Processing Systems 36. New Orleans: Curran Associates, 2023: 55565-55581.

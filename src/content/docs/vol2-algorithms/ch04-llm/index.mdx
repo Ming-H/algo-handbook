@@ -1,17 +1,17 @@
 ---
-title: 第4章 大模型原理
-description: Transformer 之后的全部故事——原理五节、对齐四节、推理六节，从"懂模型"出发
+title: 第 4 章 大模型原理
+description: Transformer 之后的全部故事——原理五节、对齐四节、推理六节，从“懂模型”出发
 ---
 
 import ChapterGrid from '../../../../components/tujian/ChapterGrid.astro';
 
-第 3 章止步于 Transformer 结构；本章讲它之后的全部故事。**边界先划清：本章讲"模型本身"（怎么训、怎么对齐、怎么跑得快），一切"用模型"的内容（Prompt/RAG/Agent）在第 8 章。**
+第 3 章止步于 Transformer 结构；本章讲它之后的全部故事。**边界先划清：本章讲“模型本身”（怎么训、怎么对齐、怎么跑得快），一切“用模型”的内容（Prompt/RAG/Agent）在第 8 章。**
 
 <ChapterGrid chapter="ch04-llm" />
 
 ## 原理篇（§1–§5）
 
-- **§1 Tokenizer** — BPE 频率合并、词表权衡、中文与数字的账——模型的输入边界
+- **§1 Tokenizer** — BPE 频率合并、词表权衡、中文与数字的账：模型的输入边界
 - **§2 预训练范式** — MLM vs CLM 的路线之战；GPT 胜出的三条理由（数据无上限/任务即生成/ICL 涌现）
 - **§3 Scaling Law 与涌现** — Kaplan 与 Chinchilla 的配方之争、涌现的争议
 - **§4 位置编码演化** — 正弦 → 可学习 → RoPE（现代标配）与外推技巧
@@ -42,7 +42,7 @@ import ChapterGrid from '../../../../components/tujian/ChapterGrid.astro';
 
 ## 与其他各卷的接口
 
-第 3 章的 Transformer 是前置（QKV/多头/Pre-Norm）；Prompt/RAG/Agent 全在第 8 章；本章的推理优化结论被第 8 章"生产化"直接引用。
+第 3 章的 Transformer 是前置（QKV/多头/Pre-Norm）；Prompt/RAG/Agent 全在第 8 章；本章的推理优化结论被第 8 章“生产化”直接引用。
 
 ## 配套资源
 
