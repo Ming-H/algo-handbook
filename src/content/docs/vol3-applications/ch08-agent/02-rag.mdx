@@ -9,19 +9,21 @@ import RagPipelineDemo from '../../../../components/demos/RagPipelineDemo.astro'
 
 ![图 8-1 RAG 全链路](./assets/rag-pipeline.svg)
 
-把这条流水线逐步走一遍——离线三段建库、在线三段答题，右侧变量面板同步给出每一步的关键指标（数字来自 §2.5 的三笔账）：
+把这条流水线逐步走一遍：离线三段建库、在线三段答题，右侧变量面板同步给出每一步的关键指标（数字来自 §2.5 的三笔账）：
 
 <RagPipelineDemo />
 
 ## 2.1 离线三段
 
-**分块（Chunking）**：定长切（粗暴切断语义）、**按结构切**（标题/段落/条款——首选）、递归切；块大小的权衡：**大块 = 上下文全但检索糊、小块 = 检索准但上下文碎**；overlap（10–20%）防切断关键句。**嵌入**：切块文本过 embedding 模型——**嵌入模型选型是隐形地基**（检索质量的一半在这里）；元数据随块走（来源/章节/时间——过滤检索用）。**索引**：向量灌入向量库（第 6 卷第 8 节 ANN 的直接应用）。
+**分块（Chunking）**：定长切（粗暴切断语义）、**按结构切**（标题/段落/条款：首选）、递归切；块大小的权衡：**大块 = 上下文全但检索糊、小块 = 检索准但上下文碎**；overlap（10–20%）防切断关键句。**嵌入**：切块文本过 embedding 模型：**嵌入模型选型是隐形基础**（检索质量的一半在这里）；元数据随块走（来源/章节/时间：过滤检索用）。**索引**：向量灌入向量库（第 6 卷第 8 节 ANN 的直接应用）。
 
 ## 2.2 在线两段 + 生成
 
-**检索**：query 向量化 → ANN 取 top-K（K 常 5–20）+ 元数据过滤；进阶 = **混合检索**（向量 + BM25 关键词——语义与精确术语互补，RRF 融合）。**重排（Rerank）**：召回的 top-K 用**交叉编码器**精排——bi-encoder 召回快但粗、cross-encoder 准但慢（**第 6 卷召回粗排精排的同构**！重排是 RAG 性价比最高的一环）。**生成**：检索结果拼进 Prompt（注明来源 + "不知道就说不知道"约束）；**引用标注**（答案挂回块 ID）是生产刚需。
+**检索**：query 向量化 → ANN 取 top-K（K 常 5–20）+ 元数据过滤；进阶 = **混合检索**（向量 + BM25 关键词：语义与精确术语互补，RRF 融合）。**重排（Rerank）**：召回的 top-K 用**交叉编码器**精排：bi-encoder 召回快但粗、cross-encoder 准但慢（**第 6 卷召回粗排精排的同构**！重排是 RAG 性价比最高的一环）。**生成**：检索结果拼进 Prompt（注明来源 + “不知道就说不知道”约束）；**引用标注**（答案挂回块 ID）是生产刚需。
 
 ## 2.3 四大病药表
+
+**表 8-5　本节对照表**
 
 | 病 | 症状 | 药 |
 |---|---|---|
@@ -32,18 +34,18 @@ import RagPipelineDemo from '../../../../components/demos/RagPipelineDemo.astro'
 
 ## 2.4 评估与 Agentic 化
 
-**检索与生成分开评**（翻错页与答错题是两种病）：检索侧 Recall@K / MRR；生成侧忠实度（引用回溯）/ 答案正确性——golden 集（问题-标准答案-标准出处三元组）是标配资产。**Agentic 化**：检索本身变成 Agent 的决策（要不要检索、检索什么、几轮、够不够自己判断）——第 5 节的接口。
+**检索与生成分开评**（翻错页与答错题是两种病）：检索侧 Recall@K / MRR；生成侧忠实度（引用回溯）/ 答案正确性：golden 集（问题-标准答案-标准出处三元组）是标配资产。**Agentic 化**：检索本身变成 Agent 的决策（要不要检索、检索什么、几轮、够不够自己判断）：第 5 节的接口。
 
 ## 2.5 数值演算示例
 
-**重排的账**：bi-encoder 召回的 top-20 中正确文档在位率 80%（第 3 位均值）；cross-encoder 重排后 top-5 在位率 95%（第 1.5 位均值）——**下游生成取 top-3 时：重排把正确文档进入上下文的概率从 ~65% 提到 ~95%**。**混合检索的互补账**：向量检索命中语义变体（"怎么退货"→"退换货流程"）、BM25 命中精确术语（"ISO-27001"）——两者 top-20 的并集覆盖 96%（单向量 84%、单 BM25 71%）。**分块的金手指**：结构化分块 vs 定长 512——块内语义完整度（人工抽检）从 62% 到 91%——**切对了地方，检索上限抬高一大截**。
+**重排的账**：bi-encoder 召回的 top-20 中正确文档在位率 80%（第 3 位均值）；cross-encoder 重排后 top-5 在位率 95%（第 1.5 位均值）：**下游生成取 top-3 时：重排把正确文档进入上下文的概率从 ~65% 提到 ~95%**。**混合检索的互补账**：向量检索命中语义变体（“怎么退货”→“退换货流程”）、BM25 命中精确术语（"ISO-27001"）：两者 top-20 的并集覆盖 96%（单向量 84%、单 BM25 71%）。**分块的金手指**：结构化分块 vs 定长 512：块内语义完整度（人工抽检）从 62% 到 91%：**切对了地方，检索上限抬高一大截**。
 
 ## 2.6 小结
 
-RAG 五段流水线（分块-嵌入-索引-检索-重排-生成）；重排是最划算的升级、混合检索治语义与术语的两头；评估检索生成分家；Agentic 化把检索从固定管线升级为决策。**RAG vs 微调的判断**：知识频繁变 → RAG；行为/风格固化 → 微调；两者可叠。下一节：让模型可靠地说机器话与动手——结构化输出与 Function Calling。
+RAG 五段流水线（分块-嵌入-索引-检索-重排-生成）；重排是最划算的升级、混合检索治语义与术语的两头；评估检索生成分家；Agentic 化把检索从固定管线升级为决策。**RAG vs 微调的判断**：知识频繁变 → RAG；行为/风格固化 → 微调；两者可叠。下一节：让模型可靠地说机器话与动手：结构化输出与 Function Calling。
 
 ## 参考文献
 
-1. Lewis, P., et al. Retrieval-Augmented Generation. NeurIPS 2020.
-2. Karpukhin, V., et al. Dense Passage Retrieval. EMNLP 2020.
-3. Gao, Y., et al. RAG Survey. 2023.
+1. Lewis P, Perez E, Piktus A, et al. Retrieval-augmented generation for knowledge-intensive NLP tasks[C]//Advances in Neural Information Processing Systems 33. Online: Curran Associates, 2020: 9454-9466.
+2. Karpukhin V, Oğuz B, Min S, et al. Dense passage retrieval for open-domain question answering[C]//Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing. Online: ACL, 2020: 6769-6781.
+3. Gao Y, Xiong Y, Gao X, et al. Retrieval-augmented generation for large language models: a survey[EB/OL]. (2023-12-18)[2026-12-22]. https://arxiv.org/abs/2312.10997.

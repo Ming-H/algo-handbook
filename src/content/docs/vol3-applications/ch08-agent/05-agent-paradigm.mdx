@@ -13,7 +13,9 @@ import ReActDemo from '../../../../components/demos/ReActDemo.astro';
 
 **模型**（大脑：推理与决策——能力上限）、**工具**（手脚：Function Calling / MCP 接入的能力面）、**记忆**（记性：短期 = 上下文，长期 = 外部存储跨会话）、**循环**（骨架：思考→行动→观察的 while）。**ReAct 的交替格式**：
 
-```
+ReAct 的交替格式实例：
+
+```text
 Thought: 我需要先查这个客户的订单记录
 Action: search_orders(customer_id="12345")
 Observation: [工具返回的三条订单]
@@ -21,9 +23,11 @@ Thought: 订单显示已发货，可以回复物流单号
 Action: reply(...)
 ```
 
-**思考显式化**的收益：下一步行动的质量与"想清楚再动"强相关，且**过程可读可 debug**。
+**思考显式化**的收益：下一步行动的质量与“想清楚再动”强相关，且**过程可读可 debug**。
 
 ## 5.2 范式对照
+
+**表 8-7　本节对照表**
 
 | 范式 | 结构 | 适合 | 风险 |
 |---|---|---|---|
@@ -34,13 +38,13 @@ Action: reply(...)
 
 ## 5.3 工程生死线
 
-**终止条件**（最大步数 + 完成自检 + 死循环检测——没有终止的 Agent 是烧钱的无底洞）；**错误恢复**（工具失败/输出非法的重试-降级-上报阶梯——健壮性的八成在这）；**可观测性**（每步 Thought/Action/Observation 全量落日志——不可 debug 等于不可维护）。
+**终止条件**（最大步数 + 完成自检 + 死循环检测：没有终止的 Agent 是烧钱的无底洞）；**错误恢复**（工具失败/输出非法的重试-降级-上报阶梯：健壮性的八成在这）；**可观测性**（每步 Thought/Action/Observation 全量落日志：不可 debug 等于不可维护）。
 
 ## 5.4 数值演算示例
 
-**ReAct 的一步**：任务"查 A 客户上月消费并发邮件"。Thought 1 → Action: query_orders("A", "上月") → Observation: 3 笔共 1200 元 → Thought 2（需要邮件地址）→ Action: get_profile("A") → Observation: a@x.com → Thought 3 → Action: send_email(...) → Done——**四步三工具**；Plan-and-Execute 版：先出计划 [查单, 查地址, 发邮件] 再逐步执行——**少两轮 Thought 的 token、多一份可能过时的计划**（路径确定时占优）。**终止的账**：无终止保护的 Agent 在某死循环任务烧了 47 步（token 费用 ×47）；加"连续 3 步无进展强制终止"后最坏 12 步——**一行保护条款省 75% 的最坏成本**。
+**ReAct 的一步**：任务“查 A 客户上月消费并发邮件”。Thought 1 → Action: query_orders（"A", “上月”） → Observation: 3 笔共 1200 元 → Thought 2（需要邮件地址）→ Action: get_profile("A") → Observation: a@x.com → Thought 3 → Action: send_email(...) → Done：**四步三工具**；Plan-and-Execute 版：先出计划 [查单， 查地址， 发邮件] 再逐步执行：**少两轮 Thought 的 token、多一份可能过时的计划**（路径确定时占优）。**终止的账**：无终止保护的 Agent 在某死循环任务烧了 47 步（token 费用 ×47）；加“连续 3 步无进展强制终止”后最坏 12 步：**一行保护条款省 75% 的最坏成本**。
 
-把这条轨迹逐行走一遍——上方的循环骨架跟着切换阶段，右侧面板同步累计：
+把这条轨迹逐行走一遍：上方的循环骨架跟着切换阶段，右侧面板同步累计：
 
 <ReActDemo />
 
@@ -50,6 +54,6 @@ Action: reply(...)
 
 ## 参考文献
 
-1. Yao, S., et al. ReAct: Synergizing Reasoning and Acting. ICLR 2023.
-2. Shinn, N., et al. Reflexion. NeurIPS 2023.
-3. Anthropic: Building Effective Agents. 2024.
+1. Yao S, Zhao J, Yu D, et al. ReAct: synergizing reasoning and acting in language models[C]//11th International Conference on Learning Representations. 2023.
+2. Shinn N, Cassano F, Gopinath A, et al. Reflexion: language agents with verbal reinforcement learning[C]//Advances in Neural Information Processing Systems 36. New Orleans: Curran Associates, 2023: 8634-8652.
+3. Anthropic. Building effective agents[EB/OL]. (2024-12-19)[2026-12-22]. https://www.anthropic.com/research/building-effective-agents.
