@@ -3,7 +3,7 @@ title: Transformer
 description: 注意力、FFN、残差与归一化的完整装配——编码解码双栈、mask 的训推时序、位置编码的必要性与正弦设计、多头与除根号的回收、Pre/Post-Norm 的当代选择
 ---
 
-把前四节的零件装配成机器：注意力（§11）负责信息交互、FFN 负责逐位置的非线性变换、残差与 LayerNorm（§6、§8）负责深网可训、位置编码补上注意力天生缺失的顺序。Transformer（2017）以"**注意力 + 逐位置前馈**"两件套替换一切递归——成为大模型时代全部主干的地基。本节自整体结构起（§12.1），逐件讲清设计动机（§12.2–§12.5），收于 Pre/Post-Norm 与复杂度账（§12.6）。
+把前四节的零件装配成机器：注意力（第 11 节）负责信息交互、FFN 负责逐位置的非线性变换、残差与 LayerNorm（第 6、8 节）负责深网可训、位置编码补上注意力天生缺失的顺序。Transformer（2017）以“**注意力 + 逐位置前馈**”两件套替换一切递归——成为大模型时代全部主干的基础。本节自整体结构起（§12.1），逐件讲清设计动机（§12.2–§12.5），收于 Pre/Post-Norm 与复杂度账（§12.6）。
 
 ## 12.1 整体结构：双栈与信息流
 
@@ -12,37 +12,41 @@ description: 注意力、FFN、残差与归一化的完整装配——编码解�
 - **编码块** = 多头 self-attention →（Add & LN）→ FFN →（Add & LN）；
 - **解码块** = 带 mask 的 self-attention →（Add & LN）→ **cross-attention**（Q 来自解码器、K/V 来自编码器输出）→（Add & LN）→ FFN →（Add & LN）。
 
-信息流的读法：词嵌入加位置编码后进编码器，产出的**上下文表示矩阵**是解码器 cross-attention 的键值库；解码器自回归地逐词生成——生成第 $t+1$ 词时，masked self-attention 只看已生成的前缀，cross-attention 按需从源语言取料，线性层 + softmax 出下一词分布。
+信息流的读法：词嵌入加位置编码后进编码器，产出的**上下文表示矩阵**是解码器 cross-attention 的键值库；解码器自回归地逐词生成：生成第 $t+1$ 词时，masked self-attention 只看已生成的前缀，cross-attention 按需从源语言取料，线性层 + softmax 出下一词分布。
 
 ![图 3-12 Transformer 结构示意](./assets/transformer.svg)
 
 ## 12.2 Mask：解码器的时序纪律
 
-**因果 mask**（上三角置 $-\infty$）在 softmax 前把"未来位置"的分数压为零概率——解码器的 self-attention 在训练时**并行地**看到整句却只允许每个位置向前看。这带来训推差异的关键：训练时并行算全句（teacher forcing，一次前向出全部位置的 loss）；推理时逐词生成（每步把新词追加进上下文再前向——KV Cache 把已算过的键值缓存以省重复计算，第 4 卷推理篇的入口）。**训练可并行、推理须串行**是自回归生成的本性，mask 是这条纪律的数学化身。
+**因果 mask**（上三角置 $-\infty$）在 softmax 前把“未来位置”的分数压为零概率，解码器的 self-attention 在训练时**并行地**看到整句却只允许每个位置向前看。这带来训推差异的关键：训练时并行算全句（teacher forcing，一次前向出全部位置的 loss）；推理时逐词生成（每步把新词追加进上下文再前向，KV Cache 把已算过的键值缓存以省重复计算，第 4 卷推理篇的入口）。**训练可并行、推理须串行**是自回归生成的本性，mask 是这条纪律的数学化身。
 
 ## 12.3 位置编码：补上顺序
 
-self-attention 对输入顺序**天然无感**（置换不变——打乱输入、输出同步打乱，式 (11.1) 中无任何位置项）。顺序信息必须显式注入。原版用**正弦编码**：位置 $pos$、维度 $i$ 的分量取 $\sin/\cos(pos/10000^{2i/d})$。四条设计动机：不同位置编码互异（可区分）；相邻位置平滑（连续性）；**相对位置可由线性变换表达**（$PE_{pos+k}$ 是 $PE_{pos}$ 的旋转——使模型能学到相对模式）；可外推到训练未见长度（外推实际效果一般，第 4 卷 RoPE 接任的伏笔）。Bert 用**可学习绝对编码**（位置当词表查表）——简单有效但外推为零。
+self-attention 对输入顺序**天然无感**（置换不变：打乱输入、输出同步打乱，第 11 节的式 (11.1) 中无任何位置项）。顺序信息必须显式注入。原版用**正弦编码**：位置 $pos$、维度 $i$ 的分量取 $\sin/\cos(pos/10000^{2i/d})$。四条设计动机：不同位置编码互异（可区分）；相邻位置平滑（连续性）；**相对位置可由线性变换表达**（$PE_{pos+k}$ 是 $PE_{pos}$ 的旋转，使模型能学到相对模式）；可外推到训练未见长度（外推实际效果一般，第 4 卷 RoPE 接任的伏笔）。Bert 用**可学习绝对编码**（位置当词表查表），简单有效但外推为零。
 
 ## 12.4 FFN 与两件套的分工
 
-每块的 FFN 是**逐位置**的两层全连接（$d\to4d\to d$，GELU 激活）：**注意力做跨位置的信息搬运，FFN 做各位置内部的非线性加工**——"通信与计算分离"的结构哲学。后续研究（第 4 卷）发现大量知识存在 FFN 权重里（键值记忆假说）。**残差与 LN 的必要性**是第 3、6、8 节结论的回收：纯注意力堆深同样退化，ResNet 的配方（恒等通道 + 归一化）平移到序列世界。
+每块的 FFN 是**逐位置**的两层全连接（$d\to4d\to d$，GELU 激活）：**注意力做跨位置的信息搬运，FFN 做各位置内部的非线性加工**，此即“通信与计算分离”的结构哲学。后续研究（第 4 卷）发现大量知识存在 FFN 权重里（键值记忆假说）。**残差与 LN 的必要性**是第 3、6、8 节结论的回收：纯注意力堆深同样退化，ResNet 的配方（恒等通道 + 归一化）平移到序列世界。
 
 ## 12.5 Pre-Norm 与 Post-Norm
 
-原版把 LN 放在残差**之后**（Post-Norm）：$\mathrm{LN}(x + F(x))$——效果上限高，但深模型训练不稳（梯度要穿过 LN 才到恒等路）。**Pre-Norm** 把 LN 移到子层**之前**：$x + F(\mathrm{LN}(x))$——恒等通道畅通无阻，深模型稳定，代价是理论表达上限略降。**当代大模型默认 Pre-Norm**（GPT-2 起；进一步演化出 RMSNorm——去掉均值中心化只留缩放，第 4 卷）。选择口诀：**原版为上限，深模型为稳定**。
+原版把 LN 放在残差**之后**（Post-Norm）：$\mathrm{LN}(x + F(x))$，效果上限高，但深模型训练不稳（梯度要穿过 LN 才到恒等路）。**Pre-Norm** 把 LN 移到子层**之前**：$x + F(\mathrm{LN}(x))$，恒等通道畅通无阻，深模型稳定，代价是理论表达上限略降。**当代大模型默认 Pre-Norm**（GPT-2 起；进一步演化出 RMSNorm，去掉均值中心化只留缩放，第 4 卷）。选择口诀：**原版为上限，深模型为稳定**。
 
 ## 12.6 复杂度账与小结
 
-每块计算：注意力 $O(T^2 d)$（$T$ 序列长）、FFN $O(Td^2)$——**长序列时平方项主导**（长文本之战的战场）；参数量约 $12d^2$/块。小结：Transformer=注意力（通信）+FFN（计算）+残差与 LN（可训性）+位置编码（顺序）；mask 立起自回归的时序纪律，训推两态（并行训练/串行推理）由此而生。编码器（双向理解）与解码器（自回归生成）的两分支各自长成 Bert 与 GPT（第 4 卷预训练范式的分野）；而"深预训练 + 残差 + Pre-Norm"的三角组合，正是本卷三大病理章节（梯度、初始化、归一化）的合龙。
+每块计算：注意力 $O(T^2 d)$（$T$ 序列长）、FFN $O(Td^2)$，**长序列时平方项主导**（长文本之战的战场）；参数量约 $12d^2$/块（编码块口径；解码块多一组 cross 投影，为 $16d^2$）。小结：Transformer=注意力（通信）+FFN（计算）+残差与 LN（可训性）+位置编码（顺序）；mask 立起自回归的时序纪律，训推两态（并行训练/串行推理）由此而生。编码器（双向理解）与解码器（自回归生成）的两分支各自长成 Bert 与 GPT（第 4 卷预训练范式的区别）；而“深预训练 + 残差 + Pre-Norm”的三角组合，正是本卷三大病理章节（梯度、初始化、归一化）的合龙。
 
 ## 12.7 数值演算示例
 
-**参数量账**（$d{=}512$、块数 6）：每块四投影 $(4\times512^2\approx1.05M)$ + FFN $(2\times512\times2048\approx2.10M)$ + LN 忽略 ≈ $3.15M$；六块编码器 + 六块解码器（解码块多一组 cross 投影）合计约 $\approx63M$（加嵌入与输出层）。**mask 的数值**：位置 2 对位置 4 的分数置 $-10^9$，softmax 后权重 $\approx e^{-10^9}/\sum\to0$——**严格不可见**而非"小概率泄漏"。**位置编码的正交检查**：$d{=}64$ 时 $PE_0$ 与 $PE_1$ 的余弦约 0.99（相邻平滑）、$PE_0$ 与 $PE_{1000}$ 的余弦在 0 附近振荡（远距可分）——四条动机的数值体验。
+**参数量账**（$d{=}512$、块数 6）：每块四投影 $(4\times512^2\approx1.05M)$ + FFN $(2\times512\times2048\approx2.10M)$ + LN 忽略 ≈ $3.15M$；编码六块 $\approx18.9M$，解码六块（每块多一组 cross 投影 $\approx1.05M$）$\approx25.2M$；词表 37000 的嵌入与输出投影共用一份权重（原版做法，$\approx18.9M$），合计 $\approx63M$（论文口径 65M，差额在偏置与 LN）。
+
+**mask 的数值**：位置 2 对位置 4 的分数置 $-10^9$，softmax 后权重 $\approx e^{-10^9}/\sum\to0$，**严格不可见**而非“小概率泄漏”。
+
+**位置编码的相似度检查**：$d{=}64$ 时 $PE_0$ 与 $PE_1$ 的余弦约 0.98（相邻平滑），与 $PE_{1000}$ 的余弦降至 0.63、远距各对的余弦在 0.6 上下随距离振荡（远距显著疏远，但并未正交），四条动机的数值体验。
 
 ## 参考文献
 
-1. Vaswani, A., et al. Attention Is All You Need. NeurIPS 2017.
-2. Xiong, R., et al. On Layer Normalization in the Transformer Architecture（Pre/Post-Norm）. ICML 2020.
-3. Su, J., et al. RoFormer（RoPE，位置编码的当代演化）. 2021.
-4. Jay Alammar. The Illustrated Transformer. 2018.
+1. Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need[C]//Advances in Neural Information Processing Systems 30. Long Beach: Curran Associates, 2017: 5998-6008.
+2. Xiong R, Yang Y, He D, et al. On layer normalization in the transformer architecture（Pre/Post-Norm）[C]//Proceedings of the 37th International Conference on Machine Learning. PMLR, 2020, 119: 10524-10533.
+3. Su J, Lu Y, Pan S, et al. RoFormer: enhanced transformer with rotary position embedding（RoPE，位置编码的当代演化）[EB/OL]. (2021-04-20)[2026-12-22]. https://arxiv.org/abs/2104.09864.
+4. Alammar J. The illustrated transformer[EB/OL]. (2018)[2026-12-22]. https://jalammar.github.io/illustrated-transformer/.

@@ -1,24 +1,26 @@
 ---
-title: 经典CNN架构
+title: 经典 CNN 架构
 description: 五代架构史与各自的关键贡献——VGG 的规整化、GoogLeNet 的多分支、ResNet 对退化问题的诊断与恒等映射解法，配 torch 真实训练对照与残差机制的完整论证
 ---
 
-架构史是一部"**想更深，撞墙，修墙**"的历史。五代经典各自回答一个问题：AlexNet 证明深度可赢（2012，ReLU+Dropout+GPU 三件套开幕）；VGG 论证**规整的窄核堆叠**（第 7 节的感受野-参数量交易）；GoogLeNet 引入**宽度多分支**（Inception 与 1×1 瓶颈）；**ResNet 解决退化问题**——本节的主角（§8.1）；EfficientNet 的复合缩放与 ConvNeXt 一笔带过收尾（§8.3）。
+架构史是一部“**想更深，撞墙，修墙**”的历史。五代经典各自回答一个问题：AlexNet 证明深度可赢（2012，ReLU+Dropout+GPU 三件套开幕）；VGG 论证**规整的窄核堆叠**（第 7 节的感受野-参数量交易）；GoogLeNet 引入**宽度多分支**（Inception 与 1×1 瓶颈）；**ResNet 解决退化问题**是本节的主角（§8.1）；EfficientNet 的复合缩放与 ConvNeXt 一笔带过收尾（§8.3）。
 
 ## 8.1 退化问题与 ResNet 的诊断
 
-**现象**：实验反复观察到一个反直觉事实——普通网络加深到二十层以上，**训练误差不降反升**。这不是过拟合（过拟合的训练误差应该更低），是**优化失败**：更深的网络竟然更难拟合**训练集**本身。**诊断**：每层卷积+激活都在损耗信息（卷积核参数的随机性、激活的抑制），深层的信息经过多次有损变换后失真——深层模型存在但梯度找不到它（连乘病理在容量维度的表现）。**解法**：让每层学**残差**而非完整映射：
+**现象**：实验反复观察到一个反直觉事实：普通网络加深到二十层以上，**训练误差不降反升**。这不是过拟合（过拟合的训练误差应该更低），是**优化失败**：更深的网络竟然更难拟合**训练集**本身。**诊断**：每层卷积+激活都在损耗信息（卷积核参数的随机性、激活的抑制），深层的信息经过多次有损变换后失真，深层模型存在但梯度找不到它（连乘病理在容量维度的表现）。**解法**：让每层学**残差**而非完整映射：
 
 $$
 y = F(x) + x, \qquad F(x) \equiv H(x) - x \ \ (\text{期望映射的残差}).
 \tag{8.1}
 $$
 
-三层论证。**梯度侧**（第 3 节式 (3.2) 的重申）：$\partial y/\partial x = \partial F/\partial x + \boldsymbol{I}$——加法分支给梯度一条无衰减高速路，恒等项把连乘改写为"（$\boldsymbol{I}+$ 小扰动）之积"，Neumann 展开下近似保单位阵。**表达侧**：$F(x)\to 0$ 时退化为恒等——**加层至少不变坏**，深度成为免费选项（图 3-8 的 torch 真实对照：同数据同容量预算，8 层普通网络收敛慢且平台高，残差版快速下探）。**优化侧**：学"对恒等的修正"比学"完整映射"更易——目标靠近零函数时初始化（近零权重）已经离解很近。千层可训自此始。
+三层论证。**梯度侧**（第 3 节式 (3.2) 的重申）：$\partial y/\partial x = \partial F/\partial x + \boldsymbol{I}$，加法分支给梯度一条无衰减高速路，恒等项把连乘改写为“（$\boldsymbol{I}+$ 小扰动）之积”，Neumann 展开下近似保单位阵。**表达侧**：$F(x)\to 0$ 时退化为恒等——**加层至少不变坏**，深度成为免费选项（图 3-8 的 torch 真实对照：同数据同容量预算，8 层普通网络收敛慢且平台高，残差版快速下探）。**优化侧**：学“对恒等的修正”比学“完整映射”更易，目标靠近零函数时初始化（近零权重）已经离解很近。千层可训自此始。
 
 ![图 3-8 深层普通网络 vs 残差网络](./assets/resnet-curves.svg)
 
 ## 8.2 演化线速览与瓶颈块
+
+**表 3-2　五代经典 CNN 架构**
 
 | 架构 | 年代 | 关键贡献 | 一句话 |
 |---|---|---|---|
@@ -28,19 +30,20 @@ $$
 | GoogLeNet | 2014 | Inception 多分支、1×1 瓶颈 | 宽度多样+省参数 |
 | ResNet | 2015 | 残差连接 | 千层可训 |
 
-**瓶颈块**（ResNet-50 起的标准单元）是第 7 节数值演算的结构化：$1\times1$ 降通道 → $3\times3$ 空间卷积 → $1\times1$ 升回，配合恒等分支——参数与计算约省 8 倍而容量更深层更多。CNN 的四大抓手在此汇总收口：局部连接、权值共享、池化、多层次结构。
+**瓶颈块**（ResNet-50 起的标准单元）是第 7 节数值演算的结构化：$1\times1$ 降通道 → $3\times3$ 空间卷积 → $1\times1$ 升回，配合恒等分支，参数与计算约省 8 倍而容量更深层更多。CNN 的四大结构性先验在此汇总收口：局部连接、权值共享、池化、多层次结构。
 
 ## 8.3 之后与小结
 
-**EfficientNet**：深度/宽度/分辨率三维度按固定比例联合缩放（复合缩放律）；**ConvNeXT**：以 Transformer 时代的设计配方（大核、LN、GELU、倒瓶颈）反哺 CNN，证明卷积骨架未过时；ViT 把注意力搬进视觉（第 4 卷）——主干网的故事在"卷积 vs 注意力"的合流中继续。小结：架构史的每一次跃迁都是对一类训练病理的工程解——AlexNet 治梯度消失（ReLU）、VGG 治参数爆炸（窄核）、ResNet 治退化（恒等通道）；**读懂病理比记住结构重要**，因为病理会在新架构下换装重演（第 4 卷 Transformer 的深预训练同样依赖残差与 Pre-Norm——同一副药，换了病人）。
+**EfficientNet**：深度/宽度/分辨率三维度按固定比例联合缩放（复合缩放律）；**ConvNeXT**：以 Transformer 时代的设计配方（大核、LN、GELU、倒瓶颈）反哺 CNN，证明卷积骨架未过时；ViT 把注意力搬进视觉（第 4 卷），主干网的故事在“卷积 vs 注意力”的合流中继续。小结：架构史的每一次跃迁都是对一类训练病理的工程解：AlexNet 治梯度消失（ReLU）、VGG 治参数急剧增长（窄核）、ResNet 治退化（恒等通道）；**读懂病理比记住结构重要**，因为病理会在新架构下换装重演（第 4 卷 Transformer 的深预训练同样依赖残差与 Pre-Norm，同一副药换了病人）。
 
 ## 8.4 数值演算示例
 
-**感受野核查**（ResNet-18 首个残差块）：两组 $3\times3$（各 $s{=}1$）加池化 $s{=}2$ 后，单块感受野 $3\to5$，等效步长 2——后续每块的感受野增量翻倍，八个块后约 $435$ 像素（远超输入 $224$）——"深层能看见整图"的算术。**瓶颈块账本**：输入输出 256 通道、中间 64：$1\times1$（$16K$ 参数）+ $3\times3$（$37K$）+ $1\times1$（$16K$）≈ $70K$ 对比直连 $3\times3$ 的 $590K$——8.4 倍（第 7 节的数，此处落到结构）。**残差的一步反向**：设 $\partial L/\partial y = g$，则 $\partial L/\partial x = W^{\mathsf{T}}g + g$——即便 $W$ 的贡献衰减为零，**恒等项 $g$ 原样直通**（第 3 节式 (3.2) 的数值化）。
+**感受野核查**（ResNet-18 首个残差块）：两组 $3\times3$（各 $s{=}1$）加池化 $s{=}2$ 后，单块感受野 $3\to5$，等效步长 2，后续每块的感受野增量翻倍，八个块后约 $435$ 像素（远超输入 $224$），正是“深层能看见整图”的算术。**瓶颈块账本**：输入输出 256 通道、中间 64：$1\times1$（$16K$ 参数）+ $3\times3$（$37K$）+ $1\times1$（$16K$）≈ $70K$ 对比直连 $3\times3$ 的 $590K$，省 8.4 倍（第 7 节的数，此处落到结构）。**残差的一步反向**：设 $\partial L/\partial y = g$，则 $\partial L/\partial x = W^{\mathsf{T}}g + g$，即便 $W$ 的贡献衰减为零，**恒等项 $g$ 原样直通**（第 3 节式 (3.2) 的数值化）。
 
 ## 参考文献
 
-1. Simonyan, K., Zisserman, A. Very Deep Convolutional Networks (VGG). ICLR 2015.
-2. Szegedy, C., et al. Going Deeper with Convolutions（GoogLeNet）. CVPR 2014.
-3. He, K., et al. Deep Residual Learning for Image Recognition. CVPR 2016.
-4. Tan, M., Le, Q. EfficientNet. ICML 2019；Liu, Z., et al. A ConvNet for the 2020s (ConvNeXT). CVPR 2022.
+1. Simonyan K, Zisserman A. Very deep convolutional networks for large-scale image recognition（VGG）[C]//International Conference on Learning Representations. 2015.
+2. Szegedy C, Liu W, Jia Y, et al. Going deeper with convolutions（GoogLeNet）[C]//Proceedings of the 2015 IEEE Conference on Computer Vision and Pattern Recognition. Boston: IEEE, 2015: 1-9.
+3. He K, Zhang X, Ren S, et al. Deep residual learning for image recognition[C]//Proceedings of the 2016 IEEE Conference on Computer Vision and Pattern Recognition. Las Vegas: IEEE, 2016: 770-778.
+4. Tan M, Le Q. EfficientNet: rethinking model scaling for convolutional neural networks[C]//Proceedings of the 36th International Conference on Machine Learning. Long Beach: PMLR, 2019: 6105-6114.
+5. Liu Z, Mao H, Wu C Y, et al. A ConvNet for the 2020s（ConvNeXt）[C]//Proceedings of the 2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition. New Orleans: IEEE, 2022: 11966-11976.
