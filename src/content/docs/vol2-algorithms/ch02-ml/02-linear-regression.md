@@ -3,7 +3,7 @@ title: 线性回归
 description: 最小二乘的三重视角——代数（正规方程的闭式解）、概率（高斯噪声的极大似然）与几何（列空间的正交投影），及其病态条件与补救
 ---
 
-线性回归是统计学习中最古老的模型：高斯与勒让德在十九世纪初为天文观测问题提出最小二乘法时，“机器学习”这个词还要等两百年才出现。但它的价值远不止历史：同一个最小二乘解可以从**三个视角**加以审视，代数视角给出闭式解，概率视角揭示它是一个极大似然估计，几何视角把它理解为高维空间中的正交投影。三重视角不是冗余的修辞：每一种视角都在后续章节中独立生长。代数视角通向广义逆与数值计算，概率视角通向逻辑回归与广义线性模型（第 3 节），几何视角通向核方法（第 6 节 SVM 的函数空间版本）。读懂本节，就读懂了“从一个准则推导出一个模型”的完整范式。
+线性回归是统计学习中最古老的模型。十九世纪初，高斯与勒让德为拟合小行星轨道的天文观测数据提出最小二乘法，那时“机器学习”这个词还要等两百年才出现。但它的价值远不止历史：同一个最小二乘解可以从**三个视角**加以审视，代数视角给出闭式解，概率视角揭示它是极大似然估计，几何视角把它理解为高维空间中的正交投影。三重视角不是冗余的修辞：每一种视角都在后续章节中独立生长。代数视角通向广义逆与数值计算，概率视角通向逻辑回归与广义线性模型（第 3 节），几何视角通向核方法（第 6 节 SVM 的函数空间版本）。读懂本节，就读懂了“从一个准则推导出一个模型”的完整范式。
 
 路线：§2.1 建立模型与最小二乘准则；§2.2 推导正规方程与闭式解，给出解存在唯一的条件；§2.3 完成高斯噪声下的极大似然推导；§2.4 论述投影与正交性；§2.5 为数值演算；§2.6 系统讨论正规方程的三个病态情形与补救；§2.7 与逻辑回归作对照收束。
 
@@ -49,7 +49,7 @@ $$
 > $$
 > 当 $\boldsymbol{X}$ 列降秩时，解集为仿射子空间，全体解给出相同的预测值 $\hat{\boldsymbol{y}}$。
 >
-> **证明** $\boldsymbol{X}$ 列满秩 $\iff$ $\mathrm{rank}(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}) = \mathrm{rank}(\boldsymbol{X}) = d+1$（经典秩恒等式），故 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 可逆，解唯一并如上。若列降秩，则 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 不可逆，但 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{y}$ 落在 $\boldsymbol{X}^{\mathsf{T}}$ 的列空间内，方程组相容、解存在但不唯一；任两解之差 $\boldsymbol{\delta}$ 满足 $\boldsymbol{X}\boldsymbol{\delta}=\boldsymbol{0}$，故预测 $\boldsymbol{X}\tilde{\boldsymbol{w}}$ 相同。$\blacksquare$
+> **证明** $\boldsymbol{X}$ 列满秩 $\iff$ $\mathrm{rank}(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}) = \mathrm{rank}(\boldsymbol{X}) = d+1$（经典秩恒等式），故 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 可逆，解唯一并如上。若列降秩，则 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 不可逆，但 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{y}$ 落在 $\boldsymbol{X}^{\mathsf{T}}$ 的列空间内，方程组相容、解存在但不唯一。任两解之差 $\boldsymbol{\delta}$ 满足 $\boldsymbol{X}\boldsymbol{\delta}=\boldsymbol{0}$，故预测 $\boldsymbol{X}\tilde{\boldsymbol{w}}$ 相同。$\blacksquare$
 
 命题 2.1 的降秩分支说明：**预测值是良定义的，参数不是**——同一组预测可以由无穷多组权重给出。参数不可辨识正是“共线性”的形式化表述（§2.6）。
 
@@ -80,7 +80,7 @@ $$
 
 反过来，$\sigma^2$ 的极大似然估计为 $\hat\sigma^2 = \tfrac{1}{N}\|\boldsymbol{y}-\boldsymbol{X}\hat{\tilde{\boldsymbol{w}}}\|^2$（残差平方的均值）。
 
-这一推导是第 1 节命题 1.2 的第一个实例：**高斯噪声 → MSE**。它同时给出最小二乘的适用边界：噪声须近似高斯（对称、薄尾）、同方差。重尾噪声下平方惩罚对离群点过度敏感，修正方向即第 1 节的 Huber 损失；异方差场合则应加权最小二乘（以 $1/\sigma_i^2$ 为权重）。
+这一推导是第 1 节命题 1.2 的第一个实例：**高斯噪声 → MSE**。它同时给出最小二乘的适用边界：噪声须近似高斯（对称、薄尾）、同方差。重尾噪声下平方惩罚对离群点过度敏感，修正方向即第 1 节的 Huber 损失。异方差场合则应加权最小二乘（以 $1/\sigma_i^2$ 为权重）。
 
 ![图 2-3 高斯噪声假设下的似然视角](./assets/gauss-likelihood.svg)
 
@@ -92,7 +92,11 @@ $$
 
 > **命题 2.2** $\hat{\boldsymbol{y}} = \boldsymbol{X}\tilde{\boldsymbol{w}}^{*}$ 是 $\boldsymbol{y}$ 在 $\mathrm{col}(\boldsymbol{X})$ 上的正交投影；等价地，残差向量 $\boldsymbol{e} = \boldsymbol{y} - \hat{\boldsymbol{y}}$ 与 $\boldsymbol{X}$ 的每一列正交：$\boldsymbol{X}^{\mathsf{T}}\boldsymbol{e} = \boldsymbol{0}$。
 >
-> **证明** 正规方程 (2.3) 即 $\boldsymbol{X}^{\mathsf{T}}(\boldsymbol{y} - \boldsymbol{X}\tilde{\boldsymbol{w}}^{*}) = \boldsymbol{X}^{\mathsf{T}}\boldsymbol{e} = \boldsymbol{0}$，此为正交性。若存在 $\boldsymbol{u}\in\mathrm{col}(\boldsymbol{X})$ 更近，则 $\|\boldsymbol{y}-\boldsymbol{u}\|^2 = \|\boldsymbol{y}-\hat{\boldsymbol{y}}\|^2 + \|\hat{\boldsymbol{y}}-\boldsymbol{u}\|^2$（勾股定理，因 $\boldsymbol{y}-\hat{\boldsymbol{y}}$ 垂直于子空间而 $\hat{\boldsymbol{y}}-\boldsymbol{u}$ 属于子空间），故 $\hat{\boldsymbol{y}}$ 为最近点。投影矩阵 $\boldsymbol{P} = \boldsymbol{X}(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})^{-1}\boldsymbol{X}^{\mathsf{T}}$ 满足 $\boldsymbol{P}^{\mathsf{T}}=\boldsymbol{P}$、$\boldsymbol{P}^2=\boldsymbol{P}$。$\blacksquare$
+> **证明** 正规方程 (2.3) 即 $\boldsymbol{X}^{\mathsf{T}}(\boldsymbol{y} - \boldsymbol{X}\tilde{\boldsymbol{w}}^{*}) = \boldsymbol{X}^{\mathsf{T}}\boldsymbol{e} = \boldsymbol{0}$，此为正交性。若存在 $\boldsymbol{u}\in\mathrm{col}(\boldsymbol{X})$ 更近：由 $\boldsymbol{y}-\hat{\boldsymbol{y}}$ 垂直于子空间、$\hat{\boldsymbol{y}}-\boldsymbol{u}$ 属于子空间，勾股定理给出
+> $$
+> \|\boldsymbol{y}-\boldsymbol{u}\|^2 \;=\; \|\boldsymbol{y}-\hat{\boldsymbol{y}}\|^2 + \|\hat{\boldsymbol{y}}-\boldsymbol{u}\|^2 \;\ge\; \|\boldsymbol{y}-\hat{\boldsymbol{y}}\|^2,
+> $$
+> 故 $\hat{\boldsymbol{y}}$ 为最近点。投影矩阵 $\boldsymbol{P} = \boldsymbol{X}(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})^{-1}\boldsymbol{X}^{\mathsf{T}}$ 满足 $\boldsymbol{P}^{\mathsf{T}}=\boldsymbol{P}$、$\boldsymbol{P}^2=\boldsymbol{P}$。$\blacksquare$
 
 “残差与每个特征正交”是极重要的诊断语言：最小二乘把 $\boldsymbol{y}$ 中**能被特征线性表出的部分**全部吸收进拟合值，剩下的残差与特征零相关。
 
@@ -126,13 +130,13 @@ $$
 
 验证正交性（命题 2.2 的实例）：$\sum_i e_i = -\tfrac16+\tfrac13-\tfrac16 = 0$（残差与常数列正交），$\sum_i x_i e_i = -\tfrac16+\tfrac23-\tfrac12 = 0$（残差与 $x$ 列正交），两条正交条件逐项吻合。
 
-残差平方和 $\|\boldsymbol{e}\|^2 = \tfrac1{36}+\tfrac19+\tfrac1{36} = \tfrac{1}{6}$；且可验证任意微调 $(w,b)$ 都使该值增大。
+残差平方和 $\|\boldsymbol{e}\|^2 = \tfrac1{36}+\tfrac19+\tfrac1{36} = \tfrac{1}{6}$。且可验证任意微调 $(w,b)$ 都使该值增大。
 
 ## 2.6 正规方程的三个病态情形与补救
 
-**情形一：特征数超过样本数（$d+1 > N$）。** $\boldsymbol{X}$ 的秩至多为 $N < d+1$，$\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 必奇异，参数不可辨识。**情形二：特征共线。** 某特征是其余特征的（近似）线性组合时，$\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 严格奇异（或条件数巨大）：解存在但不唯一（或数值上剧烈摆动）。注意命题 2.1 的降秩分支：预测值不受影响，坏掉的是参数与解释；但在样本上再加一点噪声，预测也会随之剧震。**情形三：规模。** 显式求逆代价 $O((d+1)^3)$，高维不可承受。
+**情形一：特征数超过样本数（$d+1 > N$）。** $\boldsymbol{X}$ 的秩至多为 $N < d+1$，$\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 必奇异，参数不可辨识。**情形二：特征共线。** 某特征是其余特征的（近似）线性组合时，$\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$ 严格奇异（或条件数巨大）：解存在但不唯一（或数值上剧烈摆动）。注意命题 2.1 的降秩分支：预测值不受影响，坏掉的是参数与解释。但在样本上再添一点噪声，预测也会随之剧震。**情形三：规模。** 显式求逆代价 $O((d+1)^3)$，高维不可承受。
 
-三类补救各有对应：**岭回归**（第 16 节）以 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X} + \lambda\boldsymbol{I}$ 替代，恒正定，同时治理情形一与情形二，代价是有偏；**梯度下降类一阶方法**绕开求逆，治理情形三；**数值线性代数路线**以 QR 分解或 SVD 求解最小二乘（`lstsq` 的内部实现），不显式形成正规方程，条件数从 $\kappa(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})=\kappa(\boldsymbol{X})^2$ 改善为 $\kappa(\boldsymbol{X})$，是数值上的标准做法。
+三类补救各有对应。**岭回归**（第 16 节）以 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X} + \lambda\boldsymbol{I}$ 替代 $\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X}$，替代后矩阵恒正定，同时治理情形一与情形二，代价是估计有偏。**梯度下降类一阶方法**绕开求逆，治理情形三。**数值线性代数路线**以 QR 分解或 SVD 求解最小二乘（`lstsq` 的内部实现），不显式形成正规方程，条件数从 $\kappa(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})=\kappa(\boldsymbol{X})^2$ 改善为 $\kappa(\boldsymbol{X})$，是数值上的标准做法。
 
 :::caution[工程提醒]
 高维数据上手写 $(\boldsymbol{X}^{\mathsf{T}}\boldsymbol{X})^{-1}$ 是常见的初学者事故：条件数平方级恶化 + $O(d^3)$ 成本。
@@ -153,16 +157,21 @@ $$
 | 链接函数 | 恒等 | logit（sigmoid 的反函数） |
 | 极大似然导出 | MSE（式 (2.6)） | 交叉熵（第 3 节式 (3.7)） |
 | 求解 | 闭式解 / 凸优化 | 无闭式解，迭代优化 |
+| 典型场景 | 低维稠密、外推与解释 | 高维稀疏、需概率输出 |
 
 同一家族的两次实例化：这张表是第 3 节的预告，也是第 1 节命题 1.2 的第二次落地。对照两列可见，更换的只有分布假设一项，损失函数与优化性质随之整体切换。
 
 ## 2.8 小结
 
-最小二乘在三个视角下是同一个解：代数上是正规方程的驻点（命题 2.1），概率上是高斯噪声的极大似然（式 (2.6)），几何上是 $\boldsymbol{y}$ 到列空间的正交投影（命题 2.2）。三重视角各有后续：似然视角通向逻辑回归与一般 GLM，投影视角通向核方法与函数空间最小二乘，而病态分析（共线、超定、规模）直接引出正则化。岭回归是下一站“正则化”一节的主角之一。掌握本节后，“换个分布假设就换个损失、换个损失就换个模型”的生成式思维已经就位。
+最小二乘在三个视角下是同一个解：代数上是正规方程的驻点（命题 2.1），概率上是高斯噪声的极大似然（式 (2.6)），几何上是 $\boldsymbol{y}$ 到列空间的正交投影（命题 2.2）。三重视角各有后续：似然视角通向逻辑回归与一般 GLM，投影视角通向核方法与函数空间最小二乘，而病态分析（共线、超定、规模）直接引出正则化。岭回归正是第 16 节“正则化”的主角之一。掌握本节后，“换个分布假设就换个损失、换个损失就换个模型”的建模思维已经就位。
 
 ## 参考文献
 
 1. 李航. 统计学习方法[M]. 2版. 北京: 清华大学出版社, 2019: 第 1 章.
+   初版 2012 年；第 1 章的统计学习三要素框架是本节开篇的参照。
 2. Friedman J, Hastie T, Tibshirani R. The Elements of Statistical Learning[M]. 2nd ed. New York: Springer, 2009.
+   最小二乘的几何与概率双视角在其线性回归章节展开。
 3. 周志华. 机器学习[M]. 北京: 清华大学出版社, 2016: 第 3 章.
+   西瓜书；线性回归基础推导的中文标准表述。
 4. Golub G H, Van Loan C F. Matrix Computations[M]. 4th ed. Baltimore: Johns Hopkins University Press, 2013.
+   矩阵计算的标准参考；QR/SVD 求解最小二乘的算法出处。
