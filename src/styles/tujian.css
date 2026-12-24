@@ -66,10 +66,11 @@ body{
 a{color:var(--accent);}
 body main{padding:0;}                     /* 压掉 Page.astro 内联的 main{padding} */
 
-/* ── 站点导航条(图鉴同款:品牌 / 面包屑 / 搜索 / 关于 / 明暗圆钮) ── */
+/* ── 站点导航条(品牌 / 面包屑 / 搜索 / 关于 / 明暗圆钮)
+   不用负 margin 拉满——边框与下方 .wrap 内容左边缘对齐 ── */
 .site{position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px;
   background:var(--site-bg); backdrop-filter:blur(6px);
-  margin:0 -34px; padding:10px 34px; border-bottom:1px solid var(--line);}
+  margin:0; padding:10px 0; border-bottom:1px solid var(--line);}
 .site .brand{font-weight:700; font-size:13px; color:var(--accent); letter-spacing:.02em; text-decoration:none; white-space:nowrap;}
 .site .crumb{font-size:12px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;}
 .site .crumb b{color:var(--crumb-b); font-weight:600;}
@@ -300,7 +301,7 @@ footer.sl-flex{margin:0; padding:0;}
 /* ── 响应式 ── */
 @media (max-width:640px){
   .wrap{padding:0 16px;}
-  .site{margin:0 -16px; padding:9px 16px; gap:10px;}
+  .site{margin:0; padding:9px 0; gap:10px;}
   .site .slink{display:none;}
   .site site-search > button span{display:none;}
   .site site-search > button{padding:2px 8px; border-radius:50%;}
