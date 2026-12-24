@@ -27,8 +27,8 @@ const total = T.reduce((s, v) => s + v.chapters.reduce((a, c) => a + c.sections.
   </div>
 </div>
 
-<div class="wrap">
-  <h2>三卷结构</h2>
+<!-- 不再嵌套 .wrap——ContentPanel 已提供外层 wrap 的 padding: 0 34px，
+     嵌套会导致双重 padding 使本组件内容比下方 markdown 内容窄 68px -->
   <div class="partrow">
     {T.map((vol, vi) => (
       <a class="partcard" href={`${base}/${vol.chapters[0].slug}`}>
@@ -67,4 +67,3 @@ const total = T.reduce((s, v) => s + v.chapters.reduce((a, c) => a + c.sections.
     <b>面试前：</b>按各章导读的「阅读方式」定向复习。
     <b>日常查概念：</b>右上角全文搜索直达任意一节；读到底用 ← / → 顺序翻页。
   </div>
-</div>
