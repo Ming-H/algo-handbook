@@ -13,7 +13,20 @@ description: 爬坡-行走-收官的三段节奏——warmup 的动机与长度�
 
 ## 14.2 调度家族
 
-**阶梯衰减**（每 $N$ 轮减半/十倍）：简单、离散、可视可控（VGG 时代的标配）。**cosine 退火**：$\eta_t = \tfrac12\eta_0(1+\cos(\pi t/T))$ 平滑到底，是现代默认（预训练的通用选择）。**多项式衰减**：$\eta_0(1-t/T)^p$，$p{=}1$ 线性。**带 restart 的 cosine**（SGDR/循环学习率）：周期性回弹，是跳出局部最优的机制性尝试（模拟退火的思想：以可控概率接受劣换逃生）。**逆时间衰减** $\eta_0/(1+kt)$ 一笔。选型不需要仪式感：**现代配方 = warmup + cosine**，其余按谱系了解即可。
+**阶梯衰减**（每 $N$ 轮减半/十倍）：简单、离散、可视可控（VGG 时代的标配）。**cosine 退火**：$\eta_t = \tfrac12\eta_0(1+\cos(\pi t/T))$ 平滑到底，是现代默认（预训练的通用选择）。**多项式衰减**：$\eta_0(1-t/T)^p$，$p{=}1$ 线性。**带 restart 的 cosine**（SGDR/循环学习率）：周期性回弹，是跳出局部最优的机制性尝试（模拟退火的思想：以可控概率接受劣换逃生）。**逆时间衰减** $\eta_0/(1+kt)$ 一笔。家族收进一张表：
+
+**表 3-12　学习率调度家族对照**
+
+| 调度 | 形态 | 特点 | 代表使用者 |
+|---|---|---|---|
+| 阶梯衰减 | 每 $N$ 轮减半/降十倍 | 离散可控、直觉清晰 | VGG/ResNet 时代 |
+| cosine 退火 | $\tfrac12\eta_0(1+\cos(\pi t/T))$ | 平滑到底、末端精修 | 现代默认（预训练通用） |
+| 多项式衰减 | $\eta_0(1-t/T)^p$ | 形状由 $p$ 调 | 检测训练常见 |
+| SGDR（带重启） | 周期性回弹的 cosine | 跳出局部最优 | 研究场景 |
+| 逆时间衰减 | $\eta_0/(1+kt)$ | 单调缓降、无终点 | 在线学习 |
+| One-Cycle | 低→高→低对称单周期 | 超收敛现象 | fastai 默认 |
+
+选型不需要仪式感：**现代配方 = warmup + cosine**，其余按谱系了解即可。One-Cycle 值得多说一句：Smith 与 Topin（2018）发现把 $\eta$ 从低拉到高再退回的单周期调度能以数量级更少的迭代达到同等精度（超收敛，superconvergence），且大学习率本身即正则、需同步调小其他正则项；fastai 将其立为默认，它与第 13 节“增大 batch 替代衰减”的思想同宗，都是把“步长预算”当作可调度资源。
 
 ## 14.3 读数诊断：loss 的三档
 
@@ -27,6 +40,8 @@ description: 爬坡-行走-收官的三段节奏——warmup 的动机与长度�
 
 **动线**（顺序不可颠倒）：(1) 数据与管线干净（第 16 节的前置）；(2) $\eta$ 起步值：Adam/AdamW 系 $10^{-3}$（微调 $10^{-5}\sim10^{-4}$）、SGD 系 $0.1$（CV），按 3 倍步长上下扫（$3\times$ 是分辨度与成本的平衡）；(3) 优化器选择（第 5 节决策表）；(4) warmup 长度（大 batch 配长 warmup，经验为总步数的 1–5%）；(5) 退火形状（默认 cosine）；(6) 才轮到结构与其他正则：**$\eta$ 与数据没调好之前，结构调了白调**。
 
+一套现成的参照配方是 Karpathy 的 nanoGPT（GitHub 六万余星的教育实现）：AdamW、$\eta{=}6\times10^{-4}$、weight decay 0.1（仅作用于二维参数，偏置与 LayerNorm 不衰减）、betas $(0.9, 0.95)$、梯度裁剪 1.0、warmup 两千步后 cosine 退火到 $\eta/10$。抄这份配方再按上述动线微调，是工程上最短的路。
+
 **数值演算**。warmup 的一步：$\eta_0=0.004$、warmup 500 步，第 100 步 $\eta=0.0008$（四分之一），初始乱跳的幅度同比缩小。cosine 的读数：$T{=}10000$，半程（5000 步）时 $\eta = 0.5\eta_0$；行至 $0.995T$（9950 步）处 $\eta\approx6\times10^{-5}\eta_0$，**收官的精修步长与起步差四个数量级**，这就是“早期探索、晚期精修”的数值形态。探针的账：$\eta$ 从 $10^{-5}$ 到 $10^{-1}$ 按对数扫 500 步，loss 曲线拐点在 $3\times10^{-3}$，则工作区间取 $[3\times10^{-4}, 3\times10^{-3}]$（拐点下探一个数量级起跑）。
 
 ## 14.5 小结
@@ -37,8 +52,11 @@ description: 爬坡-行走-收官的三段节奏——warmup 的动机与长度�
 
 下一节处理另一个“看似小旋钮、实为正则主力”的装置：Dropout。
 
+> **面试视角**：“为什么要 warmup”是第一题：答烂起点（随机初始化）上的大步乱跳与大 batch 缩放的放大风险。第二题“为什么末期要退火”（谷底精修，不退火则末端震荡），最好带上 §14.4 的数量级（收官步长与起步差四个数量级）。“cosine 与阶梯衰减怎么选”答平滑性与末端行为。诊断题给一条 loss 曲线（先降后平台）问该动什么：答退火或容量，能复述“三档读数”即得分。探针（LR range test）作为“一次实验替代多次盲试”的方法论，是展示工程素养的加分项。
+
 ## 参考文献
 
 1. Smith L N. Cyclical learning rates for training neural networks[C]//2017 IEEE Winter Conference on Applications of Computer Vision. 2017: 464-472.
 2. Loshchilov I, Hutter F. SGDR: stochastic gradient descent with warm restarts[C]//International Conference on Learning Representations. 2017.
-3. Goyal P, Dollár P, Girshick R, et al. Accurate, large minibatch SGD: training ImageNet in 1 hour[EB/OL]. (2017)[2026-12-22]. https://arxiv.org/abs/1706.02677.
+3. Smith L N. A disciplined approach to neural network hyper-parameters: part 1—learning rate, batch size, weight decay and dropout（One-Cycle 与超收敛）[EB/OL]. (2018-03-27)[2026-12-25]. https://arxiv.org/abs/1803.09820.
+4. Goyal P, Dollár P, Girshick R, et al. Accurate, large minibatch SGD: training ImageNet in 1 hour[EB/OL]. (2017)[2026-12-22]. https://arxiv.org/abs/1706.02677.

@@ -42,7 +42,7 @@ $$
 \tag{9.2}
 $$
 
-**治消失的机制**在第四行：$\boldsymbol{c}_t$ 对 $\boldsymbol{c}_{t-1}$ 的导数是 $\boldsymbol{f}_t$（逐元素、可学到接近 1），**乘性衰减变成了门控可控的乘法 + 无衰减的加法**，梯度经传送带直通几十步（图 3-9(a) 绿通道；残差连接是它在深度方向的孪生，两者同年问世并非巧合）。**门为何必须饱和**（第 2 节的论断在此兑现）：门的语义是开关比例，sigmoid 输出 $(0,1)$ 且能饱和关死/全开，ReLU 做门关不死；候选记忆用 tanh 则要零中心、量级受控的增量。
+**治消失的机制**在第四行：$\boldsymbol{c}_t$ 对 $\boldsymbol{c}_{t-1}$ 的导数是 $\boldsymbol{f}_t$（逐元素、可学到接近 1），**乘性衰减变成了门控可控的乘法 + 无衰减的加法**，梯度经传送带直通几十步（图 3-9(a) 绿通道）。原论文把这条通路命名为**恒定误差传送带**（constant error carousel，CEC）。它比 ResNet 的恒等映射早十八年出现，同一思想先在时间轴上被发明（1997）、又在深度轴上被重新发明（2015），是“加法直通治连乘”这条原理的两次独立落地。**门为何必须饱和**（第 2 节的论断在此兑现）：门的语义是开关比例，sigmoid 输出 $(0,1)$ 且能饱和关死/全开，ReLU 做门关不死；候选记忆用 tanh 则要零中心、量级受控的增量。
 
 ## 9.3 双向与深层
 
@@ -57,7 +57,17 @@ $$
 \tag{9.3}
 $$
 
-更新门 $\boldsymbol{z}_t$ 同时扮演遗忘与输入（两份配额自动互补为 1）、重置门 $\boldsymbol{r}_t$ 决定写候选时看多少旧状态。参数省约 1/4、效果常与 LSTM 打平（无定论，跑实验定）；工程口径：**默认 LSTM（数据大、要稳），要快要小用 GRU**。
+更新门 $\boldsymbol{z}_t$ 同时扮演遗忘与输入（两份配额自动互补为 1）、重置门 $\boldsymbol{r}_t$ 决定写候选时看多少旧状态。参数省约 1/4、效果常与 LSTM 打平（无定论，跑实验定）；工程口径：**默认 LSTM（数据大、要稳），要快要小用 GRU**。两者的结构差异收进一张表：
+
+**表 3-8　LSTM 与 GRU 结构对照**
+
+| 维度 | LSTM | GRU |
+|---|---|---|
+| 门数 | 三门（遗忘/输入/输出） | 两门（更新/重置） |
+| 状态 | 细胞态 $\boldsymbol{c}_t$ 与隐态 $\boldsymbol{h}_t$ 分离 | 合一（$\boldsymbol{h}_t$ 即记忆） |
+| 写入配额 | 遗忘与输入独立（可不写不清） | 更新门强制互补（$z$ 与 $1{-}z$） |
+| 参数量 | $4n(n{+}x)$（四组投影，$n$ 隐宽 $x$ 输入宽） | $3n(n{+}x)$（省约四分之一） |
+| 输出控制 | 输出门显式控制暴露 | 无（状态直接可见） |
 
 ## 9.5 两大死穴与数值演算
 
@@ -69,9 +79,12 @@ $$
 
 RNN 把深度连乘搬到时间轴，LSTM 以“门控乘法+加法传送带”取得长程梯度的通行证，GRU 做参数减法，双向借“未来信息”换编码质量。它在并行性上的死穴催生了注意力机制：下一节将看到，注意力正是把“逐位串行的记忆读写”改写成“一次矩阵乘法的全序检索”。
 
+> **面试视角**：LSTM 是序列模型的高频考点。手写式 (9.2) 的六行方程是基本盘，随后必问“为什么它能治梯度消失”：答加法传送带（CEC）对连乘的改写，能说出恒定误差传送带这个原名是加分项。“LSTM 与 GRU 怎么选”按表 3-8 答，重点讲互补约束（GRU 的 $z$ 与 $1{-}z$）与独立配额（LSTM 可不写不清）的语义差异。“为什么 RNN 被 Transformer 取代”答两大死穴（串行无法并行、变长统计不齐），再补一句“流式场景 RNN 仍有优势”展示边界感。数值题即 §9.5 的传送带演算：$0.99^{100}\approx0.37$ 对 $\tanh'$ 连乘归零的对照。
+
 ## 参考文献
 
 1. Hochreiter S, Schmidhuber J. Long short-term memory[J]. Neural Computation, 1997, 9(8): 1735-1780.
-2. Cho K, van Merrienboer B, Gulcehre C, et al. Learning phrase representations using RNN encoder-decoder for statistical machine translation（GRU）[C]//Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing. Doha: ACL, 2014: 1724-1734.
-3. Pascanu R, Mikolov T, Bengio Y. On the difficulty of training recurrent neural networks[C]//Proceedings of the 30th International Conference on Machine Learning. Atlanta: PMLR, 2013: 1310-1318.
-4. Olah C. Understanding LSTM networks（细胞图的经典可视化）[EB/OL]. (2015-08-27)[2026-12-22]. https://colah.github.io/posts/2015-08-Understanding-LSTMs/.
+2. Gers F A, Schmidhuber J, Cummins F. Learning to forget: continual prediction with LSTM（遗忘门的补全：原版 LSTM 无遗忘门）[J]. Neural Computation, 2000, 12(10): 2451-2471.
+3. Cho K, van Merrienboer B, Gulcehre C, et al. Learning phrase representations using RNN encoder-decoder for statistical machine translation（GRU）[C]//Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing. Doha: ACL, 2014: 1724-1734.
+4. Pascanu R, Mikolov T, Bengio Y. On the difficulty of training recurrent neural networks[C]//Proceedings of the 30th International Conference on Machine Learning. Atlanta: PMLR, 2013: 1310-1318.
+5. Olah C. Understanding LSTM networks（细胞图的经典可视化）[EB/OL]. (2015-08-27)[2026-12-22]. https://colah.github.io/posts/2015-08-Understanding-LSTMs/.

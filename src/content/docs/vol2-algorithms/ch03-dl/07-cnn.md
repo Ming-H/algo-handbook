@@ -30,7 +30,20 @@ $$
 
 ## 7.3 四种特殊卷积
 
-**1×1 卷积**：视野退化为单点，不做空间聚合，只做**通道维的线性混合**（每个位置上一次 $C_{in}\to C_{out}$ 的全连接）。用途：通道降维（先 $1\times1$ 压缩再做昂贵的大核，Inception/ResNet 瓶颈结构的省算力关键）、跨通道信息融合。**空洞卷积**（dilation $r$）：核内间隔采样（等效核尺寸 $k' = k+(k-1)(r-1)$），**不增参数扩感受野**，是分割任务保持分辨率的同时看全局的标配；代价是 gridding 效应（采样网格漏采，多 rate 堆叠缓解）。**反卷积**（转置卷积）：上采样专用，矩阵乘法视角下正卷积乘 $W$、转置卷积乘 $W^{\mathsf{T}}$；**它不是卷积的逆**，只是形状上的反向（把小图变大）；用途：分割解码器、可视化。**深度可分离卷积**：空间（每通道一个 $k\times k$）与通道（一个 $1\times1$）拆开做，参数从 $k^2 C_{in} C_{out}$ 降为 $k^2 C_{in} + C_{in} C_{out}$（$k=3$ 时约 8–9 倍压缩），移动端（MobileNet）的支柱。三模式（full/same/valid）与池化略过不赘。
+**1×1 卷积**：视野退化为单点，不做空间聚合，只做**通道维的线性混合**（每个位置上一次 $C_{in}\to C_{out}$ 的全连接）。用途：通道降维（先 $1\times1$ 压缩再做昂贵的大核，Inception/ResNet 瓶颈结构的省算力关键）、跨通道信息融合。**空洞卷积**（dilation $r$）：核内间隔采样（等效核尺寸 $k' = k+(k-1)(r-1)$），**不增参数扩感受野**，是分割任务保持分辨率的同时看全局的标配；代价是 gridding 效应（采样网格漏采，多 rate 堆叠缓解）。**反卷积**（转置卷积）：上采样专用，矩阵乘法视角下正卷积乘 $W$、转置卷积乘 $W^{\mathsf{T}}$；**它不是卷积的逆**，只是形状上的反向（把小图变大）；用途：分割解码器、可视化。**深度可分离卷积**：空间（每通道一个 $k\times k$）与通道（一个 $1\times1$）拆开做，参数从 $k^2 C_{in} C_{out}$ 降为 $k^2 C_{in} + C_{in} C_{out}$（$k=3$ 时约 8–9 倍压缩），移动端（MobileNet）的支柱。四件变体各司一职，收进一张表：
+
+**表 3-6　四种特殊卷积变体对照**
+
+| 变体 | 改什么 | 核心收益 | 代价 | 主场 |
+|---|---|---|---|---|
+| 1×1 卷积 | 不做空间聚合 | 通道维线性混合、瓶颈省算力 | 无空间感受野 | Inception/ResNet 瓶颈 |
+| 空洞卷积 | 核内间隔采样 | 不增参数扩感受野、保分辨率 | gridding 效应 | 分割（DeepLab 系） |
+| 转置卷积 | 形状反向 | 可学习的上采样 | 棋盘伪影 | 分割解码器 |
+| 深度可分离 | 空间与通道拆开 | $k{=}3$ 时参数约省 8–9 倍 | 精度略降 | 移动端（MobileNet） |
+
+三模式（full/same/valid）与池化略过不赘。
+
+历史注记：卷积网络的谱系比深度学习热潮早得多。Fukushima 的 Neocognitron（1980）以“简单细胞/复杂细胞”的层级交替结构首创感受野逐层扩大与平移容忍的设计（受 Hubel 与 Wiesel 的视皮层研究启发），但缺乏端到端训练手段；LeCun 等（1989）把反向传播接上卷积结构，1998 年的 LeNet-5 完成现代卷积网络的全部要素（卷积、池化、全连接、梯度训练）。“生物启发给结构、反向传播给参数”是这条线的准确概括。
 
 ## 7.4 Pooling
 
@@ -48,9 +61,13 @@ $$
 
 第 8 节把这些零件装进历史演化线（LeNet 到 ResNet），看“更深”如何被一步步驯服。
 
+> **面试视角**：输出尺寸公式是必考的“一分钟题”：给 $W/k/p/s$ 四个数现场算，配 padding 动机（步长整除不上补边界）的解释。参数量题紧随其后：$k^2 C_{in} C_{out}$ 与输入尺寸解耦是卷积的灵魂，追问会延伸到“两层 3×3 为何优于一层 5×5”（同感受野、更少参数、多一次非线性，VGG 论证）。变体题从表 3-6 里出：空洞卷积的等效核尺寸公式、深度可分离的参数压缩比推导（$k^2C_{in}+C_{in}C_{out}$ 对 $k^2C_{in}C_{out}$ 之比），能写出的都是加分项。
+
 ## 参考文献
 
-1. LeCun Y, Bottou L, Bengio Y, et al. Gradient-based learning applied to document recognition（LeNet）[J]. Proceedings of the IEEE, 1998, 86(11): 2278-2324.
-2. Howard A G, Zhu M, Chen B, et al. MobileNets: efficient convolutional neural networks for mobile vision applications（深度可分离）[EB/OL]. (2017-04-17)[2026-12-22]. https://arxiv.org/abs/1704.04861.
-3. Yu F, Koltun V. Multi-scale context aggregation by dilated convolutions[C]//International Conference on Learning Representations. 2016.
+1. Fukushima K. Neocognitron: a self-organizing neural network model for a mechanism of pattern recognition unaffected by shift in position[J]. Biological Cybernetics, 1980, 36(4): 193-202.
+2. LeCun Y, Boser B, Denker J S, et al. Backpropagation applied to handwritten zip code recognition[J]. Neural Computation, 1989, 1(4): 541-551.
+3. LeCun Y, Bottou L, Bengio Y, et al. Gradient-based learning applied to document recognition（LeNet）[J]. Proceedings of the IEEE, 1998, 86(11): 2278-2324.
+4. Howard A G, Zhu M, Chen B, et al. MobileNets: efficient convolutional neural networks for mobile vision applications（深度可分离）[EB/OL]. (2017-04-17)[2026-12-22]. https://arxiv.org/abs/1704.04861.
+5. Yu F, Koltun V. Multi-scale context aggregation by dilated convolutions[C]//International Conference on Learning Representations. 2016.
 4. Goodfellow I, Bengio Y, Courville A. Deep Learning[M]. Cambridge: MIT Press, 2016.

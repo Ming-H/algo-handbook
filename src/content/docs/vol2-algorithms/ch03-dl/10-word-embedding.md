@@ -58,6 +58,20 @@ FastText 把词拆成**字符 n-gram**（“where” → “wh, whe, her, ...”
 
 **不同层携带不同粒度的信息**（浅层句法、深层语义），下游加权选择。
 
+四部曲的方法学收进一张表（数据怎么用、向量怎么来）：
+
+**表 3-9　词向量方法谱系对照**
+
+| 方法 | 数据视角 | 模型本体 | 效率设计 | 独有收益 |
+|---|---|---|---|---|
+| Skip-gram | 局部窗口（中心→上下文） | 无隐层的浅网络 | 负采样/层次 softmax | 稀疏高频词更强 |
+| CBOW | 局部窗口（上下文→中心） | 同上 | 同上 | 小语料训练快 |
+| GloVe | 全局共现计数 | 矩阵分解拟合 | 天然可并行 | 相关度任务略优 |
+| FastText | 局部窗口 + 子词 | Skip-gram + 字符 n-gram | 同 Skip-gram | 未登录词有向量 |
+| ELMo | 全语料双向 LM | 深双向 LSTM | —— | 上下文相关向量 |
+
+历史注记：word2vec 诞生于 Mikolov 在 Google 期间（2013 两连发：方法论文与负采样续作），训练语料为 Google News 的十亿词级新闻集、词表三百万、向量 300 维；论文中最著名的展示是语义算术 $oldsymbol{v}_{king} - oldsymbol{v}_{man} + oldsymbol{v}_{woman} pprox oldsymbol{v}_{queen}$，这一“向量空间的线性结构”是它横跨 NLP 与推荐两界的技术遗产。四年后的 Item2Vec（Barkan & Koenigstein, 2016）把“词”换成“物品”、把“共现”换成“同 session 消费”，其余原封不动，是第三卷召回篇的直接入口。
+
 ## 10.6 数值演算示例
 
 **负采样的更新账**。词表 10 万、$k=5$：每步更新 $1+1+5=7$ 个向量（中心、正例、负例）对 $2\times7$ 个参数块，全表 softmax 则是 10 万；**速度比约 $10^4$ 量级**。**频率 3/4 次幂**：两词计数 $10^6$ 与 $10^3$，原始比 $1000{:}1$，采样比 $10^{4.5}{:}10^{2.25}\approx178{:}1$，高频压制约 5.6 倍。**语义算术验证**（图 3-10(b) 的构造规则）：设性别方向 $\boldsymbol{g}=\boldsymbol{v}_{man}-\boldsymbol{v}_{woman}$，则 $|\boldsymbol{v}_{king}-\boldsymbol{g}-\boldsymbol{v}_{queen}|\approx0$ 而 $|\boldsymbol{v}_{king}-\boldsymbol{g}-\boldsymbol{v}_{apple}|\gg0$，**关系=向量平移**只在训练充分、语义密集的子空间成立。
@@ -70,10 +84,13 @@ FastText 把词拆成**字符 n-gram**（“where” → “wh, whe, her, ...”
 
 向第三卷的平移一句话立好：把“词”换成“物品”，共现=同 session 消费、Skip-gram=Item2Vec、负采样=召回的负例策略，**同一数学，两片战场**。
 
+> **面试视角**：“word2vec 的两个模型与选型”（大语料/稀疏词 Skip-gram、小语料 CBOW）、“负采样在省什么”（$O(|V|)$ 的 softmax 到 $O(k)$ 的二分类，3/4 次幂调频的理由）是基本盘。“GloVe 与 word2vec 的路线差异”考表 3-9 的第二列（局部预测对全局计数）。深挖题：“为什么静态向量必须让位 ELMo/BERT”（一词多义），能答出 ELMo 的层加权与“浅层句法、深层语义”的分层现象即到位。向推荐方向的迁移题（“Item2Vec 是什么”）在算法岗业务面出现频率极高——答“词换物品、共现换同 session，数学原封不动”。
+
 ## 参考文献
 
 1. Mikolov T, Chen K, Corrado G, et al. Efficient estimation of word representations in vector space（word2vec）[C]//International Conference on Learning Representations. 2013.
 2. Mikolov T, Sutskever I, Chen K, et al. Distributed representations of words and phrases and their compositionality（负采样）[C]//Advances in Neural Information Processing Systems 26. Lake Tahoe: Curran Associates, 2013: 3111-3119.
 3. Pennington J, Socher R, Manning C. GloVe: global vectors for word representation[C]//Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing. Doha: ACL, 2014: 1532-1543.
 4. Bojanowski P, Grave E, Joulin A, et al. Enriching word vectors with subword information（FastText）[J]. Transactions of the Association for Computational Linguistics, 2017, 5: 135-146.
-5. Peters M E, Neumann M, Iyyer M, et al. Deep contextualized word representations（ELMo）[C]//Proceedings of the 2018 Conference of the North American Chapter of the Association for Computational Linguistics. New Orleans: ACL, 2018: 2227-2237.
+5. Barkan O, Koenigstein N. Item2Vec: neural item embedding for collaborative filtering（Skip-gram 平移到推荐）[C]//IEEE 16th International Workshop on Machine Learning for Signal Processing (MLSP). Vietri sul Mare: IEEE, 2016: 1-6.
+6. Peters M E, Neumann M, Iyyer M, et al. Deep contextualized word representations（ELMo）[C]//Proceedings of the 2018 Conference of the North American Chapter of the Association for Computational Linguistics. New Orleans: ACL, 2018: 2227-2237.

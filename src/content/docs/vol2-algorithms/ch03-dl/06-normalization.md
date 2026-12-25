@@ -32,9 +32,9 @@ $\gamma,\beta$ 的存在回答一个必考质疑：“全压成标准正态岂�
 
 **不足清单**：batch 太小统计失真（图 3-6(b)：batch=4 时某维均值的估计分布极宽，故 BN 在检测/分割等显存受限小 batch 任务上效果崩坏，GN 因此而生）；变长序列无法对齐 batch 统计（RNN 各时间步长度不一）；训推统计差异的结构性别扭；像素级生成任务的效果争议。
 
-**家族的统计维度对照**（表 3-1，谁被平均掉是唯一的区别）：
+**家族的统计维度对照**（表 3-5，谁被平均掉是唯一的区别）：
 
-**表 3-1　归一化家族四成员的统计维度对照**
+**表 3-5　归一化家族四成员的统计维度对照**
 
 | 方法 | 统计的聚合维度 | 保留什么 | 主场 |
 |---|---|---|---|
@@ -43,7 +43,7 @@ $\gamma,\beta$ 的存在回答一个必考质疑：“全压成标准正态岂�
 | IN | 单样本（单通道内） | 通道独立风格 | 风格迁移 |
 | GN | 单样本（通道分组内） | 组间差异 | 小 batch CV |
 
-**LN 为什么统治 NLP**（必考）：BN 的统计跨样本，变长序列下“同一位置的 batch 统计”无意义；LN 在**单个样本内部**跨特征维归一，与 batch 无关、与序列长度无关（每时间步独立做），恰好匹配序列语义：**保留样本内各特征的相对关系**（时序结构），抹平样本间的绝对量纲。Transformer 的标准配置即 LN（第 12 节；当代大模型进一步演化为 Pre-Norm 与 RMSNorm，第 4 卷的主题）。
+**LN 为什么统治 NLP**（必考）：BN 的统计跨样本，变长序列下“同一位置的 batch 统计”无意义；LN 在**单个样本内部**跨特征维归一，与 batch 无关、与序列长度无关（每时间步独立做），恰好匹配序列语义：**保留样本内各特征的相对关系**（时序结构），抹平样本间的绝对量纲。Transformer 的标准配置即 LN（第 12 节；当代大模型进一步演化为 Pre-Norm 与 RMSNorm，后者去掉均值中心化与偏置，只留均方根缩放，计算更廉且在大模型上与 LN 打平，第 4 卷的主题）。
 
 **两个不变性**（加分项）：**权重伸缩不变**：$W\to kW$ 时归一化后输出不变（分母的 $\sigma$ 同比缩放），反向梯度对权重尺度免疫，天然防梯度急剧增长；**数据伸缩不变**：输入整体缩放不改变输出，缓解梯度弥散。两者都源于“分母携带了自身的尺度”。
 
@@ -63,9 +63,12 @@ $\gamma,\beta$ 的再仿射保证表达自由度不被没收；两个不变性�
 
 它与 Dropout 的关系（都是正则、但一个注入噪声一个删神经元、方差账不同）在第 15 节合并讨论；Pre/Post-Norm 的当代选择留给 Transformer 一节与第 4 卷。
 
+> **面试视角**：本节是被问频率最高的章内节之一。四连问的标准动线：“BN 为什么有效”（先答机制：稳定分布/平滑地形，再引 Santurkar 2018 对协变量偏移解释的修正，展示对这段叙事换代的了解）、“训推差异从哪来”（batch 统计对滑动平均，`model.eval()` 事故是加分细节）、“为什么 NLP 用 LN”（变长序列下 batch 统计无意义，LN 与 batch 解耦）、“$\gamma,\beta$ 的作用”（再仿射保住撤销归一化的自由度）。手算题即 §6.4 的四值 BN：均值 4、方差 5 的标准化演算，两分钟内完成。
+
 ## 参考文献
 
 1. Ioffe S, Szegedy C. Batch normalization: accelerating deep network training by reducing internal covariate shift[C]//Proceedings of the 32nd International Conference on Machine Learning. Lille: PMLR, 2015: 448-456.
 2. Ba J L, Kiros J R, Hinton G E. Layer normalization[EB/OL]. (2016-07-21)[2026-12-22]. https://arxiv.org/abs/1607.06450.
 3. Wu Y, He K. Group normalization[C]//Proceedings of the European Conference on Computer Vision (ECCV). 2018: 3-19.
 4. Santurkar S, Tsipras D, Ilyas A, et al. How does batch normalization help optimization?[C]//Advances in Neural Information Processing Systems 31. 2018: 2483-2493（对协变量偏移解释的修正）.
+5. Zhang B, Sennrich R. Root mean square layer normalization（RMSNorm）[C]//Advances in Neural Information Processing Systems 32. Vancouver: Curran Associates, 2019: 12360-12371.

@@ -49,9 +49,21 @@ LSTM 的三个门用 sigmoid、候选记忆用 tanh，这不是惯例而是**功
 
 **关死**（输出逼近 0）与**全开**（逼近 1），这要求饱和函数：若用 ReLU 做门，输出无上界且关不死，门控失效。候选记忆的 tanh 则要零中心、量级受控的增量。**激活函数的选择跟着功能语义走**，这是本节方法论的一次预演：先问“这一层在算什么”，再查导数经济学。同理对照第 2 章：输出层二分类用 sigmoid（概率语义）、多分类用 softmax（分布语义），与隐层选 ReLU 的逻辑完全不同。
 
-## 2.5 现代谱系一笔
+## 2.5 现代谱系与全家福
 
-**GELU**（$z\Phi(z)$，$\Phi$ 为标准正态 CDF）：光滑版 ReLU，负区软过渡而非硬截断，是 Transformer 系标配（第 12 节）。**SwiGLU**：门控线性单元的变体，当代大模型 FFN 的默认（第 4 卷）。谱系读法：从“修正 ReLU 的零点/死亡”（Leaky/PReLU/GELU）到“把激活与信息门控合一”（GLU 系）。激活函数史是反向梯度经济学与表示能力的一路交易记录。
+**GELU**（$z\Phi(z)$，$\Phi$ 为标准正态 CDF）：光滑版 ReLU，负区软过渡而非硬截断，是 Transformer 系标配（第 12 节）。它可近似为 $\tfrac{z}{2}\big(1+\mathrm{erf}(z/\sqrt2)\big)$，工程实现常用 $\sigma(1.702z)$ 的 sigmoid 逼近以省一次误差函数计算。**SwiGLU**：门控线性单元的变体，当代大模型 FFN 的默认（第 4 卷）。谱系读法：从“修正 ReLU 的零点/死亡”（Leaky/PReLU/GELU）到“把激活与信息门控合一”（GLU 系）。激活函数史是反向梯度经济学与表示能力的一路交易记录。
+
+**表 3-2　激活函数家族对照**
+
+| 函数 | 表达式 | 导数上界 | 零中心 | 死亡风险 | 计算成本 | 主场 |
+|---|---|---|---|---|---|---|
+| sigmoid | $\tfrac{1}{1+e^{-z}}$ | $1/4$ | 否 | 饱和区梯度近零 | exp 较贵 | 输出层（概率）、门控 |
+| tanh | $2\sigma(2z)-1$ | $1$ | 是 | 饱和但较温和 | exp 较贵 | 门控候选、RNN |
+| ReLU | $\max(0,z)$ | $1$ | 否 | 负区死亡 | 极廉 | 隐层默认 |
+| LeakyReLU | $\max(\alpha z, z)$ | $1$ | 近似（负侧缩小） | 可逆 | 极廉 | 死亡多发时的替换 |
+| GELU | $z\Phi(z)$ | $\approx1.1$ | 近似 | 负区软过渡 | 中 | Transformer 隐层 |
+
+历史注记：ReLU 的现代应用链条是 Nair 与 Hinton（2010）在受限玻尔兹曼机中率先采用，AlexNet（Krizhevsky et al., 2012）将其推上主流。原文报告在 CIFAR-10 上达到同等精度比 tanh 版**快约六倍**，这一“收敛速度红利”加上 GPU 与数据增强，共同铸就 2012 年 ImageNet 夺冠的深度学习转折点。
 
 ## 2.6 数值演算示例
 
@@ -67,9 +79,13 @@ LSTM 的三个门用 sigmoid、候选记忆用 tanh，这不是惯例而是**功
 
 选型口径浓缩为：**隐层默认 ReLU/GELU，输出层按任务语义（sigmoid/softmax），门控必饱和**；而“每一层为什么用这个函数”的推导能力，比任何口诀值钱。
 
+> **面试视角**：高频三问。其一问隐层为何默认用 ReLU：答导数经济学（正区恒 1 不衰减、计算廉价），再补零中心与死亡的两面性。其二问 softmax 为何用指数、温度除在哪里：指数拉开类间距离且与交叉熵的梯度形态完美（预测减真实）；温度只改分布形状，排序不变。其三问门控为何必须饱和：开关语义要求关死与全开，ReLU 无上界关不死。反向追问“ReLU 的零点不可导怎么办”：次梯度约定取 0，零点测度为零、实践中无影响。加分项是命题 2.1（线性坍缩）的完整归纳证明，即“深度为什么需要非线性”的标准答案。
+
 ## 参考文献
 
 1. Nair V, Hinton G E. Rectified linear units improve restricted Boltzmann machines[C]//Proceedings of the 27th International Conference on Machine Learning. 2010: 807-814.
 2. Glorot X, Bengio Y. Understanding the difficulty of training deep feedforward neural networks（零中心与初始化）[C]//Proceedings of the 13th International Conference on Artificial Intelligence and Statistics. 2010: 249-256.
 3. Hendrycks D, Gimpel K. Gaussian error linear units (GELU)[EB/OL]. (2016-06-27)[2026-12-22]. https://arxiv.org/abs/1606.08415.
 4. Goodfellow I, Bengio Y, Courville A. Deep learning（§6.3 激活函数）[M]. Cambridge, MA: MIT Press, 2016.
+5. Krizhevsky A, Sutskever I, Hinton G E. ImageNet classification with deep convolutional neural networks（AlexNet，ReLU 六倍收敛速度的出处）[C]//Advances in Neural Information Processing Systems 25. Lake Tahoe: Curran Associates, 2012: 1097-1105.
+6. Maas A L, Hannun A Y, Ng A Y. Rectifier nonlinearities improve neural network acoustic models（LeakyReLU）[EB/OL]. (2013)[2026-12-25]. https://ai.stanford.edu/~amaas/papers/relu_hybrid_icml2013_final.pdf.

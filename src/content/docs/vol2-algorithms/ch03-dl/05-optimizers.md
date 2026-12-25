@@ -39,13 +39,27 @@ SGD 在病态曲率（峡谷地形）上震荡：梯度垂直于谷底方向大�
 
 ## 5.4 合流：Adam 与 Nadam
 
-Adam = Momentum（$\beta_1$）+ RMSProp（$\beta_2$）+ **偏差修正**。修正的必要性是冷启动的算术：$\boldsymbol{m}_0=\boldsymbol{0}$ 使早期估计 $\boldsymbol{m}_t$ 系统性偏小 $(1-\beta_1^t)$，除以修正因子恢复无偏（$\hat{\boldsymbol{m}}_t = \boldsymbol{m}_t/(1-\beta_1^t)$，$\hat{\boldsymbol{v}}$ 同理），前几步的步长不至于被统计量未热身而扭曲。默认超参 $\beta_1{=}0.9,\ \beta_2{=}0.999,\ \eta{=}10^{-3}$ 即由此推导逻辑配套。**Nadam** 再叠 Nesterov 前瞻。**AdamW** 修正权重衰减与自适应梯度的耦合（解耦权重衰减，第 4 卷大模型训练的标配）。
+Adam = Momentum（$\beta_1$）+ RMSProp（$\beta_2$）+ **偏差修正**。修正的必要性是冷启动的算术：$\boldsymbol{m}_0=\boldsymbol{0}$ 使早期估计 $\boldsymbol{m}_t$ 系统性偏小 $(1-\beta_1^t)$，除以修正因子恢复无偏（$\hat{\boldsymbol{m}}_t = \boldsymbol{m}_t/(1-\beta_1^t)$，$\hat{\boldsymbol{v}}$ 同理），前几步的步长不至于被统计量未热身而扭曲。默认超参 $\beta_1{=}0.9,\ \beta_2{=}0.999,\ \eta{=}10^{-3}$ 即由此推导逻辑配套。**Nadam** 再叠 Nesterov 前瞻。**AdamW** 修正权重衰减与自适应梯度的耦合，耦合病的机制值得展开一句：把权重衰减实现为损失里的 L2 罚（$\tfrac{\lambda}{2}\|\theta\|^2$ 加进梯度），罚项梯度 $\lambda\theta$ 会随其他梯度一起被 $\sqrt{\boldsymbol{v}}$ 除，历史梯度大的参数（正被频繁更新者）得到的正则反而**被削弱**，权重衰减的强度变得逐参数不均；解耦做法（Loshchilov & Hutter 2019）把衰减从梯度里拿出来、在参数更新时直接乘 $(1-\eta\lambda)$，各参数受到等强度的收缩。一行对比：**L2 罚是进梯度的软惩罚（会被自适应除法稀释），解耦衰减是出梯度的硬收缩（不被稀释）**，第 4 卷大模型训练的标配自此换成 AdamW。
 
 ## 5.5 Adam 的两个争议
 
 **其一，不收敛争议**：$\boldsymbol{v}$ 是滑动窗口统计，数据分布突变（长尾稀疏特征的间歇性出现）时窗口内 $\boldsymbol{v}$ 骤变，有效学习率非单调震荡，训练后期可能振荡不收敛（Reddi et al., 2018 给出反例并提出 AMSGrad 的 $\boldsymbol{v}$ 单调化修补；实践更常用的是 $\beta_2$ 调小、eps 调大或直接 AdamW）。**其二，泛化账**：大批量场景下 Adam 常收敛到**尖锐极小值**，测试表现逊于 SGD 的平坦解（第 13 节 batch size 的主题）。视觉分类竞赛的长跑冠军至今常是 SGD+Momentum。两笔账合起来的选型见 §5.6。
 
 ## 5.6 实战与数值演算
+
+演化树收进一张表（哪个优化器开哪个开关）：
+
+**表 3-4　优化器演化树：统一框架下的开关配置**
+
+| 优化器 | 一阶动量 $\boldsymbol{m}$ | 二阶动量 $\boldsymbol{v}$ | $\boldsymbol{v}$ 的记忆 | 特色机制 | 主场 |
+|---|---|---|---|---|---|
+| SGD | — | — | — | 原始梯度直连 | 大数据视觉、极致泛化 |
+| Momentum | ✓（$\beta_1{=}0.9$） | — | — | 惯性滤震荡 | 峡谷地形 |
+| Nesterov | ✓（前瞻半步） | — | — | 落点处取梯度 | 接近最优时防冲过头 |
+| AdaGrad | — | ✓（无限累加） | 全历史 | 稀疏步长放大 | 稀疏特征（词向量时代） |
+| RMSProp | — | ✓（指数滑动） | 近期窗口 | 深度训练长跑 | 半成品（被 Adam 吸收） |
+| Adam | ✓（含修正） | ✓（含修正） | 近期窗口 | 偏差修正 | 默认起步 |
+| AdamW | ✓ | ✓ | 近期窗口 | **解耦**权重衰减 | 大模型训练标配 |
 
 **选型决策表**：默认起步 Adam/AdamW（收敛快、对学习率宽容，工程时间最贵）；追极致泛化且数据大（视觉）→ SGD+Momentum 配学习率调度；**两段式**（Adam 前期 + SGD 后期）兼顾启动与终点，切换时机看 SGD 等效步长稳定；稀疏场景（词向量时代）AdaGrad 仍有地位。
 
@@ -59,7 +73,11 @@ Adam = Momentum（$\beta_1$）+ RMSProp（$\beta_2$）+ **偏差修正**。修�
 
 二阶方法（牛顿、L-BFGS）因 Hessian 的 $O(d^2)$ 存储与 $O(d^3)$ 求解在百万参数下出局——**深度学习的主流停在“一阶 + 动量”**，这不是精度妥协而是规模现实。
 
+历史注记：这条演化树的各个节点跨越半个世纪：动量法的收敛分析出自 Polyak（1964），Nesterov 加速出自其 1983 年的凸优化专著（两者的理论最优性由 Nesterov 1983 与其后的一系列工作确立，深度学习只是搬运工）；AdaGrad 由 Duchi 等在 2011 年的在线学习语境提出；RMSProp 从未正式发表，只存在于 Hinton 的 Coursera 讲义第六讲（Tieleman & Hinton, 2012），却是被引用最广的“讲义算法”；Adam（Kingma & Ba, 2015）把三条线合流，其后争议（§5.5）与修补（AMSGrad、AdamW）构成当代优化器研究的主体。
+
 下一节把镜头拉回网络内部：归一化层从“每层输入的分布”这个侧面继续治训练不稳。
+
+> **面试视角**：两道高频题。其一“Adam 的偏差修正在修什么”：零初始化的 $\boldsymbol{m}_0$ 使早期估计系统性偏小 $(1-\beta_1^t)$，写出除以修正因子的式子即完整。其二“AdamW 与 Adam 加 L2 的区别”：进梯度的软惩罚会被 $\sqrt{\boldsymbol{v}}$ 逐参数稀释、出梯度的硬收缩等强度作用于每个参数（§5.4 的一行对比）。场景级追问：“为什么视觉竞赛老手仍用 SGD+Momentum”，答泛化账（尖锐/平坦极小），能引用 Reddi 2018 的不收敛反例是加分项。手推题是本节数值演算的变体：给三轮梯度算 $\boldsymbol{m}$、$\boldsymbol{v}$ 与更新量，考统一框架的掌握。
 
 ## 参考文献
 
@@ -67,3 +85,5 @@ Adam = Momentum（$\beta_1$）+ RMSProp（$\beta_2$）+ **偏差修正**。修�
 2. Kingma D P, Ba J. Adam: a method for stochastic optimization[C]//International Conference on Learning Representations. 2015.
 3. Reddi S J, Kale S, Kumar S. On the convergence of Adam and beyond[C]//International Conference on Learning Representations. 2018.
 4. Loshchilov I, Hutter F. Decoupled weight decay regularization（AdamW）[C]//International Conference on Learning Representations. 2019.
+5. Tieleman T, Hinton G. Lecture 6.5—RMSProp: divide the gradient by a running average of its recent magnitude（RMSProp 的唯一出处：Coursera 讲义）[EB/OL]. (2012)[2026-12-25]. https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf.
+6. Polyak B T. Some methods of speeding up the convergence of iteration methods（动量法）[J]. USSR Computational Mathematics and Mathematical Physics, 1964, 4(5): 1-17.
