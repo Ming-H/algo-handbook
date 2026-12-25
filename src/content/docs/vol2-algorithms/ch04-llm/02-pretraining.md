@@ -19,7 +19,17 @@ Bert 用**掩码语言模型**（MLM）做双向理解，GPT 用
 
 ## 2.3 三架构与后续
 
-**三架构对照**：Encoder-only（Bert，理解）/ Decoder-only（GPT，生成）/ Encoder-Decoder（T5，翻译式），**现代 LLM 默认 Decoder-only**（简单统一胜过局部最优；Prefix-LM 的双向变体如 GLM 是折中尝试）。**预训练吃什么**：网页 + 书籍 + 代码 + 论文的清洗混合：**数据配比与去重是核心工艺**（比结构更影响效果：Chinchilla 的观点）。
+**表 4-2　三种预训练架构对照**
+
+| 架构 | 预训练目标 | 注意力 | 天然任务 | 代表 |
+|---|---|---|---|---|
+| Encoder-only | MLM 完形填空 | 双向 | 理解/分类 | Bert |
+| Decoder-only | CLM 自回归接龙 | 因果 mask | 生成（改写覆盖理解） | GPT、当代全部 LLM |
+| Encoder-Decoder | Span 损坏还原 | 编码双向+解码因果 | 翻译式序列转换 | T5 |
+
+**现代 LLM 默认 Decoder-only**（简单统一胜过局部最优；Prefix-LM 的双向变体如 GLM 是折中尝试）。**预训练吃什么**：网页 + 书籍 + 代码 + 论文的清洗混合：**数据配比与去重是核心工艺**（比结构更影响效果：Chinchilla 的观点）。
+
+历史注记：这场路线之战的三年（2018 Bert 夺冠 GLUE，2019 GPT-2 展示零样本写作，2020 GPT-3 以 175B 参数、few-shot 的 in-context learning 定调）本质上是一次“数据规模 × 任务统一性”的对赌：Bert 的双向架构在每项理解任务上省数据，GPT 的单向架构让全部互联网文本变成免费监督。当算力供给追上来，免费监督的量级优势压倒了架构上的局部最优。
 
 ## 2.4 数值演算示例
 
@@ -29,8 +39,12 @@ Bert 用**掩码语言模型**（MLM）做双向理解，GPT 用
 
 任务形态决定模型形态：MLM 双向理解强但数据受限、CLM 生成原生且燃料无限：规模化时代的三条理由（数据、任务、ICL）让 Decoder-only 一统。理解任务改写为生成、数据工艺重于结构：这是第 3 卷（第 4 卷的前身）到本卷的范式交接。下一节：规模化本身的规律。
 
+> **面试视角**：“Bert 与 GPT 的区别”是本节的招牌题，按训练目标（MLM 对 CLM）、注意力（双向对因果）、任务适配（理解对生成）三条轴线答；追问“为什么 GPT 路线赢了”即 §2.2 的三条理由（数据无上限、任务即生成、ICL 涌现）。“NSP 被谁证伪”考 RoBERTa（2019：去掉 NSP 反而更好、动态 mask、更多数据）。“为什么 Decoder-only 一统”答“简单统一胜过局部最优”并补监督密度的账（§2.4 的 6.6 倍）。反向题“MLM 的优势是什么”（双向上下文对理解任务的信息量）能答出说明不是背站队。
+
 ## 参考文献
 
 1. Kaplan J, McCandlish S, Henighan T, et al. Scaling laws for neural language models[EB/OL]. (2020-01-23)[2026-12-22]. https://arxiv.org/abs/2001.08361.
 2. Hoffmann J, Borgeaud S, Mensch A, et al. Training compute-optimal large language models[EB/OL]. (2022-03-29)[2026-12-22]. https://arxiv.org/abs/2203.15556.
-3. Schaeffer R, Miranda B, Koyejo S. Are emergent abilities of large language models a mirage?[C]//Advances in Neural Information Processing Systems 36. New Orleans: Curran Associates, 2023: 55565-55581.
+3. Raffel C, Shazeer N, Roberts A, et al. Exploring the limits of transfer learning with a unified text-to-text transformer（T5）[J]. Journal of Machine Learning Research, 2020, 21(140): 1-67.
+4. Liu Y, Ott M, Goyal N, et al. RoBERTa: a robustly optimized BERT pretraining approach[EB/OL]. (2019-07-26)[2026-12-25]. https://arxiv.org/abs/1907.11692.
+5. Schaeffer R, Miranda B, Koyejo S. Are emergent abilities of large language models a mirage?[C]//Advances in Neural Information Processing Systems 36. New Orleans: Curran Associates, 2023: 55565-55581.

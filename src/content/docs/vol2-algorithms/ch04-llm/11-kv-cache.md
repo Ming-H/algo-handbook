@@ -38,6 +38,8 @@ $$
 
 KV Cache 以“历史 K/V 留存”换生成提速，只缓 K/V 不缓 Q 的机制要一句话讲清；显存公式与 0.5MB/token 的现场估算是长上下文报价的底稿；GQA/MLA/PagedAttention/量化是四层杠杆（架构-系统-精度）。下一节讲权重侧的省法：量化。
 
+> **面试视角**：“为什么只缓存 K/V 不缓存 Q”是本节第一题（历史 token 的 query 已用完，§11.1 的检索语义）。第二题“KV Cache 占多少显存”：现场推式 (11.1) 并报出 7B 级每 token 约 0.5MB、32K 上下文 16GB 的量级（比权重还大）。第三题“GQA 为什么近无损”：Q 头分组共享 KV，缓存缩数倍而质量基本保住（LLaMA-2/3 的选择）。系统级追问“PagedAttention 解决什么”：显存碎片与前缀共享（system prompt 只算一次），vLLM 吞吐的来源。首 token 慢后面快（prefill 对 decode）是体验层的现象解释题。
+
 ## 参考文献
 
 1. Ainslie J, Lee-Thorp J, de Jong M, et al. GQA: training generalized multi-query transformer models from multi-head checkpoints[C]//Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing. Singapore: ACL, 2023: 4895-4901.

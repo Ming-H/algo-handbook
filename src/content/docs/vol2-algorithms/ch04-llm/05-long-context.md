@@ -29,6 +29,8 @@ self-attention 的计算与显存都是 $O(n^2)$（第 3 章第 11 节已立账�
 
 长上下文 = 位置外推（第 4 节 RoPE）+ IO 等价优化（Flash）+ 缓存治理（GQA/Paged）+ 结构备选（Mamba 系）；lost in the middle 提醒窗口数字不等于检索质量。原理篇（第 1-5 节）至此收束。下一节进入对齐篇：从基座到能用的对话模型。
 
+> **面试视角**：第一题“FlashAttention 是近似算法吗”：它是 IO 重排下的**精确**实现（在线 softmax 数值等价），本题考的就是这个归类。第二题“长上下文的瓶颈在哪”：注意力平方项、KV 缓存显存、外推质量三关（本节与第 4、11 节的合答）。第三题“Mamba/线性注意力为什么没取代 Transformer”：质量追赶成本与生态惯性，主流仍走“RoPE 外推 + Flash + GQA + 分页缓存”的组合。lost in the middle 作为开放题的素材（窗口数字不等于检索质量）出现在系统设计面里。
+
 ## 参考文献
 
 1. Dao T, Fu D Y, Ermon S, et al. FlashAttention: fast and memory-efficient exact attention with IO-awareness[C]//Advances in Neural Information Processing Systems 35. New Orleans: Curran Associates, 2022: 16344-16359.

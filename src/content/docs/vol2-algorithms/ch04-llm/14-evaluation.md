@@ -33,6 +33,8 @@ demo 到生产隔着评测体系。三层金字塔：
 
 PPL 管训练监控（同族限制牢记）、基准族管能力面（三宗罪的解毒：污染审计 + 换血 + 生成式评测）、judge 管开放质量（三偏差配缓解）、业务自建集管生死；评测集规模与质量是 LLM 团队的护城河。下一节：训这些模型的算力组织学（分布式）。
 
+> **面试视角**：“PPL 为什么不能跨模型比”：token 定义不同（tokenizer 不同族），只在同族同 tokenizer 内有效；PPL 低不等于回答好。“数据污染怎么检测”答 n-gram 重叠审计加改数测试（改个数字就崩的是背过，§14.4 的 26 分判例）。“LLM-as-judge 的三偏差”：位置、长度、自我偏好，缓解是换序双向判与长度控制。开放题“拿到一个业务场景怎么建评测”按三层答：公开基准筛入围、自建业务集（badcase 资产化）、线上 AB 定生死——自建集是团队资产的判断是区分工程师与调参员的分水岭。
+
 ## 参考文献
 
 1. Zheng L, Chiang W L, Sheng Y, et al. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena[C]//Advances in Neural Information Processing Systems 36. New Orleans: Curran Associates, 2023: 46595-46623.

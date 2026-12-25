@@ -33,6 +33,8 @@ $$
 
 DDP 冗余在每卡全套（16 字节/参数的账要会现场拆）；ZeRO 三级逐步切（状态→梯度→参数）；3D 并行按通信成本分层（TP 机内/PP 跨机/DP 外层）；FSDP 是原生替代。本章十五节至此收束，第 8 章将把这些模型装进系统。
 
+> **面试视角**：显存账是硬通货：“7B 训练态要多少显存”现场拆 16 字节/参数的五行账（FP16 权重+梯度、FP32 主权重、一二阶动量）得 112GB。“ZeRO 三级各切什么”：优化器状态、加梯度、加参数，通信换显存的阶梯（1.5 倍通信买 N 倍显存）。“3D 并行怎么摆”：TP 绑机内（NVLink 生命线）、PP 跨机、DP 包外层，经验法则一句话。心智模型题“7B LoRA/7B 全参/70B 全参各要什么配置”按 §15.3 的阶梯答。FSDP 与 ZeRO-3 的关系（原生对等实现）常作收尾追问。
+
 ## 参考文献
 
 1. Rajbhandari S, Rasley J, Ruwase O, et al. ZeRO: memory optimizations toward training trillion parameter models[C]//Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis. Atlanta: IEEE, 2020: 1-16.

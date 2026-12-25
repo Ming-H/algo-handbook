@@ -18,7 +18,7 @@ $$
 
 ## 7.2 家族对照与 QLoRA
 
-**表 4-1　PEFT 方法族对照**
+**表 4-4　PEFT 方法族对照**
 
 | 方法 | 思路 | 推理开销 |
 |---|---|---|
@@ -27,7 +27,9 @@ $$
 | **LoRA** | 低秩旁路 | **零**（可合并） |
 | QLoRA | NF4 基座 + FP16 LoRA + 分页优化器 | 零 + 显存再降 |
 
-**QLoRA**：基座 NF4 量化加载（7B 约 5GB）+ LoRA 旁路保持 FP16 + 分页优化器：**消费级单卡微调 7B–13B**（第 3 卷第 3 章第 17 节量化的训练版应用）。**选型动线**：有卡要极限 → 全参；常规业务 → LoRA（$r{=}16$ 起步）；显存见底 → QLoRA；只引导风格 → 先试 Prompt（不加参数）。
+**QLoRA**：基座 NF4 量化加载（7B 约 5GB）+ LoRA 旁路保持 FP16 + 分页优化器：**消费级单卡微调 7B–13B**（第 3 章第 17 节量化的训练版应用）。**选型动线**：有卡要极限 → 全参；常规业务 → LoRA（$r{=}16$ 起步）；显存见底 → QLoRA；只引导风格 → 先试 Prompt（不加参数）。
+
+历史注记：LoRA 出自微软对“适配器为什么必须增加推理延迟”的追问（Hu et al., 2021），其低秩假设的先声是 Aghajanyan 等（2020）发现的**本征维度**现象：微调一个任务所需的自由度远小于参数总量。QLoRA（Dettmers 等，2023）把“量化基座 + 全精度旁路”组合推成单卡文化，其 NF4（4-bit NormalFloat）按正态分位数设计格点、双重量化把常数再压一轮，是“为权重分布量身定制的量化”而非均匀切分。
 
 ## 7.3 数值演算示例
 
@@ -37,8 +39,11 @@ $$
 
 LoRA 以低秩旁路实现“1% 参数、95% 效果、零推理成本”：B 零初始化保起点、合并保部署；Adapter/Prefix 各有税、QLoRA 把门槛拉到消费级。它与第 6 节的 SFT 是“姿势 × 算力”的正交组合。下一节：SFT 之后的深水区：RLHF。
 
+> **面试视角**：“LoRA 为什么用 B 零初始化”是第一题：训练起点等于原模型（$BA=0$），保住基座不被第一步更新破坏。第二题“低秩为什么合理”：任务增量的本征维度低（改行为不需要动全部自由度）。第三题“与 Adapter 的区别”：推理可合并、零延迟。数字题即 §7.3 的参数账（$r=16$ 挂 $W_q, W_v$ 约 0.13% 可训参数）与 QLoRA 的显存账（84GB 到 6–8GB）。追问“秩怎么选”答边际收益递减（$r=8$ 对 64 在风格任务差 <1%）、复杂领域适配再加大。
+
 ## 参考文献
 
 1. Hu E J, Shen Y, Wallis P, et al. LoRA: low-rank adaptation of large language models[C/OL]//10th International Conference on Learning Representations. 2022. https://arxiv.org/abs/2106.09685.
 2. Dettmers T, Pagnoni A, Holtzman A, et al. QLoRA: efficient finetuning of quantized LLMs[C]//Advances in Neural Information Processing Systems 36. New Orleans: Curran Associates, 2023: 10088-10115.
-3. Pfeiffer J, Kamath A, Rücklé A, et al. AdapterFusion: non-destructive task composition for transfer learning[C]//Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics. Online: ACL, 2021: 487-503.
+3. Aghajanyan A, Gupta S, Zettlemoyer L. Intrinsic dimensionality explains the effectiveness of language model fine-tuning（本征维度）[C]//Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing. Online and Punta Cana: ACL, 2021: 7319-7328.
+4. Pfeiffer J, Kamath A, Rücklé A, et al. AdapterFusion: non-destructive task composition for transfer learning[C]//Proceedings of the 16th Conference of the European Chapter of the Association for Computational Linguistics. Online: ACL, 2021: 487-503.
