@@ -52,6 +52,8 @@ uplift 树把人群切分与效应估计装进同一结构：散度/误差准则
 
 **元学习器用现成监督模型搭积木**（灵活、任意的基学习器）——两条路线在 LBCF 与 X-learner 各自的工业高峰会师。
 
+> **面试视角**：“uplift 树与普通树的区别”答分裂准则的因果化（组间效应散度替代标签纯度），能写出欧氏散度 $\big(\bar y_1 - \bar y_0\big)^2$ 的分裂目标即到位。“honest 树解决什么”答估计与分裂的样本二分（防过拟合效应估计）。“树系与元学习器怎么选”按数据形态：表格可解释用树、要任意基学习器用积木。LBCF 的定位（森林版 + 聚类特征）作为工业演化的收尾一句。
+
 ## 参考文献
 
 1. Athey S, Imbens G. Recursive partitioning for heterogeneous causal effects（因果树与 honest）[J]. Proceedings of the National Academy of Sciences, 2016.

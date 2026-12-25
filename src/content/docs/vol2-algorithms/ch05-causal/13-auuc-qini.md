@@ -31,6 +31,8 @@ description: 无真值的评估困局与排序自洽解——十分位柱状到 
 
 至此 CATE 的“估”（第 10–12 节）与“评”（本节）齐备——下一节把它们接到钱上：四象限、预算分配与 ROI 复盘。
 
+> **面试视角**：“没有真值怎么评 uplift 模型”是本节核心题，答排序自洽的思路：随机实验数据上按模型分数分组、柱状图看头部增量、增益曲线/AUUC/Qini 做总账。“Qini 与 AUUC 的区别”答组间基线处理（Qini 扣除随机线、对处理对照比例失衡更稳健）与各自的盲区（头部不敏感、不考校准）。“为什么必须随机数据”是铁律：观测数据上的 uplift 曲线本身带着混杂。“三臂终审”是什么（加一臂随机留存量校准绝对量）作为压轴。
+
 ## 参考文献
 
 1. Radcliffe N J. Using control groups to target on predicted lift: building and assessing uplift models[J]. Direct Marketing Analytics Journal, 2007, 1(1): 14-28.

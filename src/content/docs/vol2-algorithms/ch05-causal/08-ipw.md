@@ -63,6 +63,8 @@ $$
 
 IPW 用“称重”替代“配对”：Horvitz–Thompson 的血统、极端权重的三味药（截断/稳定/CBPS）、DR 的双保险构造（命题 8.1）。PSM 与 IPW 是同一目标（重造伪随机）的两种会计，DR 把两套账并起来。下一节转向时间与结构借来的随机性：准实验全家桶。
 
+> **面试视角**：“IPW 与 PSM 的区别”是必考对题：配对扔样本对称重不扔样本，同一目标（重造伪随机）的两种会计。“极端权重怎么治”三味药（截断、稳定化、CBPS）按顺序答。“双重稳健为什么稳健”答命题 8.1 的双保险构造：倾向模型与结局模型任一正确即一致，能写出 $\hat\mu_{\mathrm{DR}}$ 的一般形式即到位。场景题“广告 CVR 的样本纠偏”是工业招牌（点击才能看到转化、点击非随机）：IPW 用 $1/P(\text{click})$ 把被截断的分布称回去。
+
 ## 参考文献
 
 1. Horvitz D G, Thompson D J. A generalization of sampling without replacement[J]. Journal of the American Statistical Association, 1952.

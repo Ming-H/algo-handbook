@@ -53,6 +53,8 @@ $X$ 通常取**实验前同口径指标**（pre-period metric）。三条性质�
 
 样本量公式把“实验值不值”变成开工前的算术（MDE 四倍律）；CUPED 用 pre 指标白捡 2–3 倍灵敏度（$\rho^2$ 的兑现）；SRM 是先于一切结论的门禁；分流三原则与设备/请求之辨划定长期效应的可行域；指标三层护栏先行。下一节处理“读数”的陷阱——显著之后的五连排查。
 
+> **面试视角**：数字题“样本量怎么算”是硬通货：MDE 四倍律的现场运用（灵敏度翻倍、样本翻四倍）。“CUPED 为什么白捡灵敏度”答 $\rho^2$ 的方差缩减公式并给 2–3 倍的量级（pre 指标的用法）。工程题“SRM 怎么查”答卡方齐性检验与常见病因（分流的哈希碰撞、缓存、爬虫）。开放题“指标三层怎么设”按护栏/核心/观察的层级答。分流单元（设备对请求）之辨决定长期效应可行性，是系统设计面的常客。
+
 ## 参考文献
 
 1. Kohavi R, Tang D, Xu Y. Trustworthy online controlled experiments: A practical guide to A/B testing[M]. Cambridge: Cambridge University Press, 2020.

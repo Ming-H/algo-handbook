@@ -44,6 +44,8 @@ $$
 
 四种积木按“数据怎么分”排队（单模型/双模型/交叉/残差），两个稳健款把“边缘模型误差”用伪结局与正交性消化。与树系的分工：积木灵活、树系可解释。下一节把积木换成神经网络：两大偏置（混杂与归纳）的深度战争，以及工业演化线上的各路诸侯。
 
+> **面试视角**：“S/T/X/R 四种积木怎么搭”是本节主考：单模型（T 的基础版）、双模型差分（S 与 T）、交叉变换（X 处理对照不平衡）、残差化（R 的 Robinson 分解）。“R-learner 为什么正交”答奈曼正交性：混杂的扰动不再一阶影响效应估计。“X-learner 什么时候赢”答处理组与对照组样本量悬殊时（小样本组的反事实由大样本组外推）。选型速查按表 5-4 对号入座。
+
 ## 参考文献
 
 1. Künzel S, et al. Metalearners for estimating heterogeneous treatment effects using machine learning（X-learner）[J]. Proceedings of the National Academy of Sciences, 2019.

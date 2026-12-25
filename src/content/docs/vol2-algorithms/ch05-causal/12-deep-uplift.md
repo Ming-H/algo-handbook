@@ -50,6 +50,8 @@ description: 两大偏置的深度战争——TARNet 的共享表征与 IPM 对�
 
 下一节解决所有 CATE 模型的共同考题：**没有真值的模型怎么评**。
 
+> **面试视角**：“深度 uplift 在打哪两场仗”按两张战报表答：混杂偏置（表征对齐：IPM/三头/剔除）与归纳偏置（结构设计：共享塔/可加分解/连续头）。“TARNet 到 DFCL 演化了什么”：从估得准到决策好（决策聚焦的损失）。追问“什么时候值得上深度”答高维稀疏特征（行为序列、文本）与延迟预算允许离线训练的场景；表格与低延迟仍是树系的领地。三族分工一句收尾：积木灵活、深度高维、树系可解释。
+
 ## 参考文献
 
 1. Shalit U, Johansson F, Sontag D. Estimating individual treatment effects: generalization bounds and algorithms[C]//Proceedings of the 34th International Conference on Machine Learning. Sydney: PMLR, 2017, 70: 4135-4144.

@@ -70,6 +70,8 @@ $$
 
 下一节引入另一套语言（因果图）：它不与 Rubin 框架竞争，而是回答“**哪些变量该控制**”这个 Rubin 框架拍胸脯却看不见的问题。
 
+> **面试视角**：本节的考法偏概念辨析。“三大识别假设分别何时破裂”：可交换性（自选择）、正值性（极端分层无对照）、SUTVA（网络干扰），每条配一个业务例子即完整。“个体效应为什么估不出”：反事实缺失是根本障碍（表 5-2 的六人全表只在上帝视角存在），估计的对象只能是平均。“ITT 与 CATE 的关系”按四级粒度（表 5-1）对号入座。加分项是命题 2.1 的陈述：随机化为什么神圣，一句话讲清假设如何在实验里免费成立。
+
 ## 参考文献
 
 1. Rubin D B. Estimating causal effects of treatments in randomized and nonrandomized studies[J]. Journal of the Royal Statistical Society: Series B, 1974, 36(1): 1-25.
