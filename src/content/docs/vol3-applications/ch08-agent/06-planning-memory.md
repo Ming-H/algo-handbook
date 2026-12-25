@@ -44,6 +44,8 @@ description: Agent 的三个内功——任务分解与动态重规划、记忆�
 
 规划外化清单、遇变局部重规划；记忆三层各司其职、Context Engineering 管窗口卫生；反思一轮性价比最高。三件内功的共同本质：**把概率性的模型包成可控的流程**。下一节：多个 Agent 的组织学。
 
+> **面试视角**：“规划为什么要外化”：把计划写成清单再逐步执行，模型对长程目标的忠实度靠外部脚手架。“记忆三层”：工作记忆（上下文窗口）、情景记忆（会话历史检索）、长期记忆（向量库的用户画像），各配存取机制。“Context Engineering 是什么”：窗口卫生学，什么进上下文、什么检索进来、何时压缩。“反思为什么只做一轮”：多轮反思的边际收益快速衰减，一轮自检性价比最高。
+
 ## 参考文献
 
 1. Shinn N, Cassano F, Gopinath A, et al. Reflexion: language agents with verbal reinforcement learning[C]//Advances in Neural Information Processing Systems 36. New Orleans: Curran Associates, 2023: 8634-8652.

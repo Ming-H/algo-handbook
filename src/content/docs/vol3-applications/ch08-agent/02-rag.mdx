@@ -48,6 +48,8 @@ RAG 五段流水线（分块-嵌入-索引-检索-重排-生成）；重排是�
 
 下一节：让模型可靠地说机器话与动手：结构化输出与 Function Calling。
 
+> **面试视角**：“RAG 五段流水线”是开场必背：分块、嵌入、索引、检索、重排、生成，各段的坑（块大小与语义完整性、嵌入与检索的一致性）要能点出。“性价比最高的升级是什么”：加 rerank，检索质量的外挂。“混合检索为什么”：语义向量管同义、关键词管术语精确，两头都要。“RAG 还是微调”按知识对行为分界：频繁变的知识走 RAG、要固化的风格走微调、可叠。“Agentic RAG 进化了什么”：检索从固定管线变成模型的决策动作。
+
 ## 参考文献
 
 1. Lewis P, Perez E, Piktus A, et al. Retrieval-augmented generation for knowledge-intensive NLP tasks[C]//Advances in Neural Information Processing Systems 33. Online: Curran Associates, 2020: 9454-9466.

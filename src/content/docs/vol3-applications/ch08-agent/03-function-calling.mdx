@@ -52,6 +52,8 @@ FC 的完整循环流程：
 
 **机制**（单次调用），Agent 是**策略**（多步规划着用）：第 5 节的 ReAct 就站在 FC 之上。下一节：工具生态的标准化：MCP。
 
+> **面试视角**：“结构化输出怎么保证”：约束解码把格式从概率变确定（语法约束的解码掩码）。“FC 的机制”三步：模型填单（出意图与参数）、工程执行、结果回填再生成。“工具设计三纪律”：参数少、说明书好、错误可读。“FC 与 Agent 的区别”：机制对策略，单次调用对多步规划，ReAct 站在 FC 之上。手写一个 FC 的 JSON schema 是动手题的常客。
+
 ## 参考文献
 
 1. OpenAI. Function calling[EB/OL]. [2026-12-22]. https://platform.openai.com/docs/guides/function-calling.

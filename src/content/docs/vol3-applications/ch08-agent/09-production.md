@@ -44,6 +44,8 @@ $$
 
 幻觉围堵五连（RAG 优先于降温）、延迟从 TTFT 与步数下手（工具并行最便宜）、成本按任务记账（缓存/瘦身/分档三板斧）、上游模型当外部依赖管理（回归 + 灰度）。三山翻越后的系统才算生产级。下一节：真实项目的完整复盘。
 
+> **面试视角**：“幻觉怎么治”五连围堵：RAG 优先于模型降温（知识问题检索比调温度有效）。“延迟怎么降”：TTFT（流式与首字）与步数（工具并行、流程精简）两头下手，工具并行是最便宜的优化。“成本怎么管”：按任务记账，缓存、模型瘦身、分档路由三板斧。“上游模型怎么管理”：当外部依赖，版本回归加灰度，供应商切换的预案。三山题答得好等于有生产 scars。
+
 ## 参考文献
 
 1. Sculley D, Holt G, Golovin D, et al. Hidden technical debt in machine learning systems[C]//Advances in Neural Information Processing Systems 28. Montreal: Curran Associates, 2015: 2503-2511.

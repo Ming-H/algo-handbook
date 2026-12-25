@@ -25,6 +25,8 @@ USB-C 出现前的充电线：每个手机一根专用线（每对模型-工具�
 
 MCP 把工具接入从专线时代带入标准接口：三原语覆盖函数/数据/模板，与 FC 分层互补；生态已赢，风险在供应链（审计-权限-沙箱三铁律）。**什么时候封装 MCP Server**：多客户端复用的工具才值得：一次性集成别过度工程。下一节：Agent 的骨架：范式与 ReAct。
 
+> **面试视角**：“MCP 解决什么”：工具接入的 N 乘 M 问题（每个模型对每个工具的专线集成）变成标准接口。“三原语”：tools（函数）、resources（数据）、prompts（模板）。“与 Function Calling 的关系”：分层互补，FC 是模型侧机制、MCP 是工具侧协议。“风险在哪”：供应链（第三方 Server 的注入与越权），审计、最小权限、沙箱三铁律。“什么时候值得封装 MCP Server”：多客户端复用才封装，一次性集成是过度工程。
+
 ## 参考文献
 
 1. Anthropic. Model Context Protocol specification[EB/OL]. (2024-11-25)[2026-12-22]. https://modelcontextprotocol.io/specification.
