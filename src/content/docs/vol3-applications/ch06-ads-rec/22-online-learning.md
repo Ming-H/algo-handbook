@@ -35,6 +35,8 @@ description: 天级到分钟级的模型更新——四段管线、实时样本�
 
 在线学习以四段管线对抗漂移；“不可 shuffle + 遗忘”两条铁律由冻结/回放/蒸馏三味药各治一偏；冷启动的 mask embedding 与替换法守住参数侧。它与校准（第 21 节）构成“跟上分布”的双引擎：前者改模型、后者改输出。下一节：那些还没有数据的广告怎么办，冷启动与 EE。
 
+> **面试视角**：“为什么广告要在线学习”：分布漂移的速度（小时级）快过全量训练的周期。“在线学习为什么不能 shuffle”：样本有时序因果，乱序等于偷看未来。“灾难性遗忘怎么治”：冻结、回放、蒸馏三味药各治一偏。“冷启动参数怎么初始化”：mask embedding（新 ID 的默认向量）与旧 ID 替换法。与校准的双引擎分工：一个改模型、一个改输出。
+
 ## 参考文献
 
 1. McMahan H B, Holt G, Sculley D, et al. Ad click prediction: a view from the trenches[C]// Proceedings of the 19th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. 2013: 1-9.

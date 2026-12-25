@@ -57,6 +57,8 @@ DCNv2 把标量权重升级成矩阵（表达力 ↑）再低秩分解（成本 
 
 特征交叉的军备赛从人工（LR）到半自动（W&D）到全自动（DeepFM/DCN/AutoInt），演化逻辑始终是“把特征工程师的先验换成结构里的可学参数”。这条线的终点（精雕细琢时代）与多任务线（第 11 节）、序列线（第 10 节）合流成当代精排的三大件。下一节先把“多任务”之前的重要插曲讲完：行为序列。
 
+> **面试视角**：“精排的演化逻辑”一句话总纲：把特征工程师的先验换成结构里的可学交叉（LR 人工、W&D 半自动、DeepFM/DCN 全自动）。“FM 与 DeepFM 的关系”：FM 给 Embedding 交叉、DNN 补高阶，共享嵌入是关键。“DCN 的 cross 层在学什么”：有限阶的显式多项式交叉。“AutoInt 用什么结构”：多头注意力做特征选择。追问“全自动化有无代价”：可解释性与特征先验仍有价值，工业实践混合使用。
+
 ## 参考文献
 
 1. Cheng H T, Koc L, Harmsen J, et al. Wide & deep learning for recommender systems[C]//Proceedings of the 1st Workshop on Deep Learning for Recommender Systems. New York: ACM, 2016: 7-10.

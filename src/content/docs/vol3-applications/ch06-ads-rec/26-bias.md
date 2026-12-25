@@ -38,6 +38,8 @@ description: 训练数据是模型自身历史决策的沉淀——位置/曝光
 
 四偏差一病根（反馈回环）、两族药（显式建模剥除/分布重造）；位置偏差三解法与 CoEC 是工业日常；监控三指标管慢性病程。第 6 章至此收束，系统、召回、排序、机制、工程、评估六篇连成完整链路；第 7 章带着同样的“增量思维”进入用户增长：偏差的对面是**反事实**，增长的对面也是。
 
+> **面试视角**：“四大偏差分别是什么”：位置、热度、曝光、选择，一病根是反馈回环（系统看到的是自己造的分布）。“位置偏差怎么治”：显式建模（位置当特征加 mask）、逆倾向加权、CoEC 归一，三解法按成本选。“两族药的区别”：显式建模剥除偏差与分布重造（IPW 系）。监控三指标（PCOC、分位偏移、分片偏差）管慢性病程。本章收尾的开放题“偏差与反事实的关系”接第 7 卷的增长视角。
+
 ## 参考文献
 
 1. Joachims T, Swaminathan A, de Rijke M. Unbiased learning-to-rank from biased feedback[C]// Proceedings of the 10th ACM International Conference on Web Search and Data Mining. 2017: 781-789.

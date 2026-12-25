@@ -36,6 +36,8 @@ $$
 
 偏差四来源各有对症（采样公式、冷启动 mask、迁移实时校准、局部最优结构正则）；保序回归保序修值、Facebook 公式解析修采样、实时校准抗漂移配护栏；PCOC 族加可靠性图构成监控。第 2 章第 14 节“AUC 管排序、校准管值钱”的区别在此完成工程兑现。下一节：模型跟上分布漂移的速度，在线学习。
 
+> **面试视角**：“AUC 好为什么还要校准”：AUC 管序不管值，广告的计费与出价直接消费预估值，值偏一分钱偏一片。“采样造成的偏差怎么修”：采样公式的解析修正（比率代回去）。“保序回归在做什么”：保序不保形，分段修值。“实时校准的护栏”：漂移过大要报警而非全信。可靠性图与 PCOC 是监控的日常工具。
+
 ## 参考文献
 
 1. He X, Pan J, Jin O, et al. Practical lessons from predicting clicks on ads at Facebook[C]// Proceedings of the 8th International Workshop on Data Mining for Online Advertising (ADKDD 2014). 2014.

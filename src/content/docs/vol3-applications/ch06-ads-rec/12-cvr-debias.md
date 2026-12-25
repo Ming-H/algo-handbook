@@ -40,6 +40,8 @@ $$
 
 CVR 纠偏史 = 第 5 卷因果工具的预估实战史：概率链（ESMM）→ IPW/DR（ESCM2）→ 反事实塔（DCMT）——SSB 与 DS 两个病逐一治理，延迟反馈在样本侧配平。下一节离开“模型怎么估得准”，看“一套模型怎么吃多个场景”与“粗排重排的位置学”。
 
+> **面试视角**：“CVR 预估的两个病”：SSB（样本选择）与 DS（数据稀疏），ESMM 治前者、ESCM2 用 IPW/DR 治两者的更深一层。“为什么因果工具进来了”：延迟转化与全空间问题的本质是分布纠偏，第 5 卷 IPW 的工业实战。“延迟反馈怎么处理”：样本窗口配平、重要度加权或等待期重排。这节答好的标志是能画出概率链（曝光到点击到转化）与各模型的接入位置。
+
 ## 参考文献
 
 1. Ma X, Zhao L, Huang G, et al. Entire Space Multi-Task Model: An Effective Approach for Estimating Post-Click Conversion Rate[C]// Proceedings of the 41st International ACM SIGIR Conference on Research & Development in Information Retrieval. New York: ACM, 2018: 1137-1140.

@@ -31,6 +31,8 @@ description: 多场景建模（场景指示/HMoE/STAR 星形拓扑/PEPNet 动态
 
 多场景从指示特征到星形拓扑到动态权重，共享与私有的边界逐步可学；粗排以蒸馏换“精排的序”，以 τ 为验收；重排管列表与业务。三层合起来，系统的“组织学”完整。排序篇（第 9–13 节）至此收束；下一节进入机制篇：广告的钱学。
 
+> **面试视角**：“多场景建模的演化”：指示特征到星形拓扑（STAR）到动态权重（按场景生成专家权重），共享与私有的边界逐步可学。“粗排的定位”：精度换时间的中转层，以蒸馏精排的序为目标、相似度 τ 为验收指标。“重排管什么”：列表级上下文与业务规则（多样性、打散），精度之外的全局观。三层的位置学合起来是系统的组织学，能画出全链路数据流即满分。
+
 ## 参考文献
 
 1. Sheng X R, Zhao L, Zhou G, et al. One Model to Serve All: Star Topology Adaptive Recommender for Multi-Domain CTR Prediction[C]//Proceedings of the 30th ACM International Conference on Information & Knowledge Management. New York: ACM, 2021: 4104-4113.

@@ -39,6 +39,8 @@ $$
 
 eCPM 排序把模型估值变成钱的排序，GSP 二价让“说真话”近似最优，计费点折算使预估误差直接进账：机制篇的三角（模型误差 × 机制设计 × 广告主行为）在此立起来。下一节讲 oCPC：出价点与计费点分离后的智能调价与成本控制。
 
+> **面试视角**：“GSP 为什么用二价”：真实报价近似占优（说真话的激励），对照 VCG 的可解释性困境。“eCPM 排序在排什么”：模型估值乘出价折算的期望收益，预估误差直接进账。“计费点与出价点分离带来什么”：oCPC 的空间（下一节）。“机制设计的三角”：模型误差、机制、广告主行为互相咬合，孤立优化任何一角都会被另两角反噬，这个框架感能镇住面试官。
+
 ## 参考文献
 
 1. Edelman B, Ostrovsky M, Schwarz M. Internet Advertising and the Generalized Second-Price Auction: Selling Billions of Dollars Worth of Keywords[J]. American Economic Review, 2007, 97(1): 242-259.

@@ -40,6 +40,8 @@ UCB 类探索在某信息流场景把新广告冷启动成功率从约三成提�
 
 冷启动作为 OOD 问题的阶梯解：规则兜底、Bandit 精算（三杰各有所长）、元学习给初始值、主动学习选样本；平台扶持把探索预算化（凸优化定价）。它与第 22 节在线学习的 mask embedding 构成冷启动的“样本侧 + 参数侧”双治。下一节：全系统的终极考题，线上线下一致性。
 
+> **面试视角**：“冷启动为什么是 OOD 问题”：新物料无样本，模型外推不可靠，解法是规则兜底到 Bandit 精算的阶梯。“三杰怎么选”：UCB 保守可解释、Thompson 采样自然随机、Contextual 精细但贵。“元学习在冷启动做什么”：给新 ID 学一个更好的初始参数。“平台扶持与 EE 的关系”：探索预算化（凸优化给定价），把免费流量变成可核算的投资。
+
 ## 参考文献
 
 1. Auer P, Cesa-Bianchi N, Fischer P. Finite-time analysis of the multiarmed bandit problem[J]. Machine Learning, 2002, 47(2/3): 235-256.

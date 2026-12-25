@@ -29,6 +29,8 @@ description: 分流单元的三选（设备/请求/广告主）、辛普森的�
 
 广告实验的三道特化：分流单元包住反馈回路（广告主维度的 raison d'être）、辛普森的结构形态（CTR + PCOC 联防）、oCPX 的自指两难（粒度选择按问题定）；生态护栏防“总盘正、结构崩”。评估篇还剩最后一节：偏差的总地图。
 
+> **面试视角**：“广告 AB 与推荐 AB 的区别”：分流单元要包住反馈回路（广告主会实时调价调定向，用户级分流漏掉这层反噬）。“辛普森在广告里的形态”：CTR 与 PCOC 联防（值与序分开看）。“oCPX 的自指两难”：实验组成本控制好了、消耗结构变了，影响的不只是体验，粒度选择按问题定。生态护栏（总盘正、结构不能崩）是高级岗的考点。
+
 ## 参考文献
 
 1. Kohavi R, Tang D, Xu Y. Trustworthy online controlled experiments: a practical guide to A/B testing[M]. Cambridge: Cambridge University Press, 2020.

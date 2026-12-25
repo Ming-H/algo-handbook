@@ -25,6 +25,8 @@ pacing 管**两件事**：预算**按什么曲线**花出去（分配），引�
 
 pacing 的两层：分配曲线（跟流量、全局匹配）+ 跟踪控制（概率与出价双旋钮）。边际收益均衡是“为什么平滑”的理论答案，与 oCPC-PID 的嵌套完成机制侧的完整控制栈。下一节：让广告主实时入场的 RTA。
 
+> **面试视角**：“预算为什么要平滑”：边际收益均衡的理论答案加用户体验与竞价的实践理由（集中消耗互相踩踏、抬价伤自己）。“分配曲线怎么定”：跟流量曲线（按预估流量分布分日预算）加全局匹配。“跟踪控制的两旋钮”：概率与出价，各治曝光量与竞争强度。“pacing 与 oCPC 怎么共存”：嵌套控制栈，外层花得匀、内层控成本。
+
 ## 参考文献
 
 1. Abrams Z, Mendelevitch O, Tomlin J. Optimal Delivery of Sponsored Search Advertisements Subject to Budget Constraints[C]// Proceedings of the 8th ACM Conference on Electronic Commerce. New York: ACM, 2007: 272-278.

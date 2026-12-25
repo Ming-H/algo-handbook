@@ -53,6 +53,8 @@ $\tau$ 小 → 错误惩罚指数放大（精准记忆型，推荐头部集中�
 
 双塔以解耦换速度（一次用户向量 + ANN）、以四层负样本配难度光谱、以温度与 L2 调对比的几何，这就是它成为“召回标准件”的全部原因。下一节把负样本的故事从双塔扩展到全系统（召回与排序的负例为何必须不同），再下一节进入 ANN 的算法账本。
 
+> **面试视角**：“双塔为什么快”：用户塔离线算一次、物料塔建索引，在线只做一次 ANN 检索，结构与速度的兑换。“负样本为什么不能只用曝光未点击”：难度光谱错位，四层负例（batch 内随机、热门、难负例、曝光未点击）各配一段难度。“温度与 L2 归一化调什么”：对比学习的几何，温度控制分布尖锐度、归一化把内积变余弦。“双塔的天花板在哪”：两塔无交互，交叉特征进不来，这是它守召回不进精排的原因。
+
 ## 参考文献
 
 1. Huang P S, He X, Gao J, et al. Learning deep structured semantic models for web search using clickthrough data[C]//Proceedings of the 22nd ACM International Conference on Information & Knowledge Management. New York: ACM, 2013: 2333-2338.

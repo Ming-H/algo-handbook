@@ -45,6 +45,8 @@ description: 分布匹配的第一性原理：分层负例对照表、曝光未�
 
 负样本的设计纲领是分布匹配：分层对照表划清各层的领地，SSB 三连论证召回必须全库负例，线上三细节守住“曝光”的用户感知定义，热门双向操作与采样-校准连招构成完整的工程链路。下一节解决“百万向量怎么毫秒检索”：ANN 的算法账本。
 
+> **面试视角**：本节是召回的深水考区。“SSB 是什么”：样本选择偏差，训练分布（曝光空间）与打分分布（全库）不一致，三连论证要能走一遍。“召回负例为什么随机采全库”：匹配线上打分空间。“热门打压为什么是双向操作”：采样时压热度、校准时补回来（频率的逆操作），连招缺一不可。“曝光未点击能不能当负例”：能但只配最难那一段，混进全局会把边界学歪。
+
 ## 参考文献
 
 1. Yi X, Yang J, Hong L, et al. Sampling-bias-corrected neural modeling for large corpus item recommendations[C]//Proceedings of the 13th ACM Conference on Recommender Systems. New York: ACM, 2019: 269-277.

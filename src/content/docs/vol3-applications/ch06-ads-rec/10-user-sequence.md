@@ -40,6 +40,8 @@ DIN 论文附带的三件套值得记住（面试常考）：**GAUC** 指标（�
 
 序列建模的演化线浓缩为一句话：**从“糊成一锅”到“按需激活”到“尊重时序”到“先筛后聚”**——每一步都在解决上一步的天花板。它与多任务模型（下一节）是精排的两大支柱：序列给模型“记忆”，多任务给模型“多目标”。
 
+> **面试视角**：序列建模的主线题“从平均池化到 DIN 到 SIM 演化了什么”：糊成一锅到按需激活（target attention）到先筛后聚（长序列检索），每步解决上一步的天花板。“DIN 的核心”答候选物料当 Query 对行为序列做注意力（第 3 章第 11 节的业务化身）。“为什么要 SIM”：行为序列长到万级后注意力算不动，两级检索先召回相关行为。时序信息（DIEN/BST 线）作为进阶一句带过。
+
 ## 参考文献
 
 1. Zhou G, Zhu X, Song C, et al. Deep Interest Network for Click-Through Rate Prediction[C]// Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining. New York: ACM, 2018: 1059-1068.

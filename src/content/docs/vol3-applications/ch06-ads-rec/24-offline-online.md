@@ -28,6 +28,8 @@ description: 离线涨线上平的六步排查动线（特征→数据→评估�
 
 六步动线以特征管道为第一现场；AUC-CTR 三段论拆解“涨了不兑现”的度量结构（请求间/内 + 竞价反噬）；gAUC 切片是诊断工具而非更好的分数。至此工程篇的核心（特征/校准/在线/冷启动）连成完整链路；下一节把第 5 章的实验体系特化到广告。
 
+> **面试视角**：“离线涨了线上不涨怎么排查”按六步动线答，第一现场永远是特征管道（离线特征与在线特征不一致的主要来源）。“AUC 涨了 CTR 没涨的三段论”：请求间与请求内的结构（gAUC 切片的诊断价值）、竞价反噬（预估值变了、竞争格局跟着变）。“gAUC 是更好的分数吗”：是诊断工具，不是优化目标。这节是算法工程师工程成熟度的试金石。
+
 ## 参考文献
 
 1. Kohavi R, Tang D, Xu Y. Trustworthy online controlled experiments: a practical guide to A/B testing[M]. Cambridge: Cambridge University Press, 2020.

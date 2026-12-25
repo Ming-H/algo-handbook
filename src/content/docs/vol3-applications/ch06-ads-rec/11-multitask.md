@@ -36,6 +36,8 @@ $$
 
 多任务的演化 = 驯服“任务打架”的历史：硬共享 → 软路由（MMoE）→ 专家分家（PLE）；串行的 ESMM 用概率链接力样本。融合层（loss 加权与打分加权）是业务立场的最后表达。下一节沿 ESMM 的两个遗留病深入 CVR 预估的纠偏史——因果工具（第 5 卷）在预估模型里的第一次大规模实战。
 
+> **面试视角**：“ESMM 解决什么”：CVR 样本选择偏差，用 CTR 与 CTCR 的概率链接力（全空间样本）。“MMoE 与 hard share 的区别”：软路由，门控按样本分派专家，治跷跷板。“PLE 再进一级”：专家分家（任务私有的与共享的），隔离任务冲突。“融合层是什么”：loss 加权与打分加权是业务立场的最后表达。追问“多任务指标打架怎么上线”：按业务定 Pareto 点，AB 验收。
+
 ## 参考文献
 
 1. Ma J, Zhao Z, Yi X, et al. Modeling Task Relationships in Multi-task Learning with Multi-gate Mixture-of-Experts[C]// Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining. New York: ACM, 2018: 1930-1939.

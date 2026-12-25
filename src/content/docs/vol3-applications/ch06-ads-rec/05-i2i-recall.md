@@ -41,6 +41,8 @@ GraphSAGE 是**归纳式**的（学转化函数而非直接学向量，新节点
 
 i2i 召回是 word2vec 思想的物料转世：序列直学（Item2Vec）→ 图游走（DeepWalk/Node2Vec）→ 属性兜底（EGES）→ 消息传递（GraphSAGE），每步解决上一步的覆盖缺口。它管共现与相似，u2i 双塔管语义与个性化——两路互补构成向量召回的主力。下一节进入双塔本尊。
 
+> **面试视角**：“Item2Vec 与 word2vec 什么关系”：词换物料、共现窗口换同 session 消费，数学原封不动（第 3 章第 10 节的直系后代）。“DeepWalk 与 Node2Vec 的区别”：随机游走采样节点序列再跑 Skip-gram，后者以 p/q 参数调节深度与广度的偏好。“EGES 解决什么”：冷启动物料无行为，用属性边兜底。“i2i 与双塔怎么分工”：共现相似对语义个性化，两路互补。
+
 ## 参考文献
 
 1. Barkan O, Koenigstein N. Item2vec: neural item embedding for collaborative filtering[C]//Proceedings of the 2016 IEEE 26th International Workshop on Machine Learning for Signal Processing (MLSP). Vietri sul Mare: IEEE, 2016: 1-6.

@@ -27,6 +27,8 @@ description: 创意的三层深度（选择/动态拼装/生成）与工业三�
 
 创意优选的三层深度配工业三段式（topN-EE-top1，探索与利用的日/请求双周期）；混排以三条路线处理体验-收入联合优化（硬约束给规则、软优化给模型）。机制篇（第 14–19 节）至此收官；下一节进入工程篇：特征、校准、在线学习、冷启动，系统真正难的地方。
 
+> **面试视角**：“创意优选的三段式”：topN 粗筛、EE 探索、top1 精选，探索与利用的日与请求双周期。“为什么要混排”：体验与收入的联合优化，硬约束（规则给保量）与软优化（模型给加权）两条路线。“创意的探索怎么防冷启动死循环”：新创意的流量保底与快速淘汰机制。这节是把第 5 卷 EE 思想落到创意物料上的现场。
+
 ## 参考文献
 
 1. Graepel T, Quiñonero-Candela J, Borchert T, et al. Web-scale Bayesian click-through-rate prediction for sponsored search advertising in Microsoft's Bing search engine[C]// Proceedings of the 27th International Conference on Machine Learning. 2010.
