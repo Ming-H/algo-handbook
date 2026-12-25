@@ -34,7 +34,7 @@ $$
 | GoogLeNet | 2014 | Inception 多分支、1×1 瓶颈 | 6.7% | 约 5M（AlexNet 的十二分之一） | 宽度多样+省参数 |
 | ResNet | 2015 | 残差连接 | 3.57%（多模型集成） | 25.6M（ResNet-50） | 千层可训 |
 
-错误率一列是这条演化线的计分板：三年内 top-5 错误率从 16% 压到 3.6%（越过人类水平约 5% 的常用参照），每一级跳变都对应表中的一行结构创新，**架构史的因果性在这里最直观**。
+错误率一列是这条演化线的计分板：三年内 top-5 错误率从 16% 压到 3.6%（越过人类水平约 5% 的常用参照），每一级跳变都对应表中的一行结构创新，**架构史的因果性在这里最直观**。一个流传甚广的细节：AlexNet 论文写输入为 $224\times224$，但按其卷积参数（核 11、步长 4）推算，$224$ 取不到整数输出，真实取值应为 $227\times227$（作者悄悄多填充了三像素）；这个悬案由 CS231n 讲义指出，成了架构论文「参数自洽性」的反面教材。
 
 **瓶颈块**（ResNet-50 起的标准单元）是第 7 节数值演算的结构化：$1\times1$ 降通道 → $3\times3$ 空间卷积 → $1\times1$ 升回，配合恒等分支，参数与计算约省 8 倍而容量更深层更多。CNN 的四大结构性先验在此汇总收口：局部连接、权值共享、池化、多层次结构。
 
@@ -56,3 +56,4 @@ $$
 4. He K, Zhang X, Ren S, et al. Deep residual learning for image recognition[C]//Proceedings of the 2016 IEEE Conference on Computer Vision and Pattern Recognition. Las Vegas: IEEE, 2016: 770-778.
 5. Tan M, Le Q. EfficientNet: rethinking model scaling for convolutional neural networks[C]//Proceedings of the 36th International Conference on Machine Learning. Long Beach: PMLR, 2019: 6105-6114.
 6. Liu Z, Mao H, Wu C Y, et al. A ConvNet for the 2020s（ConvNeXt）[C]//Proceedings of the 2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition. New Orleans: IEEE, 2022: 11966-11976.
+7. Karpathy A. CS231n: convolutional neural networks for visual recognition—course notes（224/227 悬案与 im2col 等工程细节）[EB/OL]. [2026-12-25]. https://cs231n.github.io/convolutional-networks/.

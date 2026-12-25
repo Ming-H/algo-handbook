@@ -52,7 +52,7 @@ $$
 
 输出层到隐层：$\tfrac{\partial L}{\partial\boldsymbol{w}_2} = \delta\,\boldsymbol{h}$（式 (1.2) 第一式的一维特例）；$\tfrac{\partial L}{\partial\boldsymbol{h}} = \boldsymbol{w}_2\,\delta$。
 
-隐层到输入（经激活，链式乘 $\sigma'$）：记 $\boldsymbol{g}_h = \boldsymbol{w}_2\delta$（隐层输出的梯度），则隐层**净输入**的梯度
+隐层到输入（经激活，链式乘 $\sigma'$）：记 $\boldsymbol{g}_h = \boldsymbol{w}_2\delta$（隐层输出的梯度），则隐层**净输入**（预激活，pre-activation，教材标准记法）的梯度
 
 $$
 \boldsymbol{g}_{z_1} = \boldsymbol{g}_h \odot \sigma'(W_1\boldsymbol{x}),
@@ -71,7 +71,7 @@ $$
 
 这个“一次反向拿全梯度”的性质是深度学习可行的前提，值得知道其根源：链式法则把 $\tfrac{\partial L}{\partial\theta_j}$ 共享的中间量（各节点的输出梯度）全部复用，这是动态规划思想在求导上的实例化。
 
-**梯度检查**（gradient check）是数值微分的正确用途而非替代：以双精度中心差分核对自动微分的少数随机参数（相对误差 $<10^{-7}$ 量级），是自实现算子时的标准单测。误差取相对口径（除以梯度范数，绝对误差受量纲干扰）、避开 ReLU 零点、用 float64：三条实操纪律。
+**梯度检查**（gradient check）是数值微分的正确用途而非替代：以双精度中心差分核对自动微分的少数随机参数（相对误差 $<10^{-7}$ 量级），是自实现算子时的标准单测。误差取相对口径（除以梯度范数，绝对误差受量纲干扰）、避开 ReLU 零点、用 float64：三条实操纪律。相对误差的读数阶梯（CS231n 的经验口径）：高于 $10^{-2}$ 大概率有错；$10^{-2}\sim10^{-4}$ 之间需要不安；低于 $10^{-7}$ 放心；夹在中间且存在 ReLU 这类扭点（kink）时可接受。
 
 ## 1.5 自动微分的定位
 

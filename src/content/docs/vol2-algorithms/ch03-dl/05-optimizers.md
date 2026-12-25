@@ -39,11 +39,11 @@ SGD 在病态曲率（峡谷地形）上震荡：梯度垂直于谷底方向大�
 
 ## 5.4 合流：Adam 与 Nadam
 
-Adam = Momentum（$\beta_1$）+ RMSProp（$\beta_2$）+ **偏差修正**。修正的必要性是冷启动的算术：$\boldsymbol{m}_0=\boldsymbol{0}$ 使早期估计 $\boldsymbol{m}_t$ 系统性偏小 $(1-\beta_1^t)$，除以修正因子恢复无偏（$\hat{\boldsymbol{m}}_t = \boldsymbol{m}_t/(1-\beta_1^t)$，$\hat{\boldsymbol{v}}$ 同理），前几步的步长不至于被统计量未热身而扭曲。默认超参 $\beta_1{=}0.9,\ \beta_2{=}0.999,\ \eta{=}10^{-3}$ 即由此推导逻辑配套。**Nadam** 再叠 Nesterov 前瞻。**AdamW** 修正权重衰减与自适应梯度的耦合，耦合病的机制值得展开一句：把权重衰减实现为损失里的 L2 罚（$\tfrac{\lambda}{2}\|\theta\|^2$ 加进梯度），罚项梯度 $\lambda\theta$ 会随其他梯度一起被 $\sqrt{\boldsymbol{v}}$ 除，历史梯度大的参数（正被频繁更新者）得到的正则反而**被削弱**，权重衰减的强度变得逐参数不均；解耦做法（Loshchilov & Hutter 2019）把衰减从梯度里拿出来、在参数更新时直接乘 $(1-\eta\lambda)$，各参数受到等强度的收缩。一行对比：**L2 罚是进梯度的软惩罚（会被自适应除法稀释），解耦衰减是出梯度的硬收缩（不被稀释）**，第 4 卷大模型训练的标配自此换成 AdamW。
+Adam = Momentum（$\beta_1$）+ RMSProp（$\beta_2$）+ **偏差修正**。修正的必要性是冷启动的算术：$\boldsymbol{m}_0=\boldsymbol{0}$ 使早期估计 $\boldsymbol{m}_t$ 系统性偏小 $(1-\beta_1^t)$，除以修正因子恢复无偏（$\hat{\boldsymbol{m}}_t = \boldsymbol{m}_t/(1-\beta_1^t)$，$\hat{\boldsymbol{v}}$ 同理），前几步的步长不至于被统计量未热身而扭曲。默认超参 $\beta_1{=}0.9,\ \beta_2{=}0.999,\ \eta{=}10^{-3}$ 即由此推导逻辑配套。**Nadam** 再叠 Nesterov 前瞻。**AdamW** 修正权重衰减与自适应梯度的耦合，耦合病的机制值得展开一句：把权重衰减实现为损失里的 L2 罚（$\tfrac{\lambda}{2}\|\theta\|^2$ 加进梯度），罚项梯度 $\lambda\theta$ 会随其他梯度一起被 $\sqrt{\boldsymbol{v}}$ 除，历史梯度大的参数（正被频繁更新者）得到的正则反而**被削弱**，权重衰减的强度变得逐参数不均；解耦做法（Loshchilov & Hutter 2019）把衰减从梯度里拿出来、在参数更新时直接乘 $(1-\eta\lambda)$，各参数受到等强度的收缩（权重衰减本身的原始出处更早：Hanson 与 Pratt 1988；它与 L2 罚仅在 SGD 下等价，自适应优化器下必须解耦）。一行对比：**L2 罚是进梯度的软惩罚（会被自适应除法稀释），解耦衰减是出梯度的硬收缩（不被稀释）**，第 4 卷大模型训练的标配自此换成 AdamW。
 
 ## 5.5 Adam 的两个争议
 
-**其一，不收敛争议**：$\boldsymbol{v}$ 是滑动窗口统计，数据分布突变（长尾稀疏特征的间歇性出现）时窗口内 $\boldsymbol{v}$ 骤变，有效学习率非单调震荡，训练后期可能振荡不收敛（Reddi et al., 2018 给出反例并提出 AMSGrad 的 $\boldsymbol{v}$ 单调化修补；实践更常用的是 $\beta_2$ 调小、eps 调大或直接 AdamW）。**其二，泛化账**：大批量场景下 Adam 常收敛到**尖锐极小值**，测试表现逊于 SGD 的平坦解（第 13 节 batch size 的主题）。视觉分类竞赛的长跑冠军至今常是 SGD+Momentum。两笔账合起来的选型见 §5.6。
+**其一，不收敛争议**：$\boldsymbol{v}$ 是滑动窗口统计，数据分布突变（长尾稀疏特征的间歇性出现）时窗口内 $\boldsymbol{v}$ 骤变，有效学习率非单调震荡，训练后期可能振荡不收敛（Reddi et al., 2018 给出反例并提出 AMSGrad 的 $\boldsymbol{v}$ 单调化修补；实践更常用的是 $\beta_2$ 调小、eps 调大或直接 AdamW）。**其二，泛化账**：大批量场景下 Adam 常收敛到**尖锐极小值**，测试表现逊于 SGD 的平坦解（第 13 节 batch size 的主题）。附一个优化地形的经典论证（Dauphin et al., 2014）：局部极小要求 Hessian 的 $n$ 个特征值全部为正，概率如抛硬币般是 $2^{-n}$，高维参数空间里**鞍点数量级地多于局部极小**，训练的真正障碍是鞍点与病态曲率（这解释了为什么实践中「卡在局部最优」的诊断十有八九是错的）。视觉分类竞赛的长跑冠军至今常是 SGD+Momentum。两笔账合起来的选型见 §5.6。
 
 ## 5.6 实战与数值演算
 
@@ -87,3 +87,5 @@ Adam = Momentum（$\beta_1$）+ RMSProp（$\beta_2$）+ **偏差修正**。修�
 4. Loshchilov I, Hutter F. Decoupled weight decay regularization（AdamW）[C]//International Conference on Learning Representations. 2019.
 5. Tieleman T, Hinton G. Lecture 6.5—RMSProp: divide the gradient by a running average of its recent magnitude（RMSProp 的唯一出处：Coursera 讲义）[EB/OL]. (2012)[2026-12-25]. https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf.
 6. Polyak B T. Some methods of speeding up the convergence of iteration methods（动量法）[J]. USSR Computational Mathematics and Mathematical Physics, 1964, 4(5): 1-17.
+7. Dauphin Y N, Pascanu R, Gulcehre C, et al. Identifying and attacking the saddle point problem in high-dimensional non-convex optimization（鞍点主导论）[C]//Advances in Neural Information Processing Systems 27. Montreal: Curran Associates, 2014: 2933-2941.
+8. Hanson S J, Pratt L Y. Comparing biases for minimal network construction with back-propagation（权重衰减的原始出处）[C]//Advances in Neural Information Processing Systems 1. Denver: Morgan Kaufmann, 1988: 177-185.

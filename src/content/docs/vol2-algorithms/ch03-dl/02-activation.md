@@ -28,9 +28,9 @@ $$
 
 **计算极廉**（一次比较，无 exp）；
 
-**单侧稀疏**（负区输出零，表示带稀疏性）。一个真正的病：**神经元死亡**，若某神经元的权重更新使其净输入长期为负，其梯度恒零、永久停摆（坏初始化或过大学习率都可造成批量死亡）。修补品
+**单侧稀疏**（负区输出零，表示带稀疏性）。一个真正的病：**神经元死亡**，若某神经元的权重更新使其净输入长期为负，其梯度恒零、永久停摆（坏初始化或过大学习率都可造成批量死亡；AlexNet 论文报告学习率过高时死亡比例可达四成）。修补品
 
-**LeakyReLU**（$\max(\alpha z, z)$，$\alpha\approx0.01$）给负区留小斜率，死亡可逆；**PReLU** 把 $\alpha$ 设为可学参数。**零点不可导的处理**：工程约定按左导数取 0（PyTorch 的 `negative_slope` 默认即此）。零点测度零，实践中无影响。
+**LeakyReLU**（$\max(\alpha z, z)$，$\alpha\approx0.01$）给负区留小斜率，死亡可逆；**PReLU** 把 $\alpha$ 设为可学参数；**Maxout**（$\max(\boldsymbol{w}_1^{\mathsf{T}}\boldsymbol{x}+b_1,\ \boldsymbol{w}_2^{\mathsf{T}}\boldsymbol{x}+b_2)$）对每段线性取最大，ReLU 是其特例，代价是参数翻倍。**零点不可导的处理**：工程约定按左导数取 0（PyTorch 的 `negative_slope` 默认即此）。零点测度零，实践中无影响。
 
 ## 2.3 softmax：输出层的概率机器
 
@@ -89,3 +89,4 @@ LSTM 的三个门用 sigmoid、候选记忆用 tanh，这不是惯例而是**功
 4. Goodfellow I, Bengio Y, Courville A. Deep learning（§6.3 激活函数）[M]. Cambridge, MA: MIT Press, 2016.
 5. Krizhevsky A, Sutskever I, Hinton G E. ImageNet classification with deep convolutional neural networks（AlexNet，ReLU 六倍收敛速度的出处）[C]//Advances in Neural Information Processing Systems 25. Lake Tahoe: Curran Associates, 2012: 1097-1105.
 6. Maas A L, Hannun A Y, Ng A Y. Rectifier nonlinearities improve neural network acoustic models（LeakyReLU）[EB/OL]. (2013)[2026-12-25]. https://ai.stanford.edu/~amaas/papers/relu_hybrid_icml2013_final.pdf.
+7. Goodfellow I J, Warde-Farley D, Mirza M, et al. Maxout networks（Maxout）[C]//Proceedings of the 30th International Conference on Machine Learning. Atlanta: PMLR, 2013: 1319-1327.

@@ -23,7 +23,7 @@ batch size 是深度训练里最便宜也最被低估的旋钮：它同时拨动
 
 **尖锐极小**（sharp minima，邻域内损失陡升，对训练-测试分布的微移敏感）；大噪声把轨迹推出窄缝、最终停泊在
 
-**平坦极小**（flat minima，宽谷），对分布扰动鲁棒，泛化更好。图 3-13 是该学说的真实模拟：同一非凸地形、同一初始点，仅改噪声幅度：大噪声轨迹（左）越过窄峰落入宽谷，小噪声（右）陷进第一个窄缝。
+**平坦极小**（flat minima，宽谷），对分布扰动鲁棒，泛化更好。图 3-13 是该学说的真实模拟：同一非凸地形、同一初始点，仅改噪声幅度：大噪声轨迹（左）越过窄峰落入宽谷，小噪声（右）陷进第一个窄缝。另一个互补的严格视角（Prince 2023 教材第 9 章的推导）：小批量 SGD 的隐式正则可写为显式惩罚项，附加项正比于**批内梯度方差** $\tfrac{\alpha}{4B}\sum_b\|\partial L_b/\partial\phi - \partial L/\partial\phi\|^2$：优化器天然偏好「各批梯度一致」的解，而这类解恰好泛化更好，方差的账与平坦极小的账在此汇流。
 
 ![图 3-13 梯度噪声把小 batch 推进平坦盆地](./assets/batch-flat.svg)
 
@@ -61,3 +61,4 @@ batch size 的一张账本：大者买吞吐（配线性缩放与 warmup）付�
 1. Keskar N S, Mudigere D, Nocedal J, et al. On large-batch training for deep learning: generalization gap and sharp minima[C]//International Conference on Learning Representations. 2017.
 2. Goyal P, Dollár P, Girshick R, et al. Accurate, large minibatch SGD: training ImageNet in 1 hour[EB/OL]. (2017)[2026-12-22]. https://arxiv.org/abs/1706.02677.
 3. Smith S L, Kindermans P, Ying C, et al. Don't decay the learning rate, increase the batch size[EB/OL]. (2017)[2026-12-22]. https://arxiv.org/abs/1711.00489.
+4. Prince S J D. Understanding deep learning（§9.2 SGD 隐式正则的方差惩罚推导）[M]. Cambridge, MA: MIT Press, 2023.

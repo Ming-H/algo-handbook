@@ -44,7 +44,7 @@ K 与 V 为何要分开（都来自同一输入的两次不同投影）：**匹�
 
 **并行**：RNN 第 $t$ 步必须等第 $t-1$ 步，注意力的一次 $QK^{\mathsf{T}}V$ 全序同时算（训练提速一个量级的根源）。**长程直连**：任意两位置的交互路径长度 $O(1)$（RNN 为 $O(T)$、卷积为 $O(\log_T k)$ 感受野累积），长依赖不再靠梯度穿越层层关卡。**参数量**：注意力层的参数在 $d$ 维上是 $O(d^2)$，与序列长度无关（全连接跨位置时是 $O(T^2d^2)$）。代价同样明确：$QK^{\mathsf{T}}$ 对长度 $T$ 呈**平方复杂度**（长文本之战的战场，线性注意力与稀疏化在第 4 卷展开）。**与推荐的呼应**（伏笔）：DIN 把候选物品当 Query 对用户行为序列做 attention，正是本节机制在业务上的化身（第三卷排序篇）。
 
-历史注记：注意力机制由 Bahdanau、Cho 与 Bengio（2014）在神经机器翻译中首创。当时编码器把整句压成一个固定向量再解码，长句信息挤在单点里（瓶颈问题的最早表述）；他们的贡献是让解码器每一步“回头看”编码器的全部隐状态并加权取料。三年后 Transformer（Vaswani et al., 2017）把 RNN 骨架整个拆掉、只留注意力与 FFN，标题“Attention is all you need”正是对这段演化线的自白。从“修补 RNN 的配件”到“唯一的引擎”，注意力只用了三年。
+历史注记：注意力的思想前史比深度学习早半个世纪——核回归（Nadaraya 1964；Watson 1964）以核函数加权的邻居平均做非参数预测，高斯核下的权重正是 softmax 的雏形：d2l 教材以此为注意力的开门讲法（从平均汇聚到核加权再到可学习参数化）。现代机制由 Bahdanau、Cho 与 Bengio（2014）在神经机器翻译中首创。当时编码器把整句压成一个固定向量再解码，长句信息挤在单点里（瓶颈问题的最早表述）；他们的贡献是让解码器每一步“回头看”编码器的全部隐状态并加权取料。三年后 Transformer（Vaswani et al., 2017）把 RNN 骨架整个拆掉、只留注意力与 FFN，标题“Attention is all you need”正是对这段演化线的自白。从“修补 RNN 的配件”到“唯一的引擎”，注意力只用了三年。
 
 ## 11.6 数值演算示例
 
@@ -65,4 +65,6 @@ self/cross 的区别（同源与否）决定了它是序列内部的自我重写
 1. Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need[C]//Advances in Neural Information Processing Systems 30. Long Beach: Curran Associates, 2017: 5998-6008.
 2. Bahdanau D, Cho K, Bengio Y. Neural machine translation by jointly learning to align and translate（注意力的起源）[C]//International Conference on Learning Representations. 2015.
 3. Zhou G, Zhu X, Song C, et al. Deep interest network for click-through rate prediction（DIN，业务端注意力的原型）[C]//Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. London: ACM, 2018: 1059-1068.
-4. Alammar J. The illustrated transformer（可视化经典）[EB/OL]. (2018)[2026-12-22]. https://jalammar.github.io/illustrated-transformer/.
+4. Nadaraya E A. On estimating regression[J]. Theory of Probability & Its Applications, 1964, 9(1): 141-142.
+5. Watson G S. Smooth regression analysis[J]. Sankhyā: The Indian Journal of Statistics, Series A, 1964, 26(4): 359-372.
+6. Alammar J. The illustrated transformer（可视化经典）[EB/OL]. (2018)[2026-12-22]. https://jalammar.github.io/illustrated-transformer/.

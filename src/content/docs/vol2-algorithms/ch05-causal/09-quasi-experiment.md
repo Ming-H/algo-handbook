@@ -20,7 +20,7 @@ $$
 
 **标准误聚类到组 × 期**（第 5 节纪律）。工程要点：DID 的现代形态是
 
-**双向固定效应回归**（个体与时间固定效应 + 干预交互项），多期多组的推广要小心“坏对照组”（已在前期受处理组溢出的单元，近年计量文献的重灾区）。
+**双向固定效应回归**（个体与时间固定效应 + 干预交互项）。多期多组（各单元处理时点不一）时有个近年计量文献确认的系统陷阱：Goodman-Bacon（2021）分解证明 TWFE 估计量是一堆 2×2 比较的加权平均，其中“晚处理单元对已处理单元”的坏比较会污染权重，处理效应随时间变化时偏倚显著。标准修正是换估计器：Callaway 与 Sant'Anna（2021）先估各组-各期效应再聚合，Sun 与 Abraham（2021）以交互加权修正事件研究系数；工程口径：多时点 DID 直接用 CS/SA 类实现，配事件研究图（前期系数应压零）作平行趋势的体检。
 
 ![图 5-4 准实验的两件套](./assets/did-synth.svg)
 
@@ -28,7 +28,7 @@ $$
 
 DID 需要多个处理单元；**只有一个**（某城市上线、某产品改版）时用合成控制：给处理单元找一组对照单元的**加权组合**，权重让“合成复制品”在干预前拟合处理组的前趋势（图 5-4(b)：紫线贴合方点、分叉即效应）。
 
-权重通常约束非负和为一（外推可控，解释为“拼出的复制品”）。
+权重通常约束非负和为一（外推可控，解释为“拼出的复制品”）。经典判例：Abadie、Diamond 与 Hainmueller（2010）研究加州 1988 年烟草税（Prop 99）的控烟效应，用其余三十八个州的凸组合拼出“合成加州”，处理后人均香烟销售的轨迹分离即政策效应；推断靠**安慰剂检验**（给每个对照单元轮流安上伪处理，看真实效应在伪效应分布中的秩）。当代升级是 SDID（Arkhangelsky et al., 2021）：在合成权重之上再加单元与时间固定效应，兼得 DID 的加性结构与合成控制的加权稳健性。
 
 **崩塌信号**：拟合权重分散且前趋势贴不上（找不到相近的组合）；对照单元自身被波及（溢出污染复制品）。
 
@@ -66,6 +66,10 @@ DID 借时间趋势、合成控制借加权替身、RDD 借断点随机——三
 ## 参考文献
 
 1. Card D, Krueger A B. Minimum wages and employment（DID 经典）[J]. American Economic Review, 1994.
-2. Abadie A, Diamond A, Hainmueller J. Synthetic control methods[J]. Journal of the American Statistical Association, 2010.
-3. Thistlethwaite D L, Campbell D T. Regression-discontinuity analysis（RDD 起源）[J]. Educational and Psychological Measurement, 1960.
-4. Angrist J D, Pischke J S. Mostly Harmless Econometrics: An Empiricist's Companion[M]. Princeton: Princeton University Press, 2009.
+2. Abadie A, Diamond A, Hainmueller J. Synthetic control methods for comparative case studies: estimating the effect of California's tobacco control program[J]. Journal of the American Statistical Association, 2010, 105(490): 493-505.
+3. Goodman-Bacon A. Difference-in-differences with variation in treatment timing（TWFE 分解）[J]. Journal of Econometrics, 2021, 225(2): 254-277.
+4. Callaway B, Sant'Anna P H C. Difference-in-differences with multiple time periods[J]. Journal of Econometrics, 2021, 225(2): 200-230.
+5. Sun L, Abraham S. Estimating dynamic treatment effects in event studies with heterogeneous treatment effects[J]. Journal of Econometrics, 2021, 225(2): 175-199.
+6. Arkhangelsky D, Athey S, Hirshberg D A, et al. Synthetic difference-in-differences（SDID）[J]. American Economic Review, 2021, 111(12): 4088-4118.
+7. Thistlethwaite D L, Campbell D T. Regression-discontinuity analysis（RDD 起源）[J]. Educational and Psychological Measurement, 1960.
+8. Angrist J D, Pischke J S. Mostly Harmless Econometrics: An Empiricist's Companion[M]. Princeton: Princeton University Press, 2009.
